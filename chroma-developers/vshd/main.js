@@ -305,7 +305,7 @@ $('#form').addEventListener('submit',function(e){
   if(!n){note.textContent='Please add your name so the studio knows who is writing.';f.name.focus();return}
   var t='Hello VSHD Design,\n\nMy name is '+n+'.\nProject type: '+f.type.value+(f.place.value.trim()?'\nLocation: '+f.place.value.trim():'')+(f.msg.value.trim()?'\n\n'+f.msg.value.trim():'');
   note.textContent='Opening WhatsApp with your message.';
-  window.open('https://wa.me/971504515402?text='+encodeURIComponent(t),'_blank','noopener');
+  window.open('https://wa.me/97144542580?text='+encodeURIComponent(t),'_blank','noopener');
 });
 
 /* ---------- cursor ---------- */
