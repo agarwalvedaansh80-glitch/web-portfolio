@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/dtale-design",
+      "destination": "/dtale-design/",
+      "permanent": false
+    },
+    {
       "source": "/ashraf-design",
       "destination": "/ashraf-design/",
       "permanent": false
