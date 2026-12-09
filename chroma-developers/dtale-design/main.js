@@ -108,7 +108,16 @@ const revealIO = new IntersectionObserver(entries => {
     if (el.__p) el.__p.reveal();
   });
 }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-$$('.split, .fade, .media, .foot-word, #compare').forEach(el => revealIO.observe(el));
+$$('.split, .fade, .media, .foot-word, #compare').forEach(el => { if (!el.closest('#track')) revealIO.observe(el); });
+const trackIO = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    trackIO.unobserve(en.target);
+    en.target.classList.add('in');
+    if (en.target.__p) en.target.__p.reveal();
+  });
+}, { rootMargin: '0px 60% 0px 0px', threshold: 0 });
+$$('#track .media').forEach(el => trackIO.observe(el));
 
 /* ---------------- header theme + state ---------------- */
 const nav = $('#nav');
@@ -121,10 +130,10 @@ $$('section.light').forEach(s => themeIO.observe(s));
 
 /* ---------------- hero slides ---------------- */
 const SLIDES = [
-  { n: 'The Walnut Residence', c: 'Living room · Residential' },
-  { n: 'The Crystal Salon', c: 'Formal salon · Residential' },
-  { n: 'Sky Duplex', c: 'Double height lounge · Penthouse' },
-  { n: 'The Evening Lounge', c: 'Family lounge · Villa' }
+  { n: 'Walnut Residence', c: 'Living room · Villa' },
+  { n: 'Jumeirah Residence', c: 'Formal salon · Villa' },
+  { n: 'Downtown Penthouse', c: 'Double height lounge · Penthouse' },
+  { n: 'Bronze Residence', c: 'Family lounge · Villa' }
 ];
 const heroImgs = $$('#heroFb img');
 const dots = $$('#heroDots button');
@@ -202,7 +211,7 @@ if (hasG && !RM) {
       onUpdate: s => {
         wBar.style.transform = 'scaleX(' + s.progress.toFixed(4) + ')';
         const k = clamp(Math.round(s.progress * (cards.length - 1)) + 1, 1, cards.length);
-        if (k !== wLast) { wLast = k; wNum.textContent = pad(k); }
+        if (k !== wLast) { wLast = k; wNum.textContent = pad(k); work.classList.toggle('at-end', k === cards.length); }
       }
     }
   });
@@ -249,9 +258,10 @@ if (FINE) {
   const items = $$('.sv');
   const build = () => {
     if (svBuilt) return; svBuilt = true;
-    items.forEach(li => { const s = $('img', li); const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = s.currentSrc || s.src; svFi.appendChild(im); });
+    items.forEach(li => { const s = $('img', li); const im = new Image(); im.alt = ''; im.decoding = 'async'; im.crossOrigin = 'anonymous'; im.src = s.currentSrc || s.src; svFi.appendChild(im); if (im.decode) im.decode().catch(() => {}); });
   };
   $('#svList').addEventListener('mouseenter', build);
+  window.__svBuild = build;
   items.forEach((li, k) => li.addEventListener('mouseenter', () => {
     build(); svOn = true; svFloat.classList.add('on');
     $$('img', svFi).forEach((im, j) => im.classList.toggle('on', j === k));
@@ -261,9 +271,9 @@ if (FINE) {
 
 /* ---------------- cursor + magnetic ---------------- */
 const cursor = $('#cursor'), cDot = $('.c-dot', cursor), cRing = $('.c-ring', cursor), cLabel = $('#cLabel');
-let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, mMoved = false;
+let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, mMoved = false, mSeen = false;
 if (FINE) {
-  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; if (!mMoved && rx === innerWidth / 2) { rx = mx; ry = my; cursor.classList.remove('off'); } mMoved = true; }, { passive: true });
+  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; if (!mSeen) { mSeen = true; rx = mx; ry = my; cRing.style.transform = `translate3d(${rx}px,${ry}px,0)`; cursor.classList.remove('off'); } mMoved = true; }, { passive: true });
   document.addEventListener('mouseover', e => {
     const t = e.target;
     const lab = t.closest('[data-cursor]');
@@ -271,11 +281,11 @@ if (FINE) {
     const off = t.closest('input:not([type=range]), textarea');
     cursor.classList.toggle('lab', !!lab && !hov);
     cursor.classList.toggle('hov', !!hov);
-    cursor.classList.toggle('off', !!off);
+    cursor.classList.toggle('off', !!off || !mSeen);
     if (lab) cLabel.textContent = lab.dataset.cursor;
   });
   document.addEventListener('mouseleave', () => cursor.classList.add('off'));
-  document.addEventListener('mouseenter', () => cursor.classList.remove('off'));
+  document.addEventListener('mouseenter', () => { if (mSeen) cursor.classList.remove('off'); });
   $$('.magnetic').forEach(el => {
     el.addEventListener('mousemove', e => {
       const r = el.getBoundingClientRect();
@@ -306,6 +316,15 @@ $('#brief').addEventListener('submit', e => {
 
 /* ---------------- frame loop (one loop for everything) ---------------- */
 const waF = $('.wa-float');
+const waHush = new Set();
+new IntersectionObserver(entries => {
+  entries.forEach(en => en.isIntersecting ? waHush.add(en.target) : waHush.delete(en.target));
+  waF.classList.toggle('hush', waHush.size > 0);
+}, { rootMargin: '0px 0px -0px 0px', threshold: 0 }).observe($('.mats-grid'));
+new IntersectionObserver(entries => {
+  entries.forEach(en => en.isIntersecting ? waHush.add(en.target) : waHush.delete(en.target));
+  waF.classList.toggle('hush', waHush.size > 0);
+}, { threshold: 0 }).observe($('#contact'));
 let lastY = window.scrollY, vel = 0, navHidden = false, navScrolled = false, waShown = false, skewLast = 0;
 const frameHooks = [];
 let scrollYc = window.scrollY;
@@ -448,6 +467,13 @@ void main(){
   col *= mix(0.34, 1.0, smoothstep(0.0, 0.78, uv.y));
   col *= mix(0.62, 1.0, smoothstep(0.0, 0.75, uv.x * 0.8 + uv.y * 0.5));
   col *= mix(0.7, 1.0, smoothstep(1.0, 0.78, uv.y));
+#ifdef LITE
+  float tb = (uv.y - 0.36) / 0.2;
+  col *= 1.0 - 0.28 * exp(-tb * tb);
+#else
+  vec2 tq = (uv - vec2(0.3, 0.42)) / vec2(0.46, 0.26);
+  col *= 1.0 - 0.3 * exp(-dot(tq, tq));
+#endif
   col *= (1.0 - uS * 0.6) * uIn;
 #ifndef LITE
   col += (fract(sin(dot(uv * uRes, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.024;
@@ -461,31 +487,42 @@ uniform float uSplit; uniform float uReveal; uniform float uLoaded; uniform vec3
 varying vec2 vUv;
 ${COVER}
 float L(vec2 c){ return dot(texture2D(uTex, c).rgb, vec3(0.299, 0.587, 0.114)); }
+#ifndef LITE
+/* Sobel magnitude at a given radius; taps between texels give a free 2x2 blur */
+float sob(vec2 c, vec2 o){
+  float tl = L(c + vec2(-o.x, o.y)), tt = L(c + vec2(0.0, o.y)), tr = L(c + o);
+  float ll = L(c - vec2(o.x, 0.0)), rr = L(c + vec2(o.x, 0.0));
+  float bl = L(c - o), bb = L(c - vec2(0.0, o.y)), br = L(c + vec2(o.x, -o.y));
+  float gx = -tl - 2.0 * ll - bl + tr + 2.0 * rr + br;
+  float gy = tl + 2.0 * tt + tr - bl - 2.0 * bb - br;
+  return sqrt(gx * gx + gy * gy) * 0.5;
+}
+#endif
 void main(){
   vec2 c = cover(vUv, uSize, uImg);
   vec3 ph = texture2D(uTex, c).rgb;
   vec3 col = ph;
   if (vUv.x < uSplit + 0.004) {
-    vec2 o = uPx * 1.3;
+    /* every tap sits between texels, so linear filtering returns a 2x2 average: a cheap blur before edge detection.
+       the wide radius picks up walls, joinery and furniture outlines, not grain or veining. */
+    vec2 o = uPx * 3.0;
+    vec2 hp = uPx * 0.5;
 #ifdef LITE
-    float gx = L(c + vec2(o.x, 0.0)) - L(c - vec2(o.x, 0.0));
-    float gy = L(c + vec2(0.0, o.y)) - L(c - vec2(0.0, o.y));
-    float line = smoothstep(0.035, 0.15, sqrt(gx * gx + gy * gy));
+    float gx = L(c + hp + vec2(o.x, 0.0)) - L(c + hp - vec2(o.x, 0.0));
+    float gy = L(c + hp + vec2(0.0, o.y)) - L(c + hp - vec2(0.0, o.y));
+    float g = sqrt(gx * gx + gy * gy) * 2.0;
 #else
-    float tl = L(c + vec2(-o.x, o.y)), tt = L(c + vec2(0.0, o.y)), tr = L(c + o);
-    float ll = L(c - vec2(o.x, 0.0)), rr = L(c + vec2(o.x, 0.0));
-    float bl = L(c - o), bb = L(c - vec2(0.0, o.y)), br = L(c + vec2(o.x, -o.y));
-    float gx = -tl - 2.0 * ll - bl + tr + 2.0 * rr + br;
-    float gy = tl + 2.0 * tt + tr - bl - 2.0 * bb - br;
-    float line = smoothstep(0.07, 0.3, sqrt(gx * gx + gy * gy));
+    float g = min(sob(c + hp, uPx * 2.5), sob(c + hp, uPx * 5.0));
 #endif
+    float line = smoothstep(0.15, 0.32, g);
     float lu = dot(ph, vec3(0.299, 0.587, 0.114));
     vec2 sp = vUv * uSize;
-    float hatch = 1.0 - smoothstep(0.0, 1.1, abs(fract((sp.x + sp.y) / 7.0) - 0.5) * 7.0);
-    float shade = smoothstep(0.6, 0.12, lu);
-    float gl = max(1.0 - smoothstep(0.0, 1.0, abs(fract(sp.x / 56.0) - 0.5) * 56.0), 1.0 - smoothstep(0.0, 1.0, abs(fract(sp.y / 56.0) - 0.5) * 56.0));
-    vec3 sk = mix(vec3(0.95, 0.935, 0.905), vec3(0.80, 0.72, 0.62), gl * 0.2);
-    sk = mix(sk, vec3(0.16, 0.14, 0.12), clamp(line * 0.92 + hatch * shade * 0.38, 0.0, 1.0));
+    float gl = max(1.0 - smoothstep(0.0, 1.0, abs(fract(sp.x / 64.0) - 0.5) * 64.0), 1.0 - smoothstep(0.0, 1.0, abs(fract(sp.y / 64.0) - 0.5) * 64.0));
+    vec3 paper = vec3(0.955, 0.94, 0.91);
+    vec3 sk = mix(paper, vec3(0.84, 0.77, 0.68), gl * 0.12);
+    /* soft graphite wash for tone instead of hatching */
+    sk = mix(sk, vec3(0.80, 0.76, 0.70), smoothstep(0.75, 0.15, lu) * 0.35);
+    sk = mix(sk, vec3(0.22, 0.2, 0.18), line * 0.78);
     col = mix(sk, ph, smoothstep(uSplit - 0.0015, uSplit + 0.0015, vUv.x));
   }
   col = mix(uBg, col, uLoaded);
@@ -500,7 +537,7 @@ const glReady = new Promise(r => { glReadyResolve = r; });
 async function initGL() {
   if (RM || !hasG) return glReadyResolve();
   let THREE;
-  try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+  try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'); }
   catch (e) { return glReadyResolve(); }
   const canvas = $('#gl');
   const MODE = DESK ? 'desk' : 'hero';
@@ -511,7 +548,7 @@ async function initGL() {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
     if (!renderer.getContext()) throw new Error('no gl');
   } catch (e) { canvas.remove(); return glReadyResolve(); }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MODE === 'desk' ? 1.5 : 1));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MODE === 'desk' ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const CAMZ = 800;
@@ -540,16 +577,11 @@ async function initGL() {
       const src = img.currentSrc || img.src;
       if (!src || src === lastSrc) return;
       lastSrc = src;
-      /* decode off the main thread: fetch (served from cache) then createImageBitmap from the blob.
-         fallback: a detached Image (its width is the natural size, a laid out img reports its CSS width) */
-      const viaImage = () => {
-        const im = new Image();
-        im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = src;
-        return (im.decode ? im.decode() : new Promise(r => { im.onload = r; })).then(() => im);
-      };
-      const job = window.createImageBitmap && window.fetch
-        ? fetch(src, { mode: 'cors', credentials: 'omit' }).then(r => r.blob()).then(b => createImageBitmap(b)).catch(viaImage)
-        : viaImage();
+      /* a detached Image with the same URL and CORS mode is served from the browser's memory cache
+         (no second download) and reports its natural size; decode() runs off the main thread */
+      const im = new Image();
+      im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = src;
+      const job = (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => im);
       job.then(bm => { if ((bm.naturalWidth || bm.width) && src === lastSrc) queue.push({ t, img: bm, onReady }); }).catch(() => {});
     };
     if (img.complete && img.naturalWidth) go();
@@ -616,6 +648,9 @@ async function initGL() {
 
   /* hero plane */
   const heroEl = $('#heroMedia');
+  const heroDim = document.createElement('div');
+  heroDim.className = 'hero-dim';
+  heroEl.appendChild(heroDim);
   const hp = makePlane(heroEl, 'hero');
   const hu = hp.u;
   const heroTex = heroImgs.map((im, k) => texFrom(im, img => {
@@ -678,7 +713,13 @@ async function initGL() {
     const time = (performance.now() - t0) / 1000;
     const velC = MODE === 'desk' ? clamp(v, -40, 40) : 0;
     const tx = trackST ? trackX() : 0;
-    if (y !== lastRY || tx !== lastTX || velC !== 0) dirty = true;
+    /* phone: scrolling only moves the canvas (native scroll + CSS), so it never forces a redraw */
+    if (MODE === 'desk' ? (y !== lastRY || tx !== lastTX || velC !== 0) : false) dirty = true;
+    if (MODE === 'hero' && host === 'hero' && y !== lastRY) {
+      const k = clamp(y / (hp.h || 1), 0, 1);
+      canvas.style.transform = 'translate3d(0,' + (k * 18).toFixed(1) + '%,0) scale(' + (1 + k * 0.08).toFixed(4) + ')';
+      heroDim.style.opacity = (k * 0.6).toFixed(3);
+    }
     const mouseMoved = mx !== lastMX || my !== lastMY;
     lastRY = y; lastTX = tx; lastMX = mx; lastMY = my;
     let any = false;
@@ -686,6 +727,7 @@ async function initGL() {
       const want = y < hp.h + 20 ? 'hero' : (cp.y - y < innerHeight + 40 && cp.y - y + cp.h > -40) ? 'cmp' : null;
       if (want && want !== host) {
         host = want;
+        canvas.style.transform = '';
         (want === 'hero' ? heroEl : cmp).prepend(canvas);
         W = 0; size(); dirty = true;
       }
@@ -706,18 +748,18 @@ async function initGL() {
       p.mesh.visible = vis;
       if (!vis) continue;
       any = true;
-      p.mesh.scale.set(p.w, p.h, 1);
+      p.mesh.scale.set(p.w + 1, p.h + 1, 1);
       p.mesh.position.set(sx + p.w / 2 - W / 2, Hh / 2 - sy - p.h / 2, 0);
       u.uSize.value.set(p.w, p.h);
       u.uVel.value = velC;
       if (p.kind === 'hero') {
         u.uT.value = time;
-        u.uS.value = clamp(y / (p.h || 1), 0, 1);
+        if (MODE === 'desk') u.uS.value = clamp(y / (p.h || 1), 0, 1);
         if (u.uP.value > 0 || u.uIn.value < 1) dirty = true;
         if (FINE) {
           const dx = nmx - u.uM.value.x, dy = nmy - u.uM.value.y;
           if (dx * dx + dy * dy > 1e-6) { u.uM.value.x += dx * 0.05; u.uM.value.y += dy * 0.05; dirty = true; }
-        } else { u.uM.value.set(Math.sin(time * 0.35) * 0.35, Math.cos(time * 0.27) * 0.25); dirty = true; }
+        }
         continue;
       }
       if (p.loaded && p.ld < 1) { p.ld = Math.min(1, p.ld + 0.05); u.uLoaded.value = p.ld; dirty = true; }
@@ -747,14 +789,14 @@ const imgReady = im => new Promise(r => { if (im.complete && im.naturalWidth) r(
 let assetsDone = false;
 Promise.race([
   Promise.all([document.fonts ? document.fonts.ready : 0, imgReady(heroImgs[0]), glReady]),
-  new Promise(r => setTimeout(r, 6000))
+  new Promise(r => setTimeout(r, 3500))
 ]).then(() => { assetsDone = true; });
 const ldT0 = performance.now();
 let ldShown = 0, ldDone = false, ldLastTxt = '';
 function ldTick() {
   const el = performance.now() - ldT0;
-  const tgt = assetsDone && el > 1100 ? 1 : Math.min(0.9, el / 1500 * 0.9);
-  ldShown += (tgt - ldShown) * 0.09;
+  const tgt = assetsDone && el > 600 ? 1 : Math.min(0.9, el / 900 * 0.9);
+  ldShown += (tgt - ldShown) * 0.14;
   if (tgt === 1 && ldShown > 0.993) ldShown = 1;
   const txt = String(Math.round(ldShown * 100)).padStart(3, '0');
   if (txt !== ldLastTxt) { ldLastTxt = txt; ldNum.textContent = txt; }
@@ -774,4 +816,5 @@ function finishLoader() {
     scheduleHero();
   }, 280);
   if (hasG) ST.refresh();
+  if (window.__svBuild) setTimeout(window.__svBuild, 1500);
 }
