@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero.webp">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script>document.documentElement.className='js';setTimeout(function(){document.documentElement.classList.add('loaded')},6000);</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","additionalType":"https://schema.org/BoatRental","name":"Evali Yachts","alternateName":"Evali Yacht Rentals","url":"https://chroma-developers.vercel.app/evali-yachts/","image":"https://chroma-developers.vercel.app/evali-yachts/img/og.jpg","telephone":"+971504648882","email":"info@evaliyachts.com","priceRange":"AED 500 to AED 7,500 per hour","description":"Private yacht rental from Dubai Harbour: 24 yachts from 45 to 150 ft for birthdays, sunset cruises, proposals, corporate events, water sports and fishing.","address":{"@type":"PostalAddress","addressLocality":"Dubai Harbour, Dubai","addressCountry":"AE"},"geo":{"@type":"GeoCoordinates","latitude":25.0930,"longitude":55.1393},"hasMap":"https://maps.google.com/?cid=17282934412692192370","sameAs":["https://www.instagram.com/evaliyachts"]}
@@ -284,6 +284,71 @@
           <li data-i="8"><span>09</span><b>Ocean Dream 143ft</b></li>
       </ol>
       <div class="fleet-progress"><i id="fleetBar"></i></div>
+    </div>
+  </section>
+
+  <!-- FULL FLEET RING (pinned, scroll and drag to turn) -->
+  <section class="ringsec" id="ringsec" data-theme="dark">
+    <div class="ring-pin">
+      <div class="ring-stage" id="ringStage" data-cursor="Drag"></div>
+      <div class="ring-head">
+        <p class="kicker"><span>The full fleet</span><span class="k-turn">Scroll or drag to turn</span><span class="k-swipe">Swipe to browse</span></p>
+        <h2 class="ring-title split">Turn <em>the fleet.</em></h2>
+      </div>
+      <div class="ring-label" id="ringLabel" aria-live="polite"><span id="rlMeta">55 ft &middot; 15 guests &middot; AED 1,000 per hour</span><b id="rlName">Evali 55ft</b><small>Tap the yacht in front to check its dates</small></div>
+      <ul class="ring-strip" id="ringStrip">
+        <li class="rc" data-name="Evali 55ft" data-meta="55 ft &middot; 15 guests &middot; AED 1,000 per hour" data-src="img/f-evali-55.webp" data-srcm="img/fm-evali-55.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Evali 55ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Evali 55ft."><img src="img/fm-evali-55.webp" alt="Evali 55ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Evali 55ft</b><small>55 ft &middot; 15 guests &middot; AED 1,000 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Azimut 47ft VIP" data-meta="47 ft &middot; 12 guests &middot; AED 700 per hour" data-src="img/f-azimut-47-vip.webp" data-srcm="img/fm-azimut-47-vip.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Azimut 47ft VIP.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Azimut 47ft VIP."><img src="img/fm-azimut-47-vip.webp" alt="Azimut 47ft VIP yacht for charter in Dubai" loading="lazy" decoding="async"><b>Azimut 47ft VIP</b><small>47 ft &middot; 12 guests &middot; AED 700 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Majesty 50ft" data-meta="50 ft &middot; 12 guests &middot; AED 600 per hour" data-src="img/r-majesty-50.webp" data-srcm="img/r-majesty-50.webp" data-phone="0" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 50ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 50ft."><img src="img/r-majesty-50.webp" alt="Majesty 50ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Majesty 50ft</b><small>50 ft &middot; 12 guests &middot; AED 600 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Azimut 45ft" data-meta="45 ft &middot; 12 guests &middot; AED 600 per hour" data-src="img/r-azimut-45.webp" data-srcm="img/r-azimut-45.webp" data-phone="0" data-msg="Hello Evali Yachts, I would like to check availability for the Azimut 45ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Azimut 45ft."><img src="img/r-azimut-45.webp" alt="Azimut 45ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Azimut 45ft</b><small>45 ft &middot; 12 guests &middot; AED 600 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Majesty 56ft" data-meta="56 ft &middot; 22 guests &middot; AED 750 per hour" data-src="img/r-majesty-56.webp" data-srcm="img/r-majesty-56.webp" data-phone="0" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 56ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 56ft."><img src="img/r-majesty-56.webp" alt="Majesty 56ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Majesty 56ft</b><small>56 ft &middot; 22 guests &middot; AED 750 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Hatteras 64ft" data-meta="64 ft &middot; 21 guests &middot; AED 750 per hour" data-src="img/r-hatteras-64.webp" data-srcm="img/r-hatteras-64.webp" data-phone="0" data-msg="Hello Evali Yachts, I would like to check availability for the Hatteras 64ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Hatteras 64ft."><img src="img/r-hatteras-64.webp" alt="Hatteras 64ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Hatteras 64ft</b><small>64 ft &middot; 21 guests &middot; AED 750 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Azimut 68ft" data-meta="68 ft &middot; 25 guests &middot; AED 800 per hour" data-src="img/r-azimut-68.webp" data-srcm="img/r-azimut-68.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Azimut 68ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Azimut 68ft."><img src="img/r-azimut-68.webp" alt="Azimut 68ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Azimut 68ft</b><small>68 ft &middot; 25 guests &middot; AED 800 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Majesty 88ft" data-meta="88 ft &middot; 50 guests &middot; AED 1,800 per hour" data-src="img/f-majesty-88.webp" data-srcm="img/fm-majesty-88.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 88ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 88ft."><img src="img/fm-majesty-88.webp" alt="Majesty 88ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Majesty 88ft</b><small>88 ft &middot; 50 guests &middot; AED 1,800 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Sunseeker 90ft" data-meta="90 ft &middot; 30 guests &middot; AED 2,200 per hour" data-src="img/r-sunseeker-90.webp" data-srcm="img/r-sunseeker-90.webp" data-phone="0" data-msg="Hello Evali Yachts, I would like to check availability for the Sunseeker 90ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Sunseeker 90ft."><img src="img/r-sunseeker-90.webp" alt="Sunseeker 90ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Sunseeker 90ft</b><small>90 ft &middot; 30 guests &middot; AED 2,200 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Haigan 90ft" data-meta="90 ft &middot; 20 guests &middot; AED 5,000 per hour" data-src="img/hero.webp" data-srcm="img/hero.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Haigan 90ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Haigan 90ft."><img src="img/hero.webp" alt="Haigan 90ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Haigan 90ft</b><small>90 ft &middot; 20 guests &middot; AED 5,000 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Duritti 95ft, 2018" data-meta="95 ft &middot; 45 guests &middot; AED 1,200 per hour" data-src="img/f-duritti-95-2018.webp" data-srcm="img/fm-duritti-95-2018.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Duritti 95ft, 2018.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Duritti 95ft, 2018."><img src="img/fm-duritti-95-2018.webp" alt="Duritti 95ft, 2018 yacht for charter in Dubai" loading="lazy" decoding="async"><b>Duritti 95ft, 2018</b><small>95 ft &middot; 45 guests &middot; AED 1,200 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Omega 100ft" data-meta="100 ft &middot; 50 guests &middot; AED 2,500 per hour" data-src="img/r-omega-100.webp" data-srcm="img/r-omega-100.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Omega 100ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Omega 100ft."><img src="img/r-omega-100.webp" alt="Omega 100ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Omega 100ft</b><small>100 ft &middot; 50 guests &middot; AED 2,500 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Majesty 101ft" data-meta="101 ft &middot; 50 guests &middot; AED 3,000 per hour" data-src="img/f-majesty-101.webp" data-srcm="img/fm-majesty-101.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 101ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Majesty 101ft."><img src="img/fm-majesty-101.webp" alt="Majesty 101ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Majesty 101ft</b><small>101 ft &middot; 50 guests &middot; AED 3,000 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Sunseeker 108ft" data-meta="108 ft &middot; 25 guests &middot; AED 5,000 per hour" data-src="img/f-sunseeker-108.webp" data-srcm="img/fm-sunseeker-108.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Sunseeker 108ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Sunseeker 108ft."><img src="img/fm-sunseeker-108.webp" alt="Sunseeker 108ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Sunseeker 108ft</b><small>108 ft &middot; 25 guests &middot; AED 5,000 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Benetti 110ft" data-meta="110 ft &middot; 50 guests &middot; AED 4,500 per hour" data-src="img/f-benetti-110.webp" data-srcm="img/fm-benetti-110.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Benetti 110ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Benetti 110ft."><img src="img/fm-benetti-110.webp" alt="Benetti 110ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Benetti 110ft</b><small>110 ft &middot; 50 guests &middot; AED 4,500 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Mzaail 135ft" data-meta="135 ft &middot; 110 guests &middot; AED 4,000 per hour" data-src="img/f-mzaail-135.webp" data-srcm="img/fm-mzaail-135.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Mzaail 135ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Mzaail 135ft."><img src="img/fm-mzaail-135.webp" alt="Mzaail 135ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Mzaail 135ft</b><small>135 ft &middot; 110 guests &middot; AED 4,000 per hour</small></a>
+        </li>
+        <li class="rc" data-name="Ocean Dream 143ft" data-meta="143 ft &middot; 130 guests &middot; AED 5,000 per hour" data-src="img/f-ocean-dream-143.webp" data-srcm="img/fm-ocean-dream-143.webp" data-phone="1" data-msg="Hello Evali Yachts, I would like to check availability for the Ocean Dream 143ft.">
+          <a class="js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to check availability for the Ocean Dream 143ft."><img src="img/fm-ocean-dream-143.webp" alt="Ocean Dream 143ft yacht for charter in Dubai" loading="lazy" decoding="async"><b>Ocean Dream 143ft</b><small>143 ft &middot; 130 guests &middot; AED 5,000 per hour</small></a>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -747,6 +812,6 @@
 <a class="wa-float js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to book a yacht." aria-label="Book on WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script type="module" src="main.js?v=4"></script>
+<script type="module" src="main.js?v=5"></script>
 </body>
 </html>

@@ -121,7 +121,7 @@ $$('.chip').forEach((c) => c.addEventListener('click', () => {
 }));
 
 /* ---------- layout cache (read once per resize, never per frame) ---------- */
-const register = $('#register'), contact = $('#contact');
+const register = $('#register'), contact = $('#contact'), ringsec = $('#ringsec');
 const hero = $('#hero'), fleet = $('#fleet'), track = $('#track'), marina = $('#marina'), booking = $('#booking'), foot = $('.foot');
 const slides = $$('.slide'), slideNames = slides.map((s) => s.querySelector('.sl-name')), slideMetas = slides.map((s) => s.querySelector('.sl-meta'));
 const railItems = $$('#rail li'), fleetBar = $('#fleetBar'), fleetCount = $('#fleetCount');
@@ -144,6 +144,7 @@ function measure() {
   L.marTop = docTop(marina); L.marH = marina.offsetHeight;
   L.bookTop = docTop(booking); L.bookH = booking.offsetHeight;
   L.footTop = docTop(foot); L.footH = foot.offsetHeight;
+  L.ringTop = docTop(ringsec); L.ringH = ringsec.offsetHeight;
   L.regTop = docTop(register); L.regBot = L.regTop + register.offsetHeight; L.ctTop = docTop(contact);
   L.introTop = docTop(introText); L.introH = introText.offsetHeight;
   L.mqW = mq.scrollWidth / 2;
@@ -310,7 +311,7 @@ async function initGL() {
   const { Renderer, Program, Mesh, Triangle, Texture } = O;
   let renderer;
   try {
-    renderer = new Renderer({ canvas, dpr: 1, alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+    renderer = new Renderer({ canvas, dpr: 1, alpha: false, antialias: false, depth: true, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   } catch (e) { return false; }
   const g = renderer.gl;
   if (!g) return false;
@@ -347,12 +348,103 @@ async function initGL() {
   const loadRest = () => {
     if (restQueued) return; restQueued = true;
     ids.reduce((p, id, i) => p.then(() => load('img/' + (small ? 'fm-' : 'f-') + id + '.webp', fTex[i]).then((t) => { if (t) { fSize[i][0] = t._w; fSize[i][1] = t._h; ready.fleet[i] = true; } })), Promise.resolve())
-      .then(() => load(small ? 'img/loc-harbour-m.webp' : 'img/loc-harbour.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } });
+      .then(() => load(small ? 'img/loc-harbour-m.webp' : 'img/loc-harbour.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } }).then(() => { if (ring) setTimeout(() => ring.start(), 400); });
   };
 
-  const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.max(1, Math.min(devicePixelRatio || 1, small ? 1.5 : 1.5, Math.sqrt((small ? 0.8e6 : 2.2e6) / (W * H)))); fleetM.program.uniforms.uBox.value = small ? 0.44 : 0; hero.program.uniforms.uFit.value = small ? 0.78 : 0; marinaM.program.uniforms.uHz.value = small ? 0.384 : 0.229; renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; };
+  // full fleet ring: curved panels on a cylinder, real 3D perspective, same canvas and renderer
+  const ring = (() => {
+    if (reduce) return null;
+    const items = $$('#ringStrip .rc').filter((li) => !small || li.dataset.phone === '1');
+    const n = items.length, PW = small ? 1.9 : 1.9, PH = small ? 1.32 : 1.3, GAP = small ? 0.24 : 0.26, RAD = n * (PW + GAP) / (Math.PI * 2), SEG = 20;
+    const pos = [], uvs = [], nrm = [], idx = [];
+    for (let iy = 0; iy <= 1; iy++) for (let ix = 0; ix <= SEG; ix++) {
+      const u = ix / SEG, x = (u - 0.5) * PW, a = x / RAD;
+      pos.push(Math.sin(a) * RAD, (iy - 0.5) * PH, Math.cos(a) * RAD - RAD); uvs.push(u, iy); nrm.push(Math.sin(a), 0, Math.cos(a));
+    }
+    for (let ix = 0; ix < SEG; ix++) { const a = ix, b = ix + 1, c = ix + SEG + 1, d = ix + SEG + 2; idx.push(a, b, c, b, d, c); }
+    const pgeo = new O.Geometry(g, { position: { size: 3, data: new Float32Array(pos) }, uv: { size: 2, data: new Float32Array(uvs) }, normal: { size: 3, data: new Float32Array(nrm) }, index: { data: new Uint16Array(idx) } });
+    const pu = { tMap: { value: blank }, uImg: { value: [1, 1] }, uPan: { value: [PW, PH] } };
+    const prog = new Program(g, {
+      vertex: 'attribute vec3 position;attribute vec2 uv;attribute vec3 normal;uniform mat4 modelViewMatrix;uniform mat4 projectionMatrix;uniform mat3 normalMatrix;varying vec2 vUv;varying float vF;void main(){vUv=uv;vF=normalize(normalMatrix*normal).z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragment: 'precision highp float;uniform sampler2D tMap;uniform vec2 uImg;uniform vec2 uPan;varying vec2 vUv;varying float vF;void main(){float rp=uPan.x/uPan.y,ri=uImg.x/uImg.y;vec2 s=rp>ri?vec2(1.,ri/rp):vec2(rp/ri,1.);vec3 c=texture2D(tMap,.5+(vUv-.5)*s).rgb;vec3 ink=vec3(.04,.067,.1);float f=gl_FrontFacing?smoothstep(-.1,.85,vF):0.;c=mix(ink,c,gl_FrontFacing?mix(.2,1.,f):.07);vec2 q=abs((vUv-.5)*uPan)-uPan*.5+.07;float d=length(max(q,0.))-.07;gl_FragColor=vec4(c,1.-smoothstep(-.008,.008,d));}',
+      uniforms: pu, transparent: true, cullFace: null, depthTest: true, depthWrite: true,
+    });
+    const cam = new O.Camera(g, { fov: small ? 50 : 34, near: 0.1, far: 60 });
+    const group = new O.Transform();
+    const mips = !!renderer.isWebgl2;
+    const panels = items.map((li, i) => {
+      const th = (i / n) * Math.PI * 2;
+      const t = new Texture(g, { generateMipmaps: mips, minFilter: mips ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR, magFilter: g.LINEAR });
+      const m = new O.Mesh(g, { geometry: pgeo, program: prog });
+      m.position.set(Math.sin(th) * RAD, 0, Math.cos(th) * RAD); m.rotation.y = th; m.setParent(group);
+      const P = { li, th, t, ok: false, name: li.dataset.name, meta: li.dataset.meta, msg: li.dataset.msg, src: small ? li.dataset.srcm : li.dataset.src };
+      m.onBeforeRender(() => { pu.tMap.value = P.ok ? P.t : blank; pu.uImg.value = P.ok ? P.size : [1, 1]; });
+      return P;
+    });
+    // reuse images the page already loaded (fleet slides, hero); fetch only the rest, one at a time
+    const fleetImg = (src) => { const k = ids.findIndex((id) => src.indexOf('-' + id + '.webp') > 0 && /\/fm?-/.test(src)); return k >= 0 ? fTex[k] : src === 'img/hero.webp' ? hTex : null; };
+    const loadPanels = () => panels.reduce((p, P) => p.then(() => {
+      const ft = fleetImg(P.src);
+      const wait = ft ? new Promise((r) => { const chk = () => (ft.image && ft.image.naturalWidth ? r(ft.image) : setTimeout(chk, 120)); chk(); }) : new Promise((r) => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => r(im)); im.onerror = () => r(null); im.src = P.src; });
+      return wait.then((im) => { if (!im) return; P.t.image = im; P.size = [im.naturalWidth, im.naturalHeight]; uploadQ.push(P.t); P.t._ready = () => (P.ok = true); });
+    }), Promise.resolve());
+    const label = $('#ringLabel'), rlName = $('#rlName'), rlMeta = $('#rlMeta');
+    let shown = null, swapT = 0;
+    const show = (P) => { if (P === shown) return; shown = P; label.classList.add('swap'); clearTimeout(swapT); swapT = setTimeout(() => { rlName.textContent = P.name; rlMeta.innerHTML = P.meta; label.classList.remove('swap'); }, 240); };
+    const wrap = (x) => ((x % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    const R = { a: 0, t: 0, drag: 0, v: 0, tx: 0, ty: 0, down: false, x: 0, moved: 0, drift: 0, started: false };
+    const front = () => { let b = null, bd = 9; panels.forEach((P) => { const d = Math.abs(wrap(P.th - R.a)); if (d < bd) { bd = d; b = P; } }); return b; };
+    // tap: cast a ray onto the cylinder and open WhatsApp for the panel that was hit
+    const pick = (cx, cy) => {
+      const W = res.value[0], H = res.value[1], nx = (cx / W) * 2 - 1, ny = 1 - (cy / H) * 2, th2 = Math.tan((cam.fov * Math.PI) / 360);
+      const C = cam.position, L = [0, -0.1, 0];
+      let f = [L[0] - C[0], L[1] - C[1], L[2] - C[2]]; const fl = Math.hypot(f[0], f[1], f[2]); f = f.map((v) => v / fl);
+      let r = [-f[2], 0, f[0]]; const rl = Math.hypot(r[0], r[2]); r = [r[0] / rl, 0, r[2] / rl];
+      const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      const asp = W / H;
+      let d = [0, 1, 2].map((k) => f[k] + nx * th2 * asp * r[k] + ny * th2 * up[k]);
+      // into group space: undo the x tilt, then the y turn
+      const ax = -group.rotation.x, ay = -group.rotation.y;
+      const rx = (v) => [v[0], v[1] * Math.cos(ax) - v[2] * Math.sin(ax), v[1] * Math.sin(ax) + v[2] * Math.cos(ax)];
+      const ry = (v) => [v[0] * Math.cos(ay) + v[2] * Math.sin(ay), v[1], -v[0] * Math.sin(ay) + v[2] * Math.cos(ay)];
+      const o = ry(rx([C[0] - group.position.x, C[1] - group.position.y, C[2] - group.position.z])); d = ry(rx(d));
+      const A = d[0] * d[0] + d[2] * d[2], B = 2 * (o[0] * d[0] + o[2] * d[2]), Cc = o[0] * o[0] + o[2] * o[2] - RAD * RAD, disc = B * B - 4 * A * Cc;
+      if (disc < 0) return null;
+      const tt = (-B - Math.sqrt(disc)) / (2 * A); if (tt <= 0) return null;
+      const p = [o[0] + tt * d[0], o[1] + tt * d[1], o[2] + tt * d[2]];
+      if (Math.abs(p[1]) > PH / 2) return null;
+      const ang = Math.atan2(p[0], p[2]);
+      let best = null; panels.forEach((P) => { if (Math.abs(wrap(ang - P.th)) * RAD < PW / 2) best = P; });
+      return best;
+    };
+    const stage = $('#ringStage');
+    stage.addEventListener('pointerdown', (e) => { R.down = true; R.x = e.clientX; R.moved = 0; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+    stage.addEventListener('pointermove', (e) => { if (!R.down) return; const dx = e.clientX - R.x; R.x = e.clientX; R.moved += Math.abs(dx); R.drag -= dx * (small ? 0.009 : 0.0045); R.v = -dx * (small ? 0.004 : 0.002); });
+    const up = (e) => { if (!R.down) return; R.down = false; stage.style.cursor = ''; if (R.moved < 6 && e.type === 'pointerup') { const P = pick(e.clientX, e.clientY); if (P) window.open(waUrl(P.msg), '_blank', 'noopener'); } };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    return {
+      started: () => R.started,
+      start() { if (R.started) return; R.started = true; loadPanels(); },
+      resize() { cam.perspective({ fov: small ? 50 : 34, aspect: res.value[0] / res.value[1] }); },
+      frame(dt, st) {
+        if (!R.down) { R.drag += R.v; R.v *= 0.94; R.drift += dt * 0.035; }
+        R.t = st.ringP * Math.PI * 2 * 0.96 + R.drag + R.drift;
+        R.a += (R.t - R.a) * (1 - Math.pow(0.9, dt * 60));
+        R.tx += ((fine ? (M.ny - 0.5) * -0.08 : 0) - R.tx) * 0.04; R.ty += ((fine ? (M.nx - 0.5) * 0.06 : 0) - R.ty) * 0.04;
+        group.rotation.y = -R.a; group.rotation.x = 0.1 + R.tx; group.rotation.z = -0.035 + R.ty * 0.4;
+        group.position.y = small ? -0.05 : -0.05;
+        cam.position.set(0, 0.25, small ? 10.2 : 12.4); cam.lookAt([0, -0.1, 0]);
+        cam.projectionMatrix[9] = (2 * (st.top > 0 ? st.top : Math.min(0, st.bot - res.value[1]))) / res.value[1];
+        const F = front(); if (F) show(F);
+        return { group, cam };
+      },
+    };
+  })();
+  if (ring) root.classList.add('ring-on');
+
+  const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.max(1, Math.min(devicePixelRatio || 1, small ? 1.5 : 1.5, Math.sqrt((small ? 0.8e6 : 2.2e6) / (W * H)))); fleetM.program.uniforms.uBox.value = small ? 0.44 : 0; hero.program.uniforms.uFit.value = small ? 0.78 : 0; marinaM.program.uniforms.uHz.value = small ? 0.384 : 0.229; renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; if (ring) ring.resize(); };
   resize();
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.remove('gl-on'); gl = null; });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.remove('gl-on', 'ring-on'); gl = null; measure(); });
 
   // ripples
   let ri = 0;
@@ -378,12 +470,13 @@ async function initGL() {
     heroReady: heroP,
     loadRest,
     U,
-    frame(dt, st) {
-      time.value += reduce ? 0 : dt;
+    ring,
+    frame(dt, st, first) {
+      if (first) time.value += reduce ? 0 : dt;
       const t = time.value;
-      if (uploadQ.length) { const q = uploadQ.shift(); q.update(); } // at most one texture upload per frame
+      if (first && uploadQ.length) { const q = uploadQ.shift(); q.update(); if (q._ready) q._ready(); } // at most one texture upload per frame
       mouse.value[0] = lerp(mouse.value[0], M.nx, 0.06); mouse.value[1] = lerp(mouse.value[1], M.ny, 0.06);
-      let mesh = null, top = 0, bot = 0;
+      let mesh = null, top = 0, bot = 0, camR;
       if (st.scene === 'hero' && ready.hero) {
         const u = hero.program.uniforms; U.heroScroll = st.heroP;
         u.uScroll.value = st.heroP; u.uVel.value = st.vel; u.uIntro.value = st.intro;
@@ -398,6 +491,8 @@ async function initGL() {
         u.uProg.value = okB ? st.frac : 0; u.uVel.value = st.vel;
         u.uOff.value = (st.top > 0 ? st.top : Math.min(0, st.bot - res.value[1])) / res.value[1];
         mesh = fleetM; top = st.top; bot = st.bot; }
+      } else if (st.scene === 'ring' && ring) {
+        ring.start(); const r = ring.frame(dt, st); mesh = r.group; camR = r.cam; top = st.top; bot = st.bot;
       } else if (st.scene === 'marina' && ready.marina) {
         marinaM.program.uniforms.uProgS.value = st.marP; marinaM.program.uniforms.uOff.value = Math.max(0, st.top) / res.value[1]; mesh = marinaM; top = st.top; bot = st.bot;
       }
@@ -405,16 +500,15 @@ async function initGL() {
       fc++;
       const sig = st.scene + (st.idx + st.frac).toFixed(4) + st.heroP.toFixed(4) + st.top.toFixed(0) + mouse.value[0].toFixed(3) + mouse.value[1].toFixed(3);
       const still = sig === lastSig && Math.abs(st.vel) < 0.002; lastSig = sig;
-      if (mesh && small && still && (fc & 1)) return;
-      if (!mesh) { if (cleared !== st.scene) { cleared = st.scene; g.clear(g.COLOR_BUFFER_BIT); } return; }
-      cleared = '';
+      if (mesh && small && still && (fc & 1) && !st.multi) return;
       // only shade the visible band of the window section
-      const H = res.value[1], d = renderer.dpr, pad = 90;
+      const H = res.value[1], d = renderer.dpr, pad = st.multi ? 0 : 90;
+      if (!mesh) { top = st.top; bot = st.bot; }
       const y0 = clamp(top - pad, 0, H), y1 = clamp(bot + pad, 0, H);
       if (y1 - y0 < 1) return;
       g.enable(g.SCISSOR_TEST);
       g.scissor(0, Math.floor((H - y1) * d), Math.ceil(res.value[0] * d), Math.ceil((y1 - y0) * d));
-      renderer.render({ scene: mesh });
+      if (mesh) renderer.render(camR ? { scene: mesh, camera: camR } : { scene: mesh }); else g.clear(g.COLOR_BUFFER_BIT);
       g.disable(g.SCISSOR_TEST);
     },
   };
@@ -424,7 +518,8 @@ async function initGL() {
 /* ---------- main loop ---------- */
 const setT = (el, v) => { if (el._t !== v) { el._t = v; el.style.transform = v; } };
 const setO = (el, v) => { if (el._o !== v) { el._o = v; el.style.opacity = v; } };
-const S = { y: 0, lastY: 0, vel: 0, fPos: 0, intro: 0, introT0: 0, mqX: 0, headerAway: false, lastTheme: '', railOn: -1, fbOn: -1, scene: '', heroP: 0, top: 0, bot: 0, idx: 0, frac: 0, marP: 0 };
+const WS = [0, 1, 2, 3].map(() => ({ scene: '', top: 0, bot: 0 }));
+const S = { multi: false, ringP: 0, y: 0, lastY: 0, vel: 0, fPos: 0, intro: 0, introT0: 0, mqX: 0, headerAway: false, lastTheme: '', railOn: -1, fbOn: -1, scene: '', heroP: 0, top: 0, bot: 0, idx: 0, frac: 0, marP: 0 };
 let lastT = performance.now(), started = false, loadedAt = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -503,7 +598,7 @@ function frame(now) {
   if (pastHero !== S.pastHero) { S.pastHero = pastHero; root.classList.toggle('past-hero', pastHero); }
   const away = y > vh && dy > 2 ? true : dy < -2 || y < vh ? false : S.headerAway;
   if (away !== S.headerAway && !root.classList.contains('menu-open')) { S.headerAway = away; header.classList.toggle('away', away); }
-  const wf = y > vh * 0.8 && !inFleet && !(y + vh > L.marTop && y < L.marTop + L.marH) && !(y + vh > L.regTop + 80 && y < L.regBot - 40) && y + vh < L.ctTop + 60;
+  const wf = y > vh * 0.8 && !inFleet && !(y + vh > L.ringTop && y < L.ringTop + L.ringH) && !(y + vh > L.marTop && y < L.marTop + L.marH) && !(y + vh > L.regTop + 80 && y < L.regBot - 40) && y + vh < L.ctTop + 60;
   if (waFloat && wf !== S.wf) { S.wf = wf; waFloat.classList.toggle('show', wf); }
 
   // cursor
@@ -519,15 +614,20 @@ function frame(now) {
 
   // WebGL: pick the one window section on screen
   if (gl) {
-    let scene = '', top = 0, bot = 0;
-    if (y < L.heroH) { scene = 'hero'; top = -y; bot = L.heroH - y; }
-    else if (inFleet) { scene = 'fleet'; top = L.fleetTop - y; bot = L.fleetTop + L.fleetH - y; }
-    else if (y + vh > L.marTop && y < L.marTop + L.marH) { scene = 'marina'; top = L.marTop - y; bot = L.marTop + L.marH - y; }
-    S.scene = scene; S.top = top; S.bot = bot;
+    // every window section on screen is shaded in its own band (two only while one hands over to the next)
+    let n = 0;
     S.idx = Math.floor(S.fPos); S.frac = S.fPos - S.idx;
     S.marP = clamp((y + vh - L.marTop) / (L.marH + vh), 0, 1);
-    if (scene) gl.frame(dt, S);
+    S.ringP = clamp((y - L.ringTop) / Math.max(L.ringH - vh, 1), 0, 1);
+    const win = (name, a, h) => { if (y + vh > a && y < a + h) { WS[n].scene = name; WS[n].top = a - y; WS[n].bot = a + h - y; n++; } };
+    win('hero', 0, L.heroH);
+    if (inFleet) win('fleet', L.fleetTop, L.fleetH);
+    if (gl.ring) win('ring', L.ringTop, L.ringH);
+    win('marina', L.marTop, L.marH);
+    S.multi = n > 1;
+    for (let i = 0; i < n; i++) { S.scene = WS[i].scene; S.top = WS[i].top; S.bot = WS[i].bot; gl.frame(dt, S, i === 0); }
     if (y > 8) gl.loadRest();
+    if (gl.ring && y + vh * 2.5 > L.ringTop) gl.ring.start();
   }
 }
 
@@ -541,7 +641,7 @@ function boot() {
   const tick = () => { const p = Math.min((performance.now() - t0) / 1100, 1); const v = Math.floor(ease(p) * 100); if (v !== shown) { shown = v; ldNum.textContent = String(v).padStart(3, '0'); } if (p < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   const fonts = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-  const glP = initGL().then((ok) => (ok && gl ? gl.heroReady.then((h) => { if (h) root.classList.add('gl-on'); else gl = null; return h; }) : false)).catch(() => { gl = null; return false; });
+  const glP = initGL().then((ok) => (ok && gl ? gl.heroReady.then((h) => { if (h) root.classList.add('gl-on'); else { gl = null; root.classList.remove('ring-on'); } return h; }) : false)).catch(() => { gl = null; root.classList.remove('ring-on'); return false; });
   const minWait = new Promise((r) => setTimeout(r, 1150));
   const maxWait = new Promise((r) => setTimeout(r, 4000));
   Promise.race([Promise.all([fonts, glP, minWait]), maxWait]).then(() => {
