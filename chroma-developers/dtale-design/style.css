@@ -99,9 +99,9 @@ section{position:relative}
 .gl-mob .compare{background:#d9d0c2}
 
 /* header */
-.nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:32px;padding:22px var(--gut);color:var(--on-d);transition:transform .7s var(--ease),color .4s}
-.nav::before{content:"";position:absolute;left:0;right:0;top:0;height:170%;background:linear-gradient(to bottom,rgba(13,11,9,.72),rgba(13,11,9,.32) 55%,rgba(13,11,9,0));pointer-events:none;transition:background-color .4s}
-.nav::after{content:"";position:absolute;inset:0;background:rgba(13,11,9,.94);border-bottom:1px solid var(--line-d);opacity:0;transition:opacity .4s;pointer-events:none}
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;isolation:isolate;display:flex;align-items:center;gap:32px;padding:22px var(--gut);color:var(--on-d);transition:transform .7s var(--ease),color .4s}
+.nav::before{content:"";z-index:-1;position:absolute;left:0;right:0;top:0;height:170%;background:linear-gradient(to bottom,rgba(13,11,9,.72),rgba(13,11,9,.32) 55%,rgba(13,11,9,0));pointer-events:none;transition:background-color .4s}
+.nav::after{content:"";z-index:-1;position:absolute;inset:0;background:rgba(13,11,9,.94);border-bottom:1px solid var(--line-d);opacity:0;transition:opacity .4s;pointer-events:none}
 .nav.scrolled::before{opacity:0}
 .nav.scrolled::after{opacity:1}
 .nav.scrolled.on-light::after{background:rgba(235,228,216,.96);border-bottom-color:var(--line-l)}
@@ -314,7 +314,8 @@ section{position:relative}
 .philo-q .w{transition:opacity .2s linear}
 .anim .philo-q .w{opacity:.14}
 .philo-by{margin-top:36px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze)}
-.philo-band{height:clamp(320px,82vh,860px);margin-top:clamp(90px,14vh,170px);background:#211c17}
+.philo-band{height:clamp(320px,82vh,860px);margin-top:clamp(90px,14vh,170px);background:var(--ink)!important}
+.philo-band img{height:calc(100% + 2px)}
 
 /* contact */
 .contact{background:var(--ink);padding:clamp(110px,16vh,190px) 0 0}

@@ -131,8 +131,8 @@ $$('section.light').forEach(s => themeIO.observe(s));
 /* ---------------- hero slides ---------------- */
 const SLIDES = [
   { n: 'Walnut Residence', c: 'Living room · Villa' },
-  { n: 'Jumeirah Residence', c: 'Formal salon · Villa' },
-  { n: 'Downtown Penthouse', c: 'Double height lounge · Penthouse' },
+  { n: 'Crystal Residence', c: 'Formal salon · Villa' },
+  { n: 'Skyline Penthouse', c: 'Double height lounge · Penthouse' },
   { n: 'Bronze Residence', c: 'Family lounge · Villa' }
 ];
 const heroImgs = $$('#heroFb img');
@@ -487,7 +487,14 @@ uniform float uSplit; uniform float uReveal; uniform float uLoaded; uniform vec3
 varying vec2 vUv;
 ${COVER}
 float L(vec2 c){ return dot(texture2D(uTex, c).rgb, vec3(0.299, 0.587, 0.114)); }
-#ifndef LITE
+#ifdef LITE
+/* central difference gradient (4 taps) for phones */
+float cdf(vec2 c, vec2 o){
+  float gx = L(c + vec2(o.x, 0.0)) - L(c - vec2(o.x, 0.0));
+  float gy = L(c + vec2(0.0, o.y)) - L(c - vec2(0.0, o.y));
+  return sqrt(gx * gx + gy * gy) * 1.6;
+}
+#else
 /* Sobel magnitude at a given radius; taps between texels give a free 2x2 blur */
 float sob(vec2 c, vec2 o){
   float tl = L(c + vec2(-o.x, o.y)), tt = L(c + vec2(0.0, o.y)), tr = L(c + o);
@@ -508,13 +515,11 @@ void main(){
     vec2 o = uPx * 3.0;
     vec2 hp = uPx * 0.5;
 #ifdef LITE
-    float gx = L(c + hp + vec2(o.x, 0.0)) - L(c + hp - vec2(o.x, 0.0));
-    float gy = L(c + hp + vec2(0.0, o.y)) - L(c + hp - vec2(0.0, o.y));
-    float g = sqrt(gx * gx + gy * gy) * 2.0;
+    float g = min(cdf(c + hp, uPx * 1.25), cdf(c + hp, uPx * 4.0) * 0.8);
 #else
-    float g = min(sob(c + hp, uPx * 2.5), sob(c + hp, uPx * 5.0));
+    float g = min(sob(c + hp, uPx * 1.25), sob(c + hp, uPx * 4.0) * 0.8);
 #endif
-    float line = smoothstep(0.15, 0.32, g);
+    float line = smoothstep(0.1, 0.24, g);
     float lu = dot(ph, vec3(0.299, 0.587, 0.114));
     vec2 sp = vUv * uSize;
     float gl = max(1.0 - smoothstep(0.0, 1.0, abs(fract(sp.x / 64.0) - 0.5) * 64.0), 1.0 - smoothstep(0.0, 1.0, abs(fract(sp.y / 64.0) - 0.5) * 64.0));
@@ -748,7 +753,7 @@ async function initGL() {
       p.mesh.visible = vis;
       if (!vis) continue;
       any = true;
-      p.mesh.scale.set(p.w + 1, p.h + 1, 1);
+      p.mesh.scale.set(p.w + 2, p.h + 2, 1);
       p.mesh.position.set(sx + p.w / 2 - W / 2, Hh / 2 - sy - p.h / 2, 0);
       u.uSize.value.set(p.w, p.h);
       u.uVel.value = velC;
