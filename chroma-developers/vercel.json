@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/evali-yachts",
+      "destination": "/evali-yachts/",
+      "permanent": false
+    },
+    {
       "source": "/dtale-design",
       "destination": "/dtale-design/",
       "permanent": false

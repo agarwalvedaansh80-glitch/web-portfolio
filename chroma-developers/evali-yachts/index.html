@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Evali Yacht Rentals | Private Yacht Charter in Dubai</title>
+<meta name="description" content="Evali Yacht Rentals (Evali Yachts DXB) offers private yacht charters in Dubai: sunset cruises, birthdays and celebrations, corporate events, fishing trips and overnight stays. Book on WhatsApp.">
+<meta name="theme-color" content="#08131f">
+<link rel="canonical" href="https://chroma-developers.vercel.app/evali-yachts/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Evali Yacht Rentals | Private Yacht Charter, Dubai">
+<meta property="og:description" content="Dubai, seen from the water. Private yacht charters for sunsets, celebrations, corporate days, fishing and overnight stays.">
+<meta property="og:url" content="https://chroma-developers.vercel.app/evali-yachts/">
+<meta property="og:image" content="https://chroma-developers.vercel.app/evali-yachts/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308131f'/%3E%3Cpath d='M14 40h36l-6 8H20z' fill='%23f0b27a'/%3E%3Cpath d='M22 40l6-14h12l6 14z' fill='%23f4ede4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","additionalType":"https://schema.org/BoatRental","name":"Evali Yacht Rentals","alternateName":"Evali Yachts DXB","url":"https://chroma-developers.vercel.app/evali-yachts/","image":"https://chroma-developers.vercel.app/evali-yachts/img/og.jpg","description":"Private yacht charters in Dubai for sunset cruises, birthdays and celebrations, corporate events, fishing trips and overnight stays.","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"areaServed":["Dubai Marina","Palm Jumeirah","JBR","Dubai Harbour","Dubai"],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Sunset yacht cruise"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Birthday and celebration yacht charter"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Corporate yacht charter"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Fishing trip"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Overnight yacht stay"}}]}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="loader" id="loader"><div class="ld-mark">Evali</div><span class="ld-bar"><i id="ldBar"></i></span></div>
+<div class="cur-dot" id="curDot"></div><div class="cur-ring" id="curRing"></div>
+
+<canvas id="sea" aria-label="A luxury yacht on the water at sunset off the Dubai Marina skyline. Drag to turn the yacht."></canvas>
+<div class="veil" id="veil"></div>
+
+<header class="top" id="top">
+  <a href="#" class="brand" aria-label="Evali Yacht Rentals home"><span class="b-name">Evali</span><span class="b-sub">Yachts DXB</span></a>
+  <nav class="nav" id="nav">
+    <a href="#fleet">Fleet</a>
+    <a href="#experiences">Experiences</a>
+    <a href="#booking">Booking</a>
+    <a href="#location">Location</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="top-cta js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to book a yacht.">Book on WhatsApp</a>
+  <button class="burger" id="burger" aria-label="Open menu"><i></i><i></i></button>
+</header>
+
+<main>
+  <section class="hero see" id="hero">
+    <div class="hero-in">
+      <p class="eyebrow">Private yacht charter &middot; Dubai</p>
+      <h1 class="h1"><span class="ln">Dubai,</span> <span class="ln">seen from</span> <span class="ln"><em>the water.</em></span></h1>
+      <p class="lede">Golden hour off the Marina, the Palm on the horizon and the city lighting up behind you. Evali Yacht Rentals arranges private charters with captain and crew, planned around your occasion.</p>
+      <div class="cta-row">
+        <a class="btn gold js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to book a yacht. Could you share availability?"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>Book on WhatsApp</a>
+        <a class="btn line" href="#fleet">Explore the fleet</a>
+      </div>
+    </div>
+    <div class="hint" id="hint"><span class="hint-ic"></span>Drag to turn the yacht</div>
+    <div class="scroll-cue"><i></i>Scroll to set sail</div>
+  </section>
+
+  <section class="journey see" id="journey" aria-label="The route">
+    <div class="jstep"><div class="jcard"><span class="jn">01</span><h2 class="h3">Slip out of the Marina</h2><p>Leave the berth as the light turns amber, gliding between the towers of Dubai Marina with the city still warm from the day.</p></div></div>
+    <div class="jstep right"><div class="jcard"><span class="jn">02</span><h2 class="h3">Open water off JBR</h2><p>Swim stops, music on deck and the skyline stretched along the coast. Your captain sets the pace and the route around you.</p></div></div>
+    <div class="jstep"><div class="jcard"><span class="jn">03</span><h2 class="h3">Anchor as the city lights up</h2><p>Watch the sun go down behind the Gulf and the skyline switch on, one tower at a time, from the calmest seat in Dubai.</p></div></div>
+  </section>
+
+  <section class="panel" id="fleet">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Our fleet</p>
+        <h2 class="h2">The right yacht for <em>every guest list.</em></h2>
+        <p class="sec-lede">Every charter comes with a licensed captain and crew. Tell us your date, your guest count and the occasion, and we match you with the yacht that fits, from an intimate cruise for two to a full deck party.</p>
+      </div>
+      <div class="fleet">
+        <article class="yc">
+          <div class="yc-art"><svg viewBox="0 0 300 120" aria-hidden="true"><path class="w" d="M0 96c30-6 60 6 90 0s60-6 90 0 60 6 120 0"/><path class="h" d="M62 88h170l-22 14H80z"/><path class="s" d="M100 88l18-22h56l14 22z"/><path class="g" d="M122 76h46"/></svg></div>
+          <div class="yc-tag">Up to 50 ft</div>
+          <h3 class="h4">Intimate</h3>
+          <p>Couples, close friends and family. Easy to handle, quick to the Palm and perfect for a relaxed sunset hour.</p>
+          <ul class="ticks"><li>Sunset cruises</li><li>Proposals and anniversaries</li><li>Small family outings</li></ul>
+        </article>
+        <article class="yc feat">
+          <div class="yc-art"><svg viewBox="0 0 300 120" aria-hidden="true"><path class="w" d="M0 96c30-6 60 6 90 0s60-6 90 0 60 6 120 0"/><path class="h" d="M40 88h210l-26 14H60z"/><path class="s" d="M80 88l22-26h80l20 26z"/><path class="s" d="M110 62l12-14h44l10 14z"/><path class="g" d="M108 74h80"/></svg></div>
+          <div class="yc-tag">50 to 80 ft</div>
+          <h3 class="h4">Signature</h3>
+          <p>More deck, more shade and a flybridge for the view. The choice for birthdays, celebrations and groups who want space to move.</p>
+          <ul class="ticks"><li>Birthdays and celebrations</li><li>Swim and sunbathe stops</li><li>Half day and full day trips</li></ul>
+        </article>
+        <article class="yc">
+          <div class="yc-art"><svg viewBox="0 0 300 120" aria-hidden="true"><path class="w" d="M0 96c30-6 60 6 90 0s60-6 90 0 60 6 120 0"/><path class="h" d="M20 88h250l-30 14H42z"/><path class="s" d="M60 88l24-26h112l24 26z"/><path class="s" d="M90 62l16-16h82l14 16z"/><path class="s" d="M120 46l10-10h40l8 10z"/><path class="g" d="M90 74h120"/></svg></div>
+          <div class="yc-tag">80 ft and above</div>
+          <h3 class="h4">Grand</h3>
+          <p>Multiple decks, large lounges and room to host. Built for corporate events, big parties and overnight stays on the water.</p>
+          <ul class="ticks"><li>Corporate events</li><li>Large parties</li><li>Overnight stays</li></ul>
+        </article>
+      </div>
+      <a class="btn gold wide js-wa" href="#contact" data-msg="Hello Evali Yachts, could you send me the yachts available for my date? Guests: ">Ask which yachts are free on your date</a>
+    </div>
+  </section>
+
+  <section class="panel alt" id="experiences">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Experiences</p>
+        <h2 class="h2">Five ways to spend <em>a day at sea.</em></h2>
+      </div>
+      <div class="exp">
+        <article class="ex big">
+          <span class="ex-n">01</span>
+          <h3 class="h4">Sunset cruise</h3>
+          <p>The signature Dubai charter. Leave in the late afternoon, cruise past Dubai Marina, JBR and the Palm, and watch the sun sink into the Gulf.</p>
+          <a class="ex-link js-wa" href="#contact" data-msg="Hello Evali Yachts, I am interested in a sunset cruise.">Plan a sunset cruise</a>
+        </article>
+        <article class="ex">
+          <span class="ex-n">02</span>
+          <h3 class="h4">Birthdays and celebrations</h3>
+          <p>Birthdays, proposals, anniversaries and bachelor parties. Bring the cake and the guest list, we arrange the yacht and the route.</p>
+          <a class="ex-link js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to book a yacht for a celebration.">Plan a celebration</a>
+        </article>
+        <article class="ex">
+          <span class="ex-n">03</span>
+          <h3 class="h4">Corporate charters</h3>
+          <p>Client hosting, team days and product moments with the skyline as the backdrop. Discreet crew, a smooth schedule and room to talk.</p>
+          <a class="ex-link js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to enquire about a corporate charter.">Plan a corporate charter</a>
+        </article>
+        <article class="ex">
+          <span class="ex-n">04</span>
+          <h3 class="h4">Fishing trips</h3>
+          <p>Early starts in calm water, out to where the fish are. A relaxed morning on the Gulf for first timers and regular anglers alike.</p>
+          <a class="ex-link js-wa" href="#contact" data-msg="Hello Evali Yachts, I am interested in a fishing trip.">Plan a fishing trip</a>
+        </article>
+        <article class="ex">
+          <span class="ex-n">05</span>
+          <h3 class="h4">Overnight on the water</h3>
+          <p>Fall asleep to the sound of the sea and wake up to the skyline. A private stay aboard, for those who do not want the day to end.</p>
+          <a class="ex-link js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to ask about an overnight stay on a yacht.">Plan an overnight stay</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="booking">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">How booking works</p>
+        <h2 class="h2">From message <em>to marina</em> in four steps.</h2>
+      </div>
+      <ol class="steps">
+        <li><span class="st-n">1</span><h3 class="h5">Message us</h3><p>Send your date, time, guest count and occasion on WhatsApp or through the form below.</p></li>
+        <li><span class="st-n">2</span><h3 class="h5">Choose your yacht</h3><p>We reply with the yachts available for your date, with photos and the full details.</p></li>
+        <li><span class="st-n">3</span><h3 class="h5">Confirm</h3><p>Lock in the yacht, the route and any extras. You receive your departure point and timing.</p></li>
+        <li><span class="st-n">4</span><h3 class="h5">Step aboard</h3><p>Arrive a little early, meet your captain and crew, and leave the rest to the sea.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="location see" id="location">
+    <div class="wrap loc-grid">
+      <div class="loc-card">
+        <p class="eyebrow">Location</p>
+        <h2 class="h2">Dubai's coastline, <em>from the deck.</em></h2>
+        <p>Our charters cruise the waters of Dubai Marina, JBR, Palm Jumeirah and Dubai Harbour. Your exact berth and boarding time are confirmed on WhatsApp when you book.</p>
+        <ul class="loc-list"><li><b>Cruising area</b><span>Dubai Marina, JBR, Palm Jumeirah, Dubai Harbour</span></li><li><b>Boarding</b><span>Confirmed with your booking</span></li><li><b>Booking</b><span>On WhatsApp</span></li></ul>
+      </div>
+      <div class="map"><iframe title="Map of Dubai Marina" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Dubai%20Marina%2C%20Dubai&amp;z=13&amp;output=embed"></iframe></div>
+    </div>
+  </section>
+
+  <section class="panel contact" id="contact">
+    <div class="wrap ct-grid">
+      <div class="ct-left">
+        <p class="eyebrow">Contact</p>
+        <h2 class="h2">Your yacht is <em>one message away.</em></h2>
+        <p class="sec-lede">Tell us when and how many, and we come back with what is available. Fast replies on WhatsApp.</p>
+        <a class="wa-big js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to book a yacht.">
+          <span class="wa-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg></span>
+          <span class="wa-t"><b>Book on WhatsApp</b><small>Chat with the Evali team</small></span>
+          <span class="wa-arr">&rarr;</span>
+        </a>
+      </div>
+      <form class="form" id="form" novalidate>
+        <h3 class="h5">Send an enquiry</h3>
+        <div class="f-row"><label>Your name<input name="name" required autocomplete="name" placeholder="Full name"></label></div>
+        <div class="f-2">
+          <label>Date<input name="date" type="date"></label>
+          <label>Guests<input name="guests" type="number" min="1" inputmode="numeric" placeholder="e.g. 10"></label>
+        </div>
+        <div class="f-row"><label>Experience<select name="exp"><option>Sunset cruise</option><option>Birthday or celebration</option><option>Corporate charter</option><option>Fishing trip</option><option>Overnight stay</option><option>Not sure yet</option></select></label></div>
+        <div class="f-row"><label>Message<textarea name="msg" rows="3" placeholder="Time, duration, anything special"></textarea></label></div>
+        <button class="btn gold full" type="submit">Send on WhatsApp</button>
+        <p class="f-note" id="fNote">Opens WhatsApp with your enquiry filled in.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand big"><span class="b-name">Evali</span><span class="b-sub">Yachts DXB</span></div>
+    <p>Private yacht charters in Dubai.</p>
+    <p class="small">&copy; <span id="yr">2026</span> Evali Yacht Rentals. Dubai, United Arab Emirates.</p>
+  </div>
+</footer>
+
+<a class="wa-float js-wa" href="#contact" data-msg="Hello Evali Yachts, I would like to book a yacht." aria-label="Book on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg></a>
+
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>
