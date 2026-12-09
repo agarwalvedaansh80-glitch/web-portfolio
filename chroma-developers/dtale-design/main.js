@@ -10,6 +10,7 @@ const DESK = FINE && !RM && hasG && innerWidth > 900;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const pad = n => (n < 10 ? '0' : '') + n;
 const WA = '971503165676';
+clearTimeout(window.__fs); /* script is running: the no-JS failsafe is not needed */
 
 if (FINE) HTML.classList.add('fine');
 if (RM) HTML.classList.add('rm');
