@@ -61,6 +61,7 @@ section{position:relative}
 .gl-on [data-gl]{background:transparent!important}
 .gl-on [data-gl]::after{display:none}
 .gl-on [data-gl] img{opacity:0;transform:none!important}
+.gl-on [data-gl].gl-skip img{opacity:1}
 
 /* loader */
 .loader{position:fixed;inset:0;z-index:200;background:var(--ink);display:grid;place-items:center;will-change:transform}
@@ -140,7 +141,7 @@ section{position:relative}
 .hero-fb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s var(--ease2)}
 .hero-fb img.on{opacity:1}
 .hero-fb::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(13,11,9,.8) 0%,rgba(13,11,9,.35) 55%,rgba(13,11,9,.35) 100%),linear-gradient(to right,rgba(13,11,9,.35),rgba(13,11,9,0) 70%)}
-.gl-hero .hero-fb{visibility:hidden}
+.gl-hero-host .hero-fb{visibility:hidden}
 .hero-inner{position:absolute;z-index:6;left:0;right:0;bottom:clamp(150px,22vh,230px);padding:0 var(--gut);pointer-events:none}
 .hero-inner::before{content:"";position:absolute;left:-12vw;right:8vw;top:-16vh;bottom:-12vh;background:radial-gradient(ellipse 62% 64% at 32% 55%,rgba(13,11,9,.74),rgba(13,11,9,.42) 52%,rgba(13,11,9,0) 80%);z-index:-1;pointer-events:none}
 .hero-eye{color:#fff;text-shadow:0 1px 12px rgba(13,11,9,.85),0 0 2px rgba(13,11,9,.6);margin-bottom:clamp(18px,3vh,30px)}

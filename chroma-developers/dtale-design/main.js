@@ -104,20 +104,37 @@ const revealIO = new IntersectionObserver(entries => {
     if (!en.isIntersecting) return;
     const el = en.target;
     revealIO.unobserve(el);
-    if (el.classList.contains('split')) revealSplit(el); else el.classList.add('in');
+    if (el.classList.contains('split')) revealSplit(el); else if (el.classList.contains('media')) revealMedia(el); else el.classList.add('in');
     if (el.__p) el.__p.reveal();
   });
 }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
 $$('.split, .fade, .media, .foot-word, #compare').forEach(el => { if (!el.closest('#track')) revealIO.observe(el); });
+function revealMedia(el) {
+  if (el.__rv) return; el.__rv = true;
+  el.classList.add('in');
+  if (el.__p) el.__p.reveal();
+}
 const trackIO = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (!en.isIntersecting) return;
-    trackIO.unobserve(en.target);
-    en.target.classList.add('in');
-    if (en.target.__p) en.target.__p.reveal();
-  });
+  entries.forEach(en => { if (en.isIntersecting) { trackIO.unobserve(en.target); revealMedia(en.target); } });
 }, { rootMargin: '0px 60% 0px 0px', threshold: 0 });
 $$('#track .media').forEach(el => trackIO.observe(el));
+
+/* safety net: WebKit can miss IntersectionObserver updates (for example for elements moved only by a transform),
+   so after scrolling settles, anything on screen that is still hidden gets revealed */
+let rvT = 0;
+const rvSel = '.split:not(.in), .fade:not(.in), .media:not(.in), .foot-word:not(.in)';
+window.addEventListener('scroll', () => {
+  clearTimeout(rvT);
+  rvT = setTimeout(() => {
+    const vh = innerHeight, vw = innerWidth;
+    $$(rvSel).forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) {
+        if (el.classList.contains('split')) revealSplit(el); else if (el.classList.contains('media')) revealMedia(el); else el.classList.add('in');
+      }
+    });
+  }, 180);
+}, { passive: true });
 
 /* ---------------- header theme + state ---------------- */
 const nav = $('#nav');
@@ -154,8 +171,9 @@ function setHero(i) {
     void hs.offsetWidth;
     hs.classList.remove('swap-in');
   }, 420);
+  heroImgs.forEach((im, k) => im.classList.toggle('on', k === hi));
   if (heroGL) heroGL.go(prev, hi, () => { heroBusy = false; });
-  else { heroImgs.forEach((im, k) => im.classList.toggle('on', k === hi)); setTimeout(() => { heroBusy = false; }, 1100); }
+  else setTimeout(() => { heroBusy = false; }, 1100);
   scheduleHero();
 }
 function scheduleHero() {
@@ -209,6 +227,7 @@ if (hasG && !RM) {
       trigger: work, start: 'top top', end: () => '+=' + dist(), pin: true,
       scrub: FINE ? true : 0.35, invalidateOnRefresh: true, anticipatePin: 1,
       onUpdate: s => {
+        checkTrackReveal();
         wBar.style.transform = 'scaleX(' + s.progress.toFixed(4) + ')';
         const k = clamp(Math.round(s.progress * (cards.length - 1)) + 1, 1, cards.length);
         if (k !== wLast) { wLast = k; wNum.textContent = pad(k); work.classList.toggle('at-end', k === cards.length); }
@@ -218,6 +237,15 @@ if (hasG && !RM) {
   trackST = tw.scrollTrigger;
 }
 const trackX = () => (hasG ? G.getProperty(track, 'x') : 0);
+let trackOff = [];
+function measureTrackMedia() { const tx = trackX(); trackOff = cardMedia.map(m => m.getBoundingClientRect().left - tx); }
+function checkTrackReveal() {
+  if (!trackOff.length) return;
+  const tx = trackX(), lim = innerWidth * 1.5;
+  for (let i = 0; i < cardMedia.length; i++) if (!cardMedia[i].__rv && trackOff[i] + tx < lim) revealMedia(cardMedia[i]);
+}
+if (hasG) { ST.addEventListener('refresh', () => { measureTrackMedia(); checkTrackReveal(); }); }
+measureTrackMedia();
 
 /* ---------------- process ---------------- */
 const prBig = $('#prBig'), prWrap = prBig.parentNode;
@@ -474,11 +502,12 @@ void main(){
   vec2 tq = (uv - vec2(0.3, 0.42)) / vec2(0.46, 0.26);
   col *= 1.0 - 0.3 * exp(-dot(tq, tq));
 #endif
-  col *= (1.0 - uS * 0.6) * uIn;
+  col *= 1.0 - uS * 0.6;
 #ifndef LITE
   col += (fract(sin(dot(uv * uRes, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.024;
 #endif
-  gl_FragColor = vec4(col, 1.0);
+  /* premultiplied: while it fades in, the page's own image shows through underneath */
+  gl_FragColor = vec4(col * uIn, uIn);
 }`;
 const FS_CMP = lite => `
 ${lite ? '#define LITE' : ''}
@@ -587,6 +616,13 @@ async function initGL() {
   } catch (e) { canvas.remove(); return glReadyResolve(); }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MODE === 'desk' ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
+  let glDead = false;
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); glDead = true;
+    HTML.classList.remove('gl-on', 'gl-mob', 'gl-cmp', 'gl-ring', 'gl-hero-host');
+    canvas.style.display = 'none';
+    if (hasG) ST.refresh();
+  });
   const scene = new THREE.Scene();
   const CAMZ = 800;
   const cam = new THREE.PerspectiveCamera(40, 1, 1, 4000);
@@ -605,37 +641,63 @@ async function initGL() {
 
   /* textures: decode off thread, upload at most one per frame */
   const queue = [];
+  const mqSmall = matchMedia('(max-width: 800px)').matches;
+  const urlOfImg = img => { const pic = img.closest('picture'), so = pic && $('source', pic); return mqSmall && so ? so.getAttribute('srcset') : img.getAttribute('src'); };
   const texReg = new Map();
   function newTex() {
     const t = new THREE.Texture();
     t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
     t.flipY = false; /* flipped in the shader instead: no CPU flip on upload */
-    t.userData.cbs = [];
+    t.userData.cbs = []; t.userData.fcbs = [];
     return t;
   }
   /* one texture per URL, shared by every plane, the slider and the ring. The detached Image uses the same URL and
      CORS mode as the page's <img>, so it is served from the browser cache (no second download); decode() is off thread */
-  function texUrl(src, cb) {
+  function texUrl(src, cb, fcb) {
     let t = texReg.get(src);
     if (!t) {
       t = newTex(); texReg.set(src, t);
-      const im = new Image();
-      im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = src;
-      (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; }))
-        .then(() => { if (im.naturalWidth) queue.push({ t, img: im }); }).catch(() => {});
+      /* WebKit does not share an in-flight request between two images: if the page itself loads this photo eagerly,
+         wait for that <img> so the texture copy comes from the cache instead of a second download */
+      const dom = eagerByUrl().get(src);
+      if (dom && !(dom.complete && dom.naturalWidth)) {
+        const go = () => startTex(t, src);
+        dom.addEventListener('load', go, { once: true }); dom.addEventListener('error', go, { once: true });
+      } else startTex(t, src);
     }
-    if (cb) { if (t.userData.ok) cb(t); else t.userData.cbs.push(cb); }
+    if (cb) { if (t.userData.ok) cb(t); else if (!t.userData.failed) t.userData.cbs.push(cb); }
+    if (fcb) { if (t.userData.failed) fcb(); else t.userData.fcbs.push(fcb); }
     return t;
   }
+  let eagerMap = null;
+  function eagerByUrl() {
+    if (eagerMap) return eagerMap;
+    eagerMap = new Map();
+    $$('img').forEach(img => { if (img.loading !== 'lazy' && !img.closest('#ringFb')) { const u = urlOfImg(img); if (u) eagerMap.set(u, img); } });
+    return eagerMap;
+  }
+  function startTex(t, src) {
+    {
+      const im = new Image();
+      im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = src;
+      /* Safari can reject decode() for images that still load fine: fall back to the load event */
+      const loaded = () => new Promise((res, rej) => {
+        if (im.complete) return im.naturalWidth ? res() : rej();
+        im.addEventListener('load', res, { once: true }); im.addEventListener('error', rej, { once: true });
+      });
+      (im.decode ? im.decode().catch(loaded) : loaded())
+        .then(() => { if (im.naturalWidth) queue.push({ t, img: im }); else texFail(t); })
+        .catch(() => texFail(t));
+    }
+  }
+  function texFail(t) { t.userData.failed = true; t.userData.cbs.length = 0; const f = t.userData.fcbs.splice(0); for (let k = 0; k < f.length; k++) f[k](); }
   /* follow whichever source a page <img> picked */
-  function texFrom(img, cb) {
+  function texFrom(img, cb, fcb) {
     let last = '';
-    const go = () => { const src = img.currentSrc || img.src; if (!src || src === last) return; last = src; texUrl(src, cb); };
+    const go = () => { const src = img.currentSrc || img.src; if (!src || src === last) return; last = src; texUrl(src, cb, fcb); };
     if (img.complete && img.naturalWidth) go();
     img.addEventListener('load', go);
   }
-  const mqSmall = matchMedia('(max-width: 800px)').matches;
-  const urlOfImg = img => { const pic = img.closest('picture'), so = pic && $('source', pic); return mqSmall && so ? so.getAttribute('srcset') : img.getAttribute('src'); };
   function pump() {
     const j = queue.shift();
     if (!j) return;
@@ -671,9 +733,11 @@ async function initGL() {
       frag = FS_CMP(MODE !== 'desk');
     } else {
       u.uTex = { value: null };
-      texFrom($('img', el), t => { u.uTex.value = t; u.uImg.value.set(t.userData.w, t.userData.h); p.loaded = true; });
+      texFrom($('img', el), t => { u.uTex.value = t; u.uImg.value.set(t.userData.w, t.userData.h); p.loaded = true; },
+        () => { p.dead = true; el.classList.add('gl-skip'); }); /* that photo shows as a normal image instead */
     }
-    if (kind === 'cmp') { u.uTex = { value: null }; texFrom($('#cmpImg'), t => { u.uTex.value = t; u.uImg.value.set(t.userData.w, t.userData.h); p.loaded = true; updPx(p); }); }
+    if (kind === 'cmp') { u.uTex = { value: null }; texFrom($('#cmpImg'), t => { u.uTex.value = t; u.uImg.value.set(t.userData.w, t.userData.h); p.loaded = true; updPx(p); },
+      () => { p.dead = true; HTML.classList.remove('gl-cmp'); }); }
     const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: frag, uniforms: u, transparent: kind !== 'hero', depthTest: false, depthWrite: false });
     p.mesh = new THREE.Mesh(geo, mat);
     p.mesh.frustumCulled = false;
@@ -703,7 +767,7 @@ async function initGL() {
   const hp = makePlane(heroEl, 'hero');
   const hu = hp.u;
   const heroTex = heroImgs.map((im, k) => texUrl(urlOfImg(im), t => {
-    if (k === hi && !hp.loaded) { hu.uA.value = t; hu.uIA.value.set(t.userData.w, t.userData.h); hp.loaded = true; HTML.classList.add('gl-hero'); }
+    if (k === hi && !hp.loaded) { hu.uA.value = t; hu.uIA.value.set(t.userData.w, t.userData.h); hp.loaded = true; }
   }));
   heroGL = {
     go(from, to, done) {
@@ -839,8 +903,10 @@ async function initGL() {
 
   try { renderer.compile(scene, cam); renderer.compile(rScene, rCam); } catch (e) { /* compiled lazily instead */ }
 
+  let fbHidden = false;
   let drewLast = true, t0 = performance.now(), lastRY = -1, lastTX = 1e9, lastMX = -1, lastMY = -1, lastSplit = -1;
   frameHooks.push((y, v) => {
+    if (glDead) return;
     let dirty = forceDraw; forceDraw = false;
     if (queue.length) { pump(); dirty = true; }
     const time = (performance.now() - t0) / 1000;
@@ -860,7 +926,15 @@ async function initGL() {
     const ringSy = ringTop - y;
     const ringVis = ringSy < innerHeight && ringSy + ringH > 0;
     if (MODE === 'hero') {
-      const want = ringVis ? 'ring' : (hp.y - y < innerHeight + 20 && hp.y - y + hp.h > -20) ? 'hero' : (cp.y - y < innerHeight + 40 && cp.y - y + cp.h > -40) ? 'cmp' : null;
+      const vh = innerHeight;
+      const cov = (top, h) => Math.max(0, Math.min(vh, top + h) - Math.max(0, top));
+      const cR = cov(ringSy, ringH) + (host === 'ring' ? 30 : 0);
+      const cH = cov(hp.y - y, hp.h) + (host === 'hero' ? 30 : 0);
+      const cC = cov(cp.y - y, cp.h) + (host === 'cmp' ? 30 : 0);
+      let want = null, best = 30;
+      if (cR > best) { best = cR; want = 'ring'; }
+      if (cH > best) { best = cH; want = 'hero'; }
+      if (cC > best) { best = cC; want = 'cmp'; }
       if (want && want !== host) {
         host = want;
         canvas.style.transform = '';
@@ -869,6 +943,9 @@ async function initGL() {
         W = 0; size(); dirty = true;
       }
       hp.mesh.visible = false; cp.mesh.visible = false;
+      /* the slider's own image shows unless the canvas is inside it and already drawing it */
+      const hideFb = host === 'hero' && want === 'hero' && hp.loaded && hp.u.uIn.value > 0.98;
+      if (hideFb !== fbHidden) { fbHidden = hideFb; HTML.classList.toggle('gl-hero-host', hideFb); }
       if (!want) { drewLast = false; forceDraw = true; return; }
       if (want === 'ring') {
         const moving = ringUpdate(W / Hh, v);
@@ -876,8 +953,10 @@ async function initGL() {
         drewLast = true; return;
       }
     }
+    if (MODE === 'desk' && hp.loaded !== fbHidden) { fbHidden = hp.loaded; HTML.classList.toggle('gl-hero-host', fbHidden); }
     for (let i = 0; i < planes.length; i++) {
       const p = planes[i], u = p.u;
+      if (p.dead || (p.kind === 'hero' && !p.loaded)) { p.mesh.visible = false; continue; }
       let sx, sy;
       if (MODE === 'hero') { if ((p === hp) !== (host === 'hero')) continue; sx = 0; sy = 0; }
       else if (p.track && trackST) {
@@ -951,7 +1030,7 @@ const loader = $('#loader'), ldNum = $('#ldNum'), ldBar = $('#ldBar');
 const imgReady = im => new Promise(r => { if (im.complete && im.naturalWidth) r(); else { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); } });
 let assetsDone = false;
 Promise.race([
-  Promise.all([document.fonts ? document.fonts.ready : 0, imgReady(heroImgs[0]), glReady]),
+  Promise.all([document.fonts ? document.fonts.ready : 0, glReady]), /* glReady: the ring's first photo is on screen */
   new Promise(r => setTimeout(r, 3500))
 ]).then(() => { assetsDone = true; });
 const ldT0 = performance.now();
