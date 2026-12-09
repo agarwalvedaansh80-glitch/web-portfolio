@@ -29,7 +29,14 @@ if (form) {
     if (!name) { lab.classList.add('err'); f.name.focus(); $('#fNote').textContent = 'Please add your name so we know who to reply to.'; return; }
     lab.classList.remove('err');
     const lines = ['Hello Evali Yachts, I would like to book a yacht.', 'Name: ' + name];
-    if (f.date.value) lines.push('Date: ' + f.date.value);
+    const dl = f.date.closest('.fl');
+    if (f.date.value) {
+      const m = f.date.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/), dt = m && new Date(+m[3], +m[2] - 1, +m[1]);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      if (!m || dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1 || dt < today) { dl.classList.add('err'); f.date.focus(); $('#fNote').textContent = 'Please enter a valid future date as DD/MM/YYYY.'; return; }
+      dl.classList.remove('err');
+      lines.push('Date: ' + f.date.value);
+    }
     if (f.guests.value) lines.push('Guests: ' + f.guests.value);
     lines.push('Yacht: ' + f.yacht.value, 'Occasion: ' + f.occasion.value);
     if (f.msg.value.trim()) lines.push('Notes: ' + f.msg.value.trim());
@@ -191,16 +198,19 @@ vec3 grade(vec3 c,vec2 uv){float v=smoothstep(1.25,.3,length((uv-.5)*vec2(1.,1.1
 const VERT = `attribute vec2 uv;attribute vec2 position;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}`;
 const HERO = `
 uniform sampler2D uTex;uniform sampler2D uMask;uniform vec2 uImg;uniform vec2 uFocus;uniform vec2 uMouse;
-uniform float uScroll;uniform float uIntro;uniform float uVel;uniform float uHz;uniform vec4 uR0;uniform vec4 uR1;uniform vec4 uR2;uniform vec4 uR3;uniform vec4 uR4;uniform vec4 uR5;
+uniform float uScroll;uniform float uIntro;uniform float uVel;uniform float uHz;uniform float uFit;uniform vec4 uR0;uniform vec4 uR1;uniform vec4 uR2;uniform vec4 uR3;uniform vec4 uR4;uniform vec4 uR5;
+vec2 mir(vec2 p){if(p.y<0.)p.y=.15-abs(mod(-p.y,.3)-.15);return clamp(p,.001,.999);}
 vec2 rip(vec4 r,vec2 iuv,float t){float age=t-r.z;if(r.w<=0.||age<0.||age>4.5)return vec2(0.);vec2 dv=iuv-r.xy;dv.y*=2.8;float len=length(dv)+1e-4;float fr=age*.07;float env=exp(-pow((len-fr)*26.,2.))*exp(-age*.85)*r.w;return (dv/len)*sin((len-fr)*150.)*env;}
 void main(){
   vec2 uv=vUv;
   uv.y+=sin(uv.x*3.1416)*uVel*.03;
   float z=1.+.08*(1.-uIntro)+.12*uScroll;
-  vec2 iuv=cover(uv,uImg,uFocus,z);
+  vec2 iuv;
+  if(uFit>0.){float ri=uImg.x/uImg.y,rs=uRes.x/uRes.y;vec2 s=vec2(uFit,uFit*ri/rs)/z;iuv=vec2(uFocus.x,.66)+(uv-vec2(.5,.55))*s;}
+  else iuv=cover(uv,uImg,uFocus,z);
   float depth=smoothstep(uHz+.2,0.,iuv.y);
   iuv+=(uMouse-.5)*vec2(-.014,-.008)*(.2+depth);
-  float yacht=texture2D(uMask,iuv).r;
+  float yacht=texture2D(uMask,mir(iuv)).r;
   float dist=max(uHz-iuv.y,0.);
   float water=smoothstep(0.,.018,dist)*(1.-yacht);
   float pz=1./(dist+.05);
@@ -214,7 +224,8 @@ void main(){
   rd+=rip(uR4,iuv,t)+rip(uR5,iuv,t);
 #endif
   d+=rd*.009*(.4+dist*3.);
-  vec3 col=texture2D(uTex,iuv+d*water).rgb;
+  vec3 col=texture2D(uTex,mir(iuv+d*water)).rgb;
+  col=mix(col,vec3(.04,.067,.1),smoothstep(0.,-.35,iuv.y)*.7);
   col*=1.+(n1-.5)*.18*water;
   float lum=dot(col,vec3(.299,.587,.114));
   #ifndef MOBILE
@@ -232,10 +243,11 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`;
 const FLEET = `
-uniform sampler2D uA;uniform sampler2D uB;uniform vec2 uSA;uniform vec2 uSB;uniform vec2 uFA;uniform vec2 uFB;uniform vec2 uMouse;uniform float uProg;uniform float uVel;uniform float uBox;
+uniform sampler2D uA;uniform sampler2D uB;uniform vec2 uSA;uniform vec2 uSB;uniform vec2 uFA;uniform vec2 uFB;uniform vec2 uMouse;uniform float uProg;uniform float uVel;uniform float uBox;uniform float uOff;
 vec2 coverB(vec2 uv,vec2 img,vec2 c,float z){vec2 r=vec2(uRes.x,uRes.y*(1.-uBox));float rs=r.x/r.y,ri=img.x/img.y;vec2 s=rs>ri?vec2(1.,ri/rs):vec2(rs/ri,1.);s/=z;c=clamp(c,s*.5,1.-s*.5);vec2 l=vec2(uv.x,(uv.y-uBox)/(1.-uBox));return c+(l-.5)*s;}
 void main(){
-  vec2 uv=vUv;
+  vec2 sv=vec2(vUv.x,vUv.y+uOff);
+  vec2 uv=sv;
   uv.y+=sin(uv.x*3.1416)*uVel*.035;
   vec2 q=uv*vec2(uRes.x/uRes.y,1.);
   float n=fbm(q*1.6+vec2(uTime*.05,0.));
@@ -259,27 +271,27 @@ void main(){
 #endif
   vec3 col=mix(a,b,m);
   col+=vec3(.79,.64,.42)*band*band*band*.14;
-  col=grade(col,vUv);
-  col=mix(vec3(.04,.067,.1),col,smoothstep(uBox-.02,uBox+.16,vUv.y));
+  col=grade(col,sv);
+  col=mix(vec3(.04,.067,.1),col,smoothstep(uBox-.02,uBox+.16,sv.y));
 #ifndef MOBILE
   col+=(hash(vUv*uRes+fract(uTime)*91.)-.5)*.03;
 #endif
   gl_FragColor=vec4(col,1.);
 }`;
 const MARINA = `
-uniform sampler2D uTex;uniform vec2 uImg;uniform vec2 uMouse;uniform float uProgS;
+uniform sampler2D uTex;uniform vec2 uImg;uniform vec2 uMouse;uniform float uProgS;uniform float uOff;uniform float uHz;
 void main(){
-  vec2 uv=vUv;
-  vec2 base=cover(uv,uImg,vec2(.4,.4),1.1);
+  vec2 uv=vec2(vUv.x,vUv.y+uOff);
+  vec2 base=cover(uv,uImg,vec2(.5,.5),1.07);
   vec2 off=(uMouse-.5)*vec2(-.03,-.018)+vec2(0.,(uProgS-.5)*.06);
   vec2 p=base;
   for(int i=0;i<PIT;i++){float dd=smoothstep(.6,0.,p.y);p=base+off*dd;}
   float lum=dot(texture2D(uTex,p).rgb,vec3(.3,.59,.11));
-  float water=smoothstep(.19,.15,p.y)*smoothstep(.8,.6,lum);
+  float water=smoothstep(uHz-.005,uHz-.04,p.y)*smoothstep(.8,.6,lum);
   float n=fbm(vec2(p.x*24.,p.y*70.)+vec2(uTime*.25,-uTime*.8));
   vec3 col=texture2D(uTex,p+vec2(0.,(n-.5)*.008)*water).rgb;
   col*=1.+(n-.5)*.12*water;
-  col=grade(col,vUv);
+  col=grade(col,uv);
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -316,16 +328,16 @@ async function initGL() {
   // hero
   const hTex = tex(), hMask = tex();
   const R = [0, 1, 2, 3, 4, 5].map(() => ({ value: [0, 0, -10, 0] }));
-  const hero = mk(HERO, { uTex: { value: hTex }, uMask: { value: hMask }, uImg: { value: HERO_IMG }, uFocus: { value: [0.5, 0.5] }, uMouse: mouse, uScroll: { value: 0 }, uIntro: { value: 0 }, uVel: { value: 0 }, uHz: { value: HZ }, uR0: R[0], uR1: R[1], uR2: R[2], uR3: R[3], uR4: R[4], uR5: R[5] });
+  const hero = mk(HERO, { uTex: { value: hTex }, uMask: { value: hMask }, uImg: { value: HERO_IMG }, uFocus: { value: [0.5, 0.5] }, uMouse: mouse, uScroll: { value: 0 }, uIntro: { value: 0 }, uVel: { value: 0 }, uHz: { value: HZ }, uFit: { value: small ? 0.78 : 0 }, uR0: R[0], uR1: R[1], uR2: R[2], uR3: R[3], uR4: R[4], uR5: R[5] });
   // fleet
   const sd = JSON.parse($('#stage').dataset.slides);
   const ids = sd.map((s) => s[0]), foc = sd.map((s) => [s[1], s[2]]);
   const fTex = ids.map(() => tex());
   const fSize = ids.map(() => [1600, 1067]);
-  const fleetM = mk(FLEET, { uA: { value: blank }, uB: { value: blank }, uSA: { value: [1, 1] }, uSB: { value: [1, 1] }, uFA: { value: foc[0] }, uFB: { value: foc[0] }, uMouse: mouse, uProg: { value: 0 }, uVel: { value: 0 }, uBox: { value: small ? 0.44 : 0 } });
+  const fleetM = mk(FLEET, { uA: { value: blank }, uB: { value: blank }, uSA: { value: [1, 1] }, uSB: { value: [1, 1] }, uFA: { value: foc[0] }, uFB: { value: foc[0] }, uMouse: mouse, uProg: { value: 0 }, uVel: { value: 0 }, uBox: { value: small ? 0.44 : 0 }, uOff: { value: 0 } });
   // marina
   const mTex = tex();
-  const marinaM = mk(MARINA, { uTex: { value: blank }, uImg: { value: [1920, 1440] }, uMouse: mouse, uProgS: { value: 0.5 } });
+  const marinaM = mk(MARINA, { uTex: { value: blank }, uOff: { value: 0 }, uHz: { value: small ? 0.384 : 0.229 }, uImg: { value: [1600, 950] }, uMouse: mouse, uProgS: { value: 0.5 } });
 
   const ready = { hero: false, fleet: ids.map(() => false), marina: false };
   const heroP = Promise.all([load('img/hero.webp', hTex), load('img/hero-mask.png', hMask)]).then((r) => { if (r[0] && r[1]) { hTex.update(); hMask.update(); ready.hero = true; } return ready.hero; });
@@ -336,7 +348,7 @@ async function initGL() {
       .then(() => load(small ? 'img/loc-harbour-m.webp' : 'img/loc-harbour.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } });
   };
 
-  const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.max(1, Math.min(devicePixelRatio || 1, small ? 1.5 : 1.5, Math.sqrt((small ? 0.8e6 : 2.2e6) / (W * H)))); fleetM.program.uniforms.uBox.value = small ? 0.44 : 0; renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; };
+  const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.max(1, Math.min(devicePixelRatio || 1, small ? 1.5 : 1.5, Math.sqrt((small ? 0.8e6 : 2.2e6) / (W * H)))); fleetM.program.uniforms.uBox.value = small ? 0.44 : 0; hero.program.uniforms.uFit.value = small ? 0.78 : 0; marinaM.program.uniforms.uHz.value = small ? 0.384 : 0.229; renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; };
   resize();
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.remove('gl-on'); gl = null; });
 
@@ -344,10 +356,10 @@ async function initGL() {
   let ri = 0;
   const ripple = (sx, sy, amp) => {
     const W = res.value[0], H = res.value[1]; const rs = W / H, rim = HERO_IMG[0] / HERO_IMG[1];
-    const z = 1 + 0.12 * U.heroScroll; let s0 = rs > rim ? 1 : rs / rim, s1 = rs > rim ? rim / rs : 1; s0 /= z; s1 /= z;
-    const f = hero.program.uniforms.uFocus.value;
-    const cx = clamp(f[0], s0 / 2, 1 - s0 / 2), cy = clamp(f[1], s1 / 2, 1 - s1 / 2);
-    const u = cx + (sx / W - 0.5) * s0, v = cy + (0.5 - sy / H) * s1;
+    const z = 1 + 0.12 * U.heroScroll, fit = hero.program.uniforms.uFit.value, f = hero.program.uniforms.uFocus.value;
+    let u, v;
+    if (fit > 0) { u = f[0] + (sx / W - 0.5) * fit / z; v = 0.66 + (1 - sy / H - 0.55) * fit * rim / rs / z; }
+    else { let s0 = rs > rim ? 1 : rs / rim, s1 = rs > rim ? rim / rs : 1; s0 /= z; s1 /= z; const cx = clamp(f[0], s0 / 2, 1 - s0 / 2), cy = clamp(f[1], s1 / 2, 1 - s1 / 2); u = cx + (sx / W - 0.5) * s0; v = cy + (0.5 - sy / H) * s1; }
     if (v > HZ - 0.006) return;
     const r = R[ri].value; r[0] = u; r[1] = v; r[2] = time.value; r[3] = amp; ri = (ri + 1) % (small ? 4 : NR);
   };
@@ -373,7 +385,7 @@ async function initGL() {
       if (st.scene === 'hero' && ready.hero) {
         const u = hero.program.uniforms; U.heroScroll = st.heroP;
         u.uScroll.value = st.heroP; u.uVel.value = st.vel; u.uIntro.value = st.intro;
-        if (small) { u.uFocus.value[0] = 0.47 + 0.16 * Math.sin(t * 0.07); u.uFocus.value[1] = 0.5; } else { u.uFocus.value[0] = 0.5; u.uFocus.value[1] = 0.5; }
+        if (small) { u.uFocus.value[0] = 0.45 + 0.04 * Math.sin(t * 0.08); u.uFocus.value[1] = 0.5; } else { u.uFocus.value[0] = 0.5; u.uFocus.value[1] = 0.5; }
         if (!reduce && t > nextAuto) { nextAuto = t + 2.6 + Math.random() * 2; ripple(res.value[0] * (0.15 + Math.random() * 0.7), res.value[1] * (0.82 + Math.random() * 0.15), 0.6); }
         mesh = hero; top = st.top; bot = st.bot;
       } else if (st.scene === 'fleet') {
@@ -382,9 +394,10 @@ async function initGL() {
         u.uA.value = fTex[i]; u.uSA.value = fSize[i]; u.uFA.value = foc[i];
         const okB = ready.fleet[j]; u.uB.value = okB ? fTex[j] : fTex[i]; u.uSB.value = okB ? fSize[j] : fSize[i]; u.uFB.value = okB ? foc[j] : foc[i];
         u.uProg.value = okB ? st.frac : 0; u.uVel.value = st.vel;
+        u.uOff.value = (st.top > 0 ? st.top : Math.min(0, st.bot - res.value[1])) / res.value[1];
         mesh = fleetM; top = st.top; bot = st.bot; }
       } else if (st.scene === 'marina' && ready.marina) {
-        marinaM.program.uniforms.uProgS.value = st.marP; mesh = marinaM; top = st.top; bot = st.bot;
+        marinaM.program.uniforms.uProgS.value = st.marP; marinaM.program.uniforms.uOff.value = Math.max(0, st.top) / res.value[1]; mesh = marinaM; top = st.top; bot = st.bot;
       }
       // phones: when nothing is moving, the ambient motion renders at half rate
       fc++;
