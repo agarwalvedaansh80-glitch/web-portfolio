@@ -61,7 +61,7 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href'); if (id.length < 2) return;
   const t = $(id); if (!t) return;
   e.preventDefault(); if (root.classList.contains('menu-open')) setMenu(false);
-  if (lenis) lenis.scrollTo(id === '#hero' ? 0 : t, { duration: 1.6 }); else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  if (lenis) lenis.scrollTo(id === '#ringsec' ? 0 : t, { duration: 1.6 }); else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }));
 
 /* ---------- text splitting ---------- */
@@ -139,7 +139,7 @@ function docTop(el) { let y = 0; while (el) { y += el.offsetTop; el = el.offsetP
 function measure() {
   small = innerWidth <= 820;
   L.vh = innerHeight; L.vw = innerWidth;
-  L.heroH = hero.offsetHeight;
+  L.heroH = hero.offsetHeight; L.heroTop = docTop(hero);
   L.fleetTop = docTop(fleet); L.fleetH = fleet.offsetHeight;
   L.marTop = docTop(marina); L.marH = marina.offsetHeight;
   L.bookTop = docTop(booking); L.bookH = booking.offsetHeight;
@@ -200,11 +200,11 @@ vec3 grade(vec3 c,vec2 uv){float v=smoothstep(1.25,.3,length((uv-.5)*vec2(1.,1.1
 const VERT = `attribute vec2 uv;attribute vec2 position;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}`;
 const HERO = `
 uniform sampler2D uTex;uniform sampler2D uMask;uniform vec2 uImg;uniform vec2 uFocus;uniform vec2 uMouse;
-uniform float uScroll;uniform float uIntro;uniform float uVel;uniform float uHz;uniform float uFit;uniform vec4 uR0;uniform vec4 uR1;uniform vec4 uR2;uniform vec4 uR3;uniform vec4 uR4;uniform vec4 uR5;
+uniform float uScroll;uniform float uIntro;uniform float uVel;uniform float uHz;uniform float uFit;uniform float uOffH;uniform vec4 uR0;uniform vec4 uR1;uniform vec4 uR2;uniform vec4 uR3;uniform vec4 uR4;uniform vec4 uR5;
 vec2 mir(vec2 p){if(p.y<0.)p.y=.15-abs(mod(-p.y,.3)-.15);return clamp(p,.001,.999);}
 vec2 rip(vec4 r,vec2 iuv,float t){float age=t-r.z;if(r.w<=0.||age<0.||age>4.5)return vec2(0.);vec2 dv=iuv-r.xy;dv.y*=2.8;float len=length(dv)+1e-4;float fr=age*.07;float env=exp(-pow((len-fr)*26.,2.))*exp(-age*.85)*r.w;return (dv/len)*sin((len-fr)*150.)*env;}
 void main(){
-  vec2 uv=vUv;
+  vec2 uv=vec2(vUv.x,vUv.y+uOffH);
   uv.y+=sin(uv.x*3.1416)*uVel*.03;
   float z=1.+.08*(1.-uIntro)+.12*uScroll;
   vec2 iuv;
@@ -325,13 +325,15 @@ async function initGL() {
     return new Mesh(g, { geometry: geo, program });
   };
   const tex = () => new Texture(g, { generateMipmaps: false, minFilter: g.LINEAR, magFilter: g.LINEAR });
-  const load = (src, t) => new Promise((res2) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { t.image = im; t._w = im.naturalWidth; t._h = im.naturalHeight; uploadQ.push(t); res2(t); }); }; im.onerror = () => res2(null); im.src = src; });
+  const imgs = {};
+  const getImg = (src) => imgs[src] || (imgs[src] = new Promise((r) => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => r(im)); im.onerror = () => r(null); im.src = src; }));
+  const load = (src, t) => getImg(src).then((im) => { if (!im) return null; t.image = im; t._w = im.naturalWidth; t._h = im.naturalHeight; uploadQ.push(t); return t; });
   const uploadQ = [];
 
   // hero
   const hTex = tex(), hMask = tex();
   const R = [0, 1, 2, 3, 4, 5].map(() => ({ value: [0, 0, -10, 0] }));
-  const hero = mk(HERO, { uTex: { value: hTex }, uMask: { value: hMask }, uImg: { value: HERO_IMG }, uFocus: { value: [0.5, 0.5] }, uMouse: mouse, uScroll: { value: 0 }, uIntro: { value: 0 }, uVel: { value: 0 }, uHz: { value: HZ }, uFit: { value: small ? 0.78 : 0 }, uR0: R[0], uR1: R[1], uR2: R[2], uR3: R[3], uR4: R[4], uR5: R[5] });
+  const hero = mk(HERO, { uTex: { value: hTex }, uMask: { value: hMask }, uImg: { value: HERO_IMG }, uFocus: { value: [0.5, 0.5] }, uMouse: mouse, uScroll: { value: 0 }, uIntro: { value: 0 }, uVel: { value: 0 }, uHz: { value: HZ }, uFit: { value: small ? 0.78 : 0 }, uOffH: { value: 0 }, uR0: R[0], uR1: R[1], uR2: R[2], uR3: R[3], uR4: R[4], uR5: R[5] });
   // fleet
   const sd = JSON.parse($('#stage').dataset.slides);
   const ids = sd.map((s) => s[0]), foc = sd.map((s) => [s[1], s[2]]);
@@ -343,12 +345,13 @@ async function initGL() {
   const marinaM = mk(MARINA, { uTex: { value: blank }, uOff: { value: 0 }, uHz: { value: small ? 0.384 : 0.229 }, uImg: { value: [1600, 950] }, uMouse: mouse, uProgS: { value: 0.5 } });
 
   const ready = { hero: false, fleet: ids.map(() => false), marina: false };
-  const heroP = Promise.all([load('img/hero.webp', hTex), load('img/hero-mask.png', hMask)]).then((r) => { if (r[0] && r[1]) { hTex.update(); hMask.update(); ready.hero = true; } return ready.hero; });
+  let heroGo; const heroGate = new Promise((r) => (heroGo = r));
+  const heroP = heroGate.then(() => Promise.all([load('img/hero.webp', hTex), load('img/hero-mask.png', hMask)])).then((r) => { if (r[0] && r[1]) { hTex.update(); hMask.update(); ready.hero = true; } return ready.hero; });
   let restQueued = false;
   const loadRest = () => {
     if (restQueued) return; restQueued = true;
     ids.reduce((p, id, i) => p.then(() => load('img/' + (small ? 'fm-' : 'f-') + id + '.webp', fTex[i]).then((t) => { if (t) { fSize[i][0] = t._w; fSize[i][1] = t._h; ready.fleet[i] = true; } })), Promise.resolve())
-      .then(() => load(small ? 'img/loc-harbour-m.webp' : 'img/loc-harbour.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } }).then(() => { if (ring) setTimeout(() => ring.start(), 400); });
+      .then(() => load(small ? 'img/loc-harbour-m.webp' : 'img/loc-harbour.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } });
   };
 
   // full fleet ring: curved panels on a cylinder, real 3D perspective, same canvas and renderer
@@ -371,23 +374,26 @@ async function initGL() {
     });
     const cam = new O.Camera(g, { fov: small ? 50 : 34, near: 0.1, far: 60 });
     const group = new O.Transform();
+    group.rotation.order = 'XYZ'; // spin about the ring's own axis, then tilt the whole ring
     const mips = !!renderer.isWebgl2;
     const panels = items.map((li, i) => {
       const th = (i / n) * Math.PI * 2;
       const t = new Texture(g, { generateMipmaps: mips, minFilter: mips ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR, magFilter: g.LINEAR });
       const m = new O.Mesh(g, { geometry: pgeo, program: prog });
       m.position.set(Math.sin(th) * RAD, 0, Math.cos(th) * RAD); m.rotation.y = th; m.setParent(group);
-      const P = { li, th, t, ok: false, name: li.dataset.name, meta: li.dataset.meta, msg: li.dataset.msg, src: small ? li.dataset.srcm : li.dataset.src };
+      const P = { li, th, t, ok: false, name: li.dataset.name, meta: li.dataset.meta, msg: li.dataset.msg, src: li.dataset.srcm };
       m.onBeforeRender(() => { pu.tMap.value = P.ok ? P.t : blank; pu.uImg.value = P.ok ? P.size : [1, 1]; });
       return P;
     });
     // reuse images the page already loaded (fleet slides, hero); fetch only the rest, one at a time
-    const fleetImg = (src) => { const k = ids.findIndex((id) => src.indexOf('-' + id + '.webp') > 0 && /\/fm?-/.test(src)); return k >= 0 ? fTex[k] : src === 'img/hero.webp' ? hTex : null; };
-    const loadPanels = () => panels.reduce((p, P) => p.then(() => {
-      const ft = fleetImg(P.src);
-      const wait = ft ? new Promise((r) => { const chk = () => (ft.image && ft.image.naturalWidth ? r(ft.image) : setTimeout(chk, 120)); chk(); }) : new Promise((r) => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => r(im)); im.onerror = () => r(null); im.src = P.src; });
-      return wait.then((im) => { if (!im) return; P.t.image = im; P.size = [im.naturalWidth, im.naturalHeight]; uploadQ.push(P.t); P.t._ready = () => (P.ok = true); });
-    }), Promise.resolve());
+    // front panels first (0, 1, last, 2, second last...), each file fetched once and shared with the rest of the page
+    const order = []; for (let k = 0; order.length < n; k++) { order.push(k % 2 ? (k + 1) / 2 : (n - k / 2) % n); }
+    let firstRes; const first = new Promise((r) => (firstRes = r)); let firstLeft = Math.min(3, n);
+    const loadPanels = () => order.reduce((p, k, j) => p.then(() => getImg(panels[k].src).then((im) => {
+      const P = panels[k]; if (!im) { if (j < 3 && --firstLeft === 0) firstRes(true); return; }
+      P.t.image = im; P.size = [im.naturalWidth, im.naturalHeight]; uploadQ.push(P.t);
+      P.t._ready = () => { P.ok = true; if (j < 3 && --firstLeft === 0) firstRes(true); };
+    })), Promise.resolve());
     const label = $('#ringLabel'), rlName = $('#rlName'), rlMeta = $('#rlMeta');
     let shown = null, swapT = 0;
     const show = (P) => { if (P === shown) return; shown = P; label.classList.add('swap'); clearTimeout(swapT); swapT = setTimeout(() => { rlName.textContent = P.name; rlMeta.innerHTML = P.meta; label.classList.remove('swap'); }, 240); };
@@ -418,12 +424,13 @@ async function initGL() {
       return best;
     };
     const stage = $('#ringStage');
-    stage.addEventListener('pointerdown', (e) => { R.down = true; R.x = e.clientX; R.moved = 0; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+    stage.addEventListener('pointerdown', (e) => { R.down = true; R.x = e.clientX; R.moved = 0; try { stage.setPointerCapture(e.pointerId); } catch (err) { /* pointer already released */ } stage.style.cursor = 'grabbing'; });
     stage.addEventListener('pointermove', (e) => { if (!R.down) return; const dx = e.clientX - R.x; R.x = e.clientX; R.moved += Math.abs(dx); R.drag -= dx * (small ? 0.009 : 0.0045); R.v = -dx * (small ? 0.004 : 0.002); });
     const up = (e) => { if (!R.down) return; R.down = false; stage.style.cursor = ''; if (R.moved < 6 && e.type === 'pointerup') { const P = pick(e.clientX, e.clientY); if (P) window.open(waUrl(P.msg), '_blank', 'noopener'); } };
     stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
     return {
       started: () => R.started,
+      first,
       start() { if (R.started) return; R.started = true; loadPanels(); },
       resize() { cam.perspective({ fov: small ? 50 : 34, aspect: res.value[0] / res.value[1] }); },
       frame(dt, st) {
@@ -432,7 +439,7 @@ async function initGL() {
         R.a += (R.t - R.a) * (1 - Math.pow(0.9, dt * 60));
         R.tx += ((fine ? (M.ny - 0.5) * -0.08 : 0) - R.tx) * 0.04; R.ty += ((fine ? (M.nx - 0.5) * 0.06 : 0) - R.ty) * 0.04;
         group.rotation.y = -R.a; group.rotation.x = 0.1 + R.tx; group.rotation.z = -0.035 + R.ty * 0.4;
-        group.position.y = small ? -0.05 : -0.05;
+        group.position.y = small ? -0.65 : -0.08;
         cam.position.set(0, 0.25, small ? 10.2 : 12.4); cam.lookAt([0, -0.1, 0]);
         cam.projectionMatrix[9] = (2 * (st.top > 0 ? st.top : Math.min(0, st.bot - res.value[1]))) / res.value[1];
         const F = front(); if (F) show(F);
@@ -441,6 +448,9 @@ async function initGL() {
     };
   })();
   if (ring) root.classList.add('ring-on');
+  // the ring's front panels load first; the water section's photo follows
+  (ring ? Promise.race([ring.first, new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve()).then(() => heroGo());
+  if (ring) ring.start();
 
   const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.max(1, Math.min(devicePixelRatio || 1, small ? 1.5 : 1.5, Math.sqrt((small ? 0.8e6 : 2.2e6) / (W * H)))); fleetM.program.uniforms.uBox.value = small ? 0.44 : 0; hero.program.uniforms.uFit.value = small ? 0.78 : 0; marinaM.program.uniforms.uHz.value = small ? 0.384 : 0.229; renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; if (ring) ring.resize(); };
   resize();
@@ -468,6 +478,7 @@ async function initGL() {
   gl = {
     resize,
     heroReady: heroP,
+    firstReady: ring ? Promise.race([ring.first, new Promise((r) => setTimeout(() => r(true), 3500))]) : heroP,
     loadRest,
     U,
     ring,
@@ -479,7 +490,7 @@ async function initGL() {
       let mesh = null, top = 0, bot = 0, camR;
       if (st.scene === 'hero' && ready.hero) {
         const u = hero.program.uniforms; U.heroScroll = st.heroP;
-        u.uScroll.value = st.heroP; u.uVel.value = st.vel; u.uIntro.value = st.intro;
+        u.uScroll.value = st.heroP; u.uVel.value = st.vel; u.uIntro.value = st.intro; u.uOffH.value = Math.max(0, st.top) / res.value[1];
         if (small) { u.uFocus.value[0] = 0.45 + 0.04 * Math.sin(t * 0.08); u.uFocus.value[1] = 0.5; } else { u.uFocus.value[0] = 0.5; u.uFocus.value[1] = 0.5; }
         if (!reduce && t > nextAuto) { nextAuto = t + 2.6 + Math.random() * 2; ripple(res.value[0] * (0.15 + Math.random() * 0.7), res.value[1] * (0.82 + Math.random() * 0.15), 0.6); }
         mesh = hero; top = st.top; bot = st.bot;
@@ -533,11 +544,8 @@ function frame(now) {
   if (loadedAt) S.intro = reduce ? 1 : clamp((now - loadedAt) / 2200, 0, 1);
 
   // hero
-  const hp = clamp(y / L.heroH, 0, 1); S.heroP = hp;
-  if (hp < 1) {
-    for (let i = 0; i < heroLines.length; i++) setT(heroLines[i], 'translate3d(' + (+heroLines[i].dataset.drift * hp * 14).toFixed(2) + 'vw,' + (hp * -18).toFixed(1) + 'px,0)');
-    setO(heroIn, clamp(1 - hp * 2.2, 0, 1).toFixed(2));
-  }
+  const hp = clamp((y - L.heroTop) / L.heroH, 0, 1); S.heroP = hp;
+  if (y + vh > L.heroTop && hp < 1) setO(heroIn, clamp(1 - hp * 2.2, 0, 1).toFixed(2));
 
   // intro words
   if (!reduce) {
@@ -592,9 +600,9 @@ function frame(now) {
   const inPin = inFleet && y > L.fleetTop + 10 && y < L.fleetTop + travel - 10;
   if (inPin) th = 'dark';
   if (th !== S.lastTheme) { S.lastTheme = th; header.dataset.theme = th; }
-  const solid = (y > 20 && y < L.heroH) || (y > vh * 0.85 && !inPin);
+  const solid = y > 20 && !inPin;
   if (solid !== S.solid) { S.solid = solid; header.classList.toggle('solid', solid); }
-  const pastHero = y > L.heroH;
+  const pastHero = y > L.heroTop + L.heroH || y + vh < L.heroTop;
   if (pastHero !== S.pastHero) { S.pastHero = pastHero; root.classList.toggle('past-hero', pastHero); }
   const away = y > vh && dy > 2 ? true : dy < -2 || y < vh ? false : S.headerAway;
   if (away !== S.headerAway && !root.classList.contains('menu-open')) { S.headerAway = away; header.classList.toggle('away', away); }
@@ -620,14 +628,13 @@ function frame(now) {
     S.marP = clamp((y + vh - L.marTop) / (L.marH + vh), 0, 1);
     S.ringP = clamp((y - L.ringTop) / Math.max(L.ringH - vh, 1), 0, 1);
     const win = (name, a, h) => { if (y + vh > a && y < a + h) { WS[n].scene = name; WS[n].top = a - y; WS[n].bot = a + h - y; n++; } };
-    win('hero', 0, L.heroH);
+    win('hero', L.heroTop, L.heroH);
     if (inFleet) win('fleet', L.fleetTop, L.fleetH);
     if (gl.ring) win('ring', L.ringTop, L.ringH);
     win('marina', L.marTop, L.marH);
     S.multi = n > 1;
     for (let i = 0; i < n; i++) { S.scene = WS[i].scene; S.top = WS[i].top; S.bot = WS[i].bot; gl.frame(dt, S, i === 0); }
     if (y > 8) gl.loadRest();
-    if (gl.ring && y + vh * 2.5 > L.ringTop) gl.ring.start();
   }
 }
 
@@ -641,7 +648,7 @@ function boot() {
   const tick = () => { const p = Math.min((performance.now() - t0) / 1100, 1); const v = Math.floor(ease(p) * 100); if (v !== shown) { shown = v; ldNum.textContent = String(v).padStart(3, '0'); } if (p < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   const fonts = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-  const glP = initGL().then((ok) => (ok && gl ? gl.heroReady.then((h) => { if (h) root.classList.add('gl-on'); else { gl = null; root.classList.remove('ring-on'); } return h; }) : false)).catch(() => { gl = null; root.classList.remove('ring-on'); return false; });
+  const glP = initGL().then((ok) => (ok && gl ? gl.firstReady.then((h) => { if (h) root.classList.add('gl-on'); else { gl = null; root.classList.remove('ring-on'); } return h; }) : false)).catch(() => { gl = null; root.classList.remove('ring-on'); return false; });
   const minWait = new Promise((r) => setTimeout(r, 1150));
   const maxWait = new Promise((r) => setTimeout(r, 4000));
   Promise.race([Promise.all([fonts, glP, minWait]), maxWait]).then(() => {

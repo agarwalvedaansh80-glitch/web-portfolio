@@ -233,24 +233,30 @@ main,.foot{position:relative;z-index:1}
 .fleet-progress i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;will-change:transform}
 
 
-/* ---------- full fleet ring (pinned; WebGL ring, DOM strip fallback) ---------- */
+/* ---------- hero: full fleet ring (pinned; WebGL ring, DOM strip fallback) ---------- */
 .ringsec{position:relative;background:var(--ink)}
-.ring-on .ringsec{height:320svh;background:transparent}
-.ring-pin{position:relative;padding:clamp(90px,12vw,150px) 0 clamp(60px,8vw,100px)}
+.ring-on .ringsec{height:185vh;height:185svh;background:transparent}
+.ring-pin{position:relative;padding:clamp(110px,14vh,150px) 0 clamp(60px,8vw,100px)}
 .ring-on .ring-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0}
 .ring-stage{display:none}
 .ring-on .ring-stage{display:block;position:absolute;inset:0;touch-action:pan-y;cursor:grab;z-index:1}
-.ring-head{padding:0 var(--gut);margin-bottom:34px;pointer-events:none}
-.ring-on .ring-head{position:absolute;left:0;right:0;top:clamp(90px,13vh,128px);z-index:2;margin:0}
-.ring-head .kicker{margin:0 0 14px;color:var(--t-hi);text-shadow:0 1px 3px rgba(10,17,25,.7),0 0 18px rgba(10,17,25,.9)}
+.ring-head{position:relative;z-index:2;padding:0 var(--gut);margin-bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;pointer-events:none}
+.ring-head a,.ring-head .hero-actions{pointer-events:auto}
+.ring-on .ring-head{position:absolute;left:0;right:0;top:clamp(96px,14vh,128px);margin:0}
+.ring-head .kicker{margin:0 0 clamp(14px,2.2vh,24px);color:var(--t-hi);text-shadow:0 1px 3px rgba(10,17,25,.7),0 0 18px rgba(10,17,25,.9)}
 .ring-head .kicker span:first-child{color:#e0bf88}
+.ring-head .hero-title{font-size:clamp(52px,6vw,112px);text-shadow:0 2px 24px rgba(10,17,25,.6)}
+.rh-right{max-width:380px;padding-bottom:6px}
+.rh-right .hero-lede{margin:0 0 20px;color:rgba(244,239,230,.8);font-size:15px;text-shadow:0 1px 10px rgba(10,17,25,.8)}
+.go .ring-head .hero-lede,.go .ring-head .hero-actions,.go .ring-head .kicker{opacity:0;transform:translate3d(0,20px,0);transition:opacity 1.2s var(--out) .9s,transform 1.2s var(--out) .9s}
+.go.loaded .ring-head .hero-lede,.go.loaded .ring-head .hero-actions,.go.loaded .ring-head .kicker{opacity:1;transform:none}
+.ring-hint{display:none}
+.ring-on .ring-hint{display:block;position:absolute;right:var(--gut);bottom:clamp(36px,7vh,70px);z-index:2;margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--t-mid);pointer-events:none}
 .k-turn{display:none}
 .ring-on .k-turn{display:inline}
 .ring-on .k-swipe{display:none}
-.ring-title{font-family:var(--serif);font-weight:400;font-size:clamp(48px,6vw,104px);line-height:.92;letter-spacing:-.025em;margin:0}
-.ring-title em{color:var(--accent)}
 .ring-label{display:none}
-.ring-on .ring-label{display:block;position:absolute;left:50%;bottom:clamp(26px,6vh,60px);z-index:2;transform:translateX(-50%);text-align:center;pointer-events:none;padding:14px 30px 13px;border-radius:999px;background:#0a1119;border:1px solid rgba(244,239,230,.16);white-space:nowrap}
+.ring-on .ring-label{display:block;position:absolute;left:50%;bottom:clamp(26px,5vh,54px);z-index:2;transform:translateX(-50%);text-align:center;pointer-events:none;padding:14px 30px 13px;border-radius:999px;background:#0a1119;border:1px solid rgba(244,239,230,.16);white-space:nowrap}
 .ring-label span,.ring-label b{display:block;transition:opacity .35s,transform .35s var(--out)}
 .ring-label.swap span,.ring-label.swap b{opacity:0;transform:translate3d(0,6px,0)}
 .ring-label span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#e0bf88;margin-bottom:4px}
@@ -264,6 +270,8 @@ main,.foot{position:relative;z-index:1}
 .rc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;margin-bottom:12px;background:var(--ink-2)}
 .rc b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1}
 .rc small{display:block;font-size:12px;color:var(--t-mid);margin-top:4px}
+.gold-title{font-family:var(--serif);font-weight:400;font-size:clamp(56px,7.4vw,150px);line-height:.9;letter-spacing:-.03em;margin:0;color:var(--bone);max-width:11ch;text-shadow:0 2px 40px rgba(10,17,25,.35)}
+.gold-title em{color:var(--accent)}
 
 /* ---------- register ---------- */
 .register{position:relative;background:var(--ink);padding-bottom:clamp(90px,12vw,170px)}
@@ -448,9 +456,18 @@ main,.foot{position:relative;z-index:1}
   .sl-specs dd{font-size:22px}
   .sl-cta i{width:40px;height:40px}
   .sl-cta i::before{left:12px;top:19px}.sl-cta i::after{left:20px;top:15px}
+  .ring-on .ringsec{height:170vh;height:170svh}
+  .ring-head{flex-direction:column;align-items:stretch;gap:18px}
+  .ring-on .ring-head{top:92px}
+  .ring-head .hero-title{font-size:12.6vw}
+  .rh-right{max-width:none;padding:0}
+  .rh-right .hero-lede{display:none}
+  .ring-on .ring-hint{display:none}
   .ring-on .ring-label{padding:11px 20px 10px;bottom:28px}
   .ring-label b{font-size:22px}
   .ring-label span{font-size:9px;letter-spacing:.14em}
+  .ring-label small{font-size:10px}
+  .gold-title{font-size:15vw}
   .r-head{display:none}
   .r-row a{grid-template-columns:76px auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 12px;padding:14px 0}
   .r-thumb{display:block;grid-row:1/3;grid-column:1;width:76px;height:56px;object-fit:cover;border-radius:2px}
