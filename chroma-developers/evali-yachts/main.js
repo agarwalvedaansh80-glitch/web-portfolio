@@ -33,7 +33,8 @@ if (form) {
     if (f.date.value) {
       const m = f.date.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/), dt = m && new Date(+m[3], +m[2] - 1, +m[1]);
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      if (!m || dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1 || dt < today) { dl.classList.add('err'); f.date.focus(); $('#fNote').textContent = 'Please enter a valid future date as DD/MM/YYYY.'; return; }
+      const max = new Date(today); max.setFullYear(max.getFullYear() + 2);
+      if (!m || dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1 || dt < today || dt > max) { dl.classList.add('err'); f.date.focus(); $('#fNote').textContent = 'Please enter a valid date within the next two years, as DD/MM/YYYY.'; return; }
       dl.classList.remove('err');
       lines.push('Date: ' + f.date.value);
     }
@@ -226,6 +227,7 @@ void main(){
   d+=rd*.009*(.4+dist*3.);
   vec3 col=texture2D(uTex,mir(iuv+d*water)).rgb;
   col=mix(col,vec3(.04,.067,.1),smoothstep(0.,-.35,iuv.y)*.7);
+  if(uFit>0.){vec3 sc=(texture2D(uTex,vec2(.2,.985)).rgb+texture2D(uTex,vec2(.5,.985)).rgb+texture2D(uTex,vec2(.8,.985)).rgb)/3.;col=mix(col,sc*mix(1.,.78,smoothstep(1.,1.8,iuv.y)),smoothstep(.9,1.,iuv.y));}
   col*=1.+(n1-.5)*.18*water;
   float lum=dot(col,vec3(.299,.587,.114));
   #ifndef MOBILE
@@ -439,7 +441,7 @@ function frame(now) {
   const hp = clamp(y / L.heroH, 0, 1); S.heroP = hp;
   if (hp < 1) {
     for (let i = 0; i < heroLines.length; i++) setT(heroLines[i], 'translate3d(' + (+heroLines[i].dataset.drift * hp * 14).toFixed(2) + 'vw,' + (hp * -18).toFixed(1) + 'px,0)');
-    setO(heroIn, (1 - hp * 1.3).toFixed(2));
+    setO(heroIn, clamp(1 - hp * 2.2, 0, 1).toFixed(2));
   }
 
   // intro words
@@ -495,13 +497,13 @@ function frame(now) {
   const inPin = inFleet && y > L.fleetTop + 10 && y < L.fleetTop + travel - 10;
   if (inPin) th = 'dark';
   if (th !== S.lastTheme) { S.lastTheme = th; header.dataset.theme = th; }
-  const solid = y > vh * 0.85 && !inPin;
+  const solid = (y > 20 && y < L.heroH) || (y > vh * 0.85 && !inPin);
   if (solid !== S.solid) { S.solid = solid; header.classList.toggle('solid', solid); }
   const pastHero = y > L.heroH;
   if (pastHero !== S.pastHero) { S.pastHero = pastHero; root.classList.toggle('past-hero', pastHero); }
   const away = y > vh && dy > 2 ? true : dy < -2 || y < vh ? false : S.headerAway;
   if (away !== S.headerAway && !root.classList.contains('menu-open')) { S.headerAway = away; header.classList.toggle('away', away); }
-  const wf = y > vh * 0.8 && !inFleet && !(y + vh > L.regTop + 80 && y < L.regBot - 40) && y + vh < L.ctTop + 60;
+  const wf = y > vh * 0.8 && !inFleet && !(y + vh > L.marTop && y < L.marTop + L.marH) && !(y + vh > L.regTop + 80 && y < L.regBot - 40) && y + vh < L.ctTop + 60;
   if (waFloat && wf !== S.wf) { S.wf = wf; waFloat.classList.toggle('show', wf); }
 
   // cursor
