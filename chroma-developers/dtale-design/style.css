@@ -444,12 +444,12 @@ section{position:relative}
 .gl-ring .ring-head{position:absolute;left:0;right:0;top:clamp(100px,15vh,150px)}
 .gl-ring .ring-foot{position:absolute;left:0;right:0;bottom:clamp(26px,5vh,48px);margin:0}
 .gl-ring .ring-hint{display:block}
-@media (min-width:801px) and (min-aspect-ratio:6/5){.gl-ring .ring-label{--rl-x:62%}}
+
 .gl-ring .ring-fbw{display:none}
 .gl-ring .ring-stage{display:block;position:absolute;inset:0;z-index:6;touch-action:pan-y;cursor:grab}
 .gl-ring .ring-stage:active{cursor:grabbing}
 .fine .gl-ring .ring-stage{cursor:none}
-.gl-ring .ring-label{display:block;position:absolute;left:var(--rl-x,50%);bottom:clamp(30px,5.4vh,52px);transform:translateX(-50%);z-index:7;text-align:center;pointer-events:none;padding:11px 28px;border-radius:40px;background:rgba(21,18,15,.84);border:1px solid var(--line-d);white-space:nowrap}
+.gl-ring .ring-label{display:block;position:absolute;left:50%;bottom:clamp(30px,5.4vh,52px);transform:translateX(-50%);z-index:7;text-align:center;pointer-events:none;padding:11px 28px;border-radius:40px;background:rgba(21,18,15,.84);border:1px solid var(--line-d);white-space:nowrap}
 .ring-label span,.ring-label b{display:block;transition:opacity .35s,transform .35s}
 .ring-label.swap span,.ring-label.swap b{opacity:0;transform:translate3d(0,6px,0)}
 .ring-label span{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--bronze);margin-bottom:4px}
@@ -467,3 +467,11 @@ section{position:relative}
   .gl-ring .ring-label{bottom:96px;padding:9px 20px}
   .ft-title{font-size:clamp(40px,11vw,58px)}
 }
+/* phones: CTAs always on one row, label placed above the measured row */
+.gl-ring .ring-ctas{flex-wrap:nowrap}
+@media (max-width:800px){.gl-ring .ring-label{bottom:calc(22px + var(--cta-h,50px) + 24px)}}
+@media (max-width:380px){
+  .ring-ctas{gap:8px}
+  .ring-ctas .btn{padding:13px 14px;letter-spacing:.12em;font-size:10px;gap:8px}
+}
+@media (min-width:801px){.gl-ring .ring-label{left:var(--rl-x,50%)}}

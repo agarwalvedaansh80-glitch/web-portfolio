@@ -560,7 +560,8 @@ void main(){
   c *= 1.0 + uHov * 0.05;
   vec2 q = abs((vUv - 0.5) * uPs) - uPs * 0.5 + 0.06;
   float d = length(max(q, 0.0)) - 0.06;
-  float a = 1.0 - smoothstep(-0.004, 0.004, d);
+  float aa = max(fwidth(d), 1e-4) * 0.9;
+  float a = 1.0 - smoothstep(-aa, aa, d);
   a *= step(1.0 - uIn * 1.15, vUv.y + 0.15);
   gl_FragColor = vec4(c, a * uIn);
 }`;
@@ -715,9 +716,9 @@ async function initGL() {
         }
       });
     },
-    intro() { G.to(hu.uIn, { value: 1, duration: 2.6, ease: 'power3.out' }); }
+    intro() { G.to(hu.uIn, { value: 1, duration: 1.8, ease: 'power2.out' }); }
   };
-  new IntersectionObserver(([en], io) => { if (en.isIntersecting) { heroGL.intro(); io.disconnect(); } }, { threshold: 0.2 }).observe($('#featured'));
+  new IntersectionObserver(([en], io) => { if (en.isIntersecting) { heroGL.intro(); io.disconnect(); } }, { rootMargin: '0px 0px 35% 0px', threshold: 0 }).observe($('#featured'));
   hp.reveal = () => {};
   hu.uReveal.value = 1;
 
@@ -729,6 +730,8 @@ async function initGL() {
   HTML.classList.add(MODE === 'desk' ? 'gl-on' : 'gl-mob', 'gl-cmp');
 
   /* ---------- the collection: a 3D ring of interiors, turned by scroll and drag ---------- */
+  /* ring on phones: sharp, but within a fixed pixel budget */
+  const ringDpr = () => Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.1e6 / Math.max(1, innerWidth * innerHeight))));
   const ringSec = $('#top'), ringStage = $('#ringStage'), rlEl = $('#ringLabel'), rlName = $('#rlName'), rlMeta = $('#rlMeta');
   const small = innerWidth <= 800;
   const ringItems = $$('#ringFb .rfb').filter(li => !small || li.dataset.m === '1');
@@ -745,7 +748,7 @@ async function initGL() {
     g.computeVertexNormals();
     const t = texUrl(urlOf(li), i === 0 ? () => glReadyResolve() : null);
     const u = { uTex: { value: t }, uImg: { value: new THREE.Vector2(16, 10) }, uPs: { value: new THREE.Vector2(PW, PH) }, uHov: { value: 0 }, uIn: { value: 0 }, uLd: { value: 0 }, uBg: { value: RBG } };
-    const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: RVS, fragmentShader: RFS, transparent: true, side: small ? THREE.FrontSide : THREE.DoubleSide });
+    const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: RVS, fragmentShader: RFS, transparent: true, side: small ? THREE.FrontSide : THREE.DoubleSide, extensions: { derivatives: true } });
     const mesh = new THREE.Mesh(g, m);
     const th = i / RN * Math.PI * 2;
     mesh.rotation.y = th; mesh.position.set(Math.sin(th) * RR, 0, Math.cos(th) * RR);
@@ -774,12 +777,18 @@ async function initGL() {
     rGroup.rotation.x = 0.12 + rTilt.x + ringP * 0.4;
     rGroup.rotation.z = -0.03 + rTilt.y * 0.4;
     rGroup.position.y = (small ? RING_Y_M : RING_Y_D) + ringP * 1.3;
-    rGroup.position.x = small ? 0 : RING_X_D * (aspect > 1.2 ? 1 : 0);
+    rGroup.position.x = small ? 0 : RING_X_D * (aspect > 1.2 ? 1 + Math.max(0, 1.75 - aspect) * 1.9 : 0);
     if (aspect !== rAspect || ringP !== rLastP) {
       rLastP = ringP;
       rAspect = aspect; rCam.aspect = aspect;
-      rCam.position.set(0, 0.25, (small ? 7.6 : 12.2) + ringP * 2.5); rCam.lookAt(0, -0.3, 0);
+      rCam.position.set(0, 0.25, (small ? 7.6 : 12.2 + Math.max(0, 1.75 - aspect) * 7) + ringP * 2.5); rCam.lookAt(0, -0.3, 0);
       rCam.updateProjectionMatrix();
+      if (!small && ringP === 0) {
+        /* centre the label under the ring: project its centre once per size change */
+        rCam.updateMatrixWorld(); rGroup.updateMatrixWorld();
+        const c = new THREE.Vector3(rGroup.position.x, rGroup.position.y, 0).project(rCam);
+        ringSec.style.setProperty('--rl-x', ((c.x * 0.5 + 0.5) * 100).toFixed(1) + '%');
+      }
     }
     let best = null, bd = 9;
     for (let i = 0; i < ringPanels.length; i++) {
@@ -798,6 +807,10 @@ async function initGL() {
   }
   ST.create({ trigger: ringSec, start: 'top top', end: 'bottom top', onUpdate: s => { ringP = s.progress; } });
   HTML.classList.add('gl-ring'); ST.refresh();
+  /* the label sits above the real height of the button row */
+  const ctaRow = $('.ring-ctas');
+  const setCta = () => ringSec.style.setProperty('--cta-h', ctaRow.offsetHeight + 'px');
+  setCta(); new ResizeObserver(setCta).observe(ctaRow);
 
   /* layout cache: measured on refresh, never per frame */
   function measure() {
@@ -851,7 +864,7 @@ async function initGL() {
       if (want && want !== host) {
         host = want;
         canvas.style.transform = '';
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, want === 'ring' ? 1 : 2));
+        renderer.setPixelRatio(want === 'ring' ? ringDpr() : Math.min(window.devicePixelRatio || 1, 2));
         (want === 'hero' ? heroEl : want === 'ring' ? ringSec : cmp).prepend(canvas);
         W = 0; size(); dirty = true;
       }
