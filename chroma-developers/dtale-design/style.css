@@ -51,7 +51,7 @@ section{position:relative}
 /* media reveal (DOM path): transform only */
 .media{position:relative;overflow:hidden;margin:0;background:#2a241e}
 .light .media{background:#d9d0c2}
-.media img{width:100%;height:100%;object-fit:cover}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} /* the frame sets the size, never the image file (WebKit grows grid items to the image's own width) */
 .media::after{content:"";position:absolute;inset:0;background:inherit;transform-origin:50% 0;transform:scaleY(0);pointer-events:none}
 .anim .media::after{transform:scaleY(1);transition:transform 1.4s var(--ease2)}
 .anim .media img{transform:scale(1.18);transition:transform 2s var(--ease)}
@@ -209,6 +209,8 @@ section{position:relative}
 .wm-n b{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:0;color:var(--on-d)}
 .work-track{display:flex;align-items:flex-start;gap:clamp(36px,5vw,96px);padding:0 var(--gut);width:max-content;will-change:transform;position:relative;z-index:6}
 .card{flex:none;display:grid;gap:16px}
+.card:not(.card-end) .card-cap{width:0;min-width:100%} /* the photo frame alone sets the card width */
+
 .card .media{border-radius:2px}
 .c-l .media{height:min(52vh,31vw);aspect-ratio:4/3}
 .c-p .media{height:min(52vh,31vw);aspect-ratio:3/4;margin-top:6vh}

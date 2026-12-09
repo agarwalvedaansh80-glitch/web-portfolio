@@ -11,6 +11,16 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const pad = n => (n < 10 ? '0' : '') + n;
 const WA = '971503165676';
 clearTimeout(window.__fs); /* script is running: the no-JS failsafe is not needed */
+/* start the first ring photos at once, in the same CORS mode the textures use, so they come from cache later */
+(() => {
+  if (RM) return;
+  const small = innerWidth <= 800;
+  $$('#ringFb .rfb').filter(li => !small || li.dataset.m === '1').slice(0, 3).concat([]).forEach((li, i, arr) => {
+    const img = $('img', li), pic = img.closest('picture'), so = pic && $('source', pic);
+    const u = small && so ? so.getAttribute('srcset') : img.getAttribute('src');
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = u;
+  });
+})();
 
 if (FINE) HTML.classList.add('fine');
 if (RM) HTML.classList.add('rm');
@@ -246,6 +256,9 @@ function checkTrackReveal() {
 }
 if (hasG) { ST.addEventListener('refresh', () => { measureTrackMedia(); checkTrackReveal(); }); }
 measureTrackMedia();
+/* once gallery photos arrive, re-measure pin length and the WebGL plane positions */
+let tmT = 0;
+cardMedia.forEach(m => { const im = $('img', m); if (im) im.addEventListener('load', () => { clearTimeout(tmT); tmT = setTimeout(() => { if (hasG) ST.refresh(); }, 150); }); });
 
 /* ---------------- process ---------------- */
 const prBig = $('#prBig'), prWrap = prBig.parentNode;
@@ -1031,14 +1044,14 @@ const imgReady = im => new Promise(r => { if (im.complete && im.naturalWidth) r(
 let assetsDone = false;
 Promise.race([
   Promise.all([document.fonts ? document.fonts.ready : 0, glReady]), /* glReady: the ring's first photo is on screen */
-  new Promise(r => setTimeout(r, 3500))
+  new Promise(r => setTimeout(r, Math.max(300, 2400 - performance.now()))) /* at most about 2.4s after navigation: the ring fades its photos in as they arrive */
 ]).then(() => { assetsDone = true; });
 const ldT0 = performance.now();
 let ldShown = 0, ldDone = false, ldLastTxt = '';
 function ldTick() {
   const el = performance.now() - ldT0;
-  const tgt = assetsDone && el > 600 ? 1 : Math.min(0.9, el / 900 * 0.9);
-  ldShown += (tgt - ldShown) * 0.14;
+  const tgt = assetsDone && el > 400 ? 1 : Math.min(0.9, el / 900 * 0.9);
+  ldShown += (tgt - ldShown) * (tgt === 1 ? 0.3 : 0.14);
   if (tgt === 1 && ldShown > 0.993) ldShown = 1;
   const txt = String(Math.round(ldShown * 100)).padStart(3, '0');
   if (txt !== ldLastTxt) { ldLastTxt = txt; ldNum.textContent = txt; }
