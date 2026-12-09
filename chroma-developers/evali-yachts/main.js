@@ -21,7 +21,7 @@ const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 const form = $('#form');
 if (form) {
   const dateIn = form.elements.date;
-  if (dateIn) { const d = new Date(); dateIn.min = d.toISOString().slice(0, 10); }
+  if (dateIn) dateIn.addEventListener('input', () => { const d = dateIn.value.replace(/\D/g, '').slice(0, 8); dateIn.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = form.elements, name = f.name.value.trim();
@@ -84,9 +84,17 @@ introText.classList.add('ready');
 let introLit = -1;
 
 /* ---------- reveals ---------- */
+const reveal = (el) => {
+  const im = el.classList.contains('curtain') ? el.querySelector('img') : null;
+  if (!im || (im.complete && im.naturalWidth)) { el.classList.add('in'); return; }
+  if (im.loading === 'lazy') im.loading = 'eager';
+  const go = () => el.classList.add('in');
+  im.addEventListener('load', () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(go), { once: true });
+  im.addEventListener('error', go, { once: true });
+};
 const io = new IntersectionObserver((ents) => ents.forEach((en) => {
   if (!en.isIntersecting) return;
-  en.target.classList.add('in'); io.unobserve(en.target);
+  reveal(en.target); io.unobserve(en.target);
   const c = en.target.querySelector('[data-count]'); if (c && !reduce) countUp(c);
 }), { rootMargin: '0px 0px -12% 0px' });
 $$('.rv,.split,.curtain').forEach((el) => io.observe(el));
@@ -105,6 +113,7 @@ $$('.chip').forEach((c) => c.addEventListener('click', () => {
 }));
 
 /* ---------- layout cache (read once per resize, never per frame) ---------- */
+const register = $('#register'), contact = $('#contact');
 const hero = $('#hero'), fleet = $('#fleet'), track = $('#track'), marina = $('#marina'), booking = $('#booking'), foot = $('.foot');
 const slides = $$('.slide'), slideNames = slides.map((s) => s.querySelector('.sl-name')), slideMetas = slides.map((s) => s.querySelector('.sl-meta'));
 const railItems = $$('#rail li'), fleetBar = $('#fleetBar'), fleetCount = $('#fleetCount');
@@ -127,6 +136,7 @@ function measure() {
   L.marTop = docTop(marina); L.marH = marina.offsetHeight;
   L.bookTop = docTop(booking); L.bookH = booking.offsetHeight;
   L.footTop = docTop(foot); L.footH = foot.offsetHeight;
+  L.regTop = docTop(register); L.regBot = L.regTop + register.offsetHeight; L.ctTop = docTop(contact);
   L.introTop = docTop(introText); L.introH = introText.offsetHeight;
   L.mqW = mq.scrollWidth / 2;
   L.themes = themed.map((s) => ({ top: docTop(s), bot: docTop(s) + s.offsetHeight, th: s.dataset.theme }));
@@ -207,10 +217,12 @@ void main(){
   vec3 col=texture2D(uTex,iuv+d*water).rgb;
   col*=1.+(n1-.5)*.18*water;
   float lum=dot(col,vec3(.299,.587,.114));
-  float g=pow(noise(P*vec2(5.,11.)+vec2(0.,-t*1.4)),14.)*smoothstep(.35,.8,lum)*water;
-  col+=vec3(1.,.85,.6)*g*1.4;
-  vec2 sp=(iuv-vec2(.148,.57))*vec2(1.,1.7);
-  col+=vec3(1.,.6,.28)*exp(-length(sp)*9.)*(.1+.04*sin(t*.7));
+  #ifndef MOBILE
+  float g=pow(noise(P*vec2(5.,11.)+vec2(0.,-t*1.4)),14.)*smoothstep(.55,.9,lum)*water;
+  col+=vec3(1.,.88,.72)*g*.9;
+#endif
+  vec2 sp=(iuv-vec2(.74,.26))*vec2(1.,1.6);
+  col+=vec3(1.,.7,.5)*exp(-length(sp)*7.)*(.05+.02*sin(t*.7));
   col=grade(col,vUv);
   col=mix(col,vec3(.04,.067,.1),uScroll*.55);
   col=mix(vec3(.04,.067,.1),col,uIntro);
@@ -220,7 +232,8 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`;
 const FLEET = `
-uniform sampler2D uA;uniform sampler2D uB;uniform vec2 uSA;uniform vec2 uSB;uniform vec2 uMouse;uniform float uProg;uniform float uVel;
+uniform sampler2D uA;uniform sampler2D uB;uniform vec2 uSA;uniform vec2 uSB;uniform vec2 uFA;uniform vec2 uFB;uniform vec2 uMouse;uniform float uProg;uniform float uVel;uniform float uBox;
+vec2 coverB(vec2 uv,vec2 img,vec2 c,float z){vec2 r=vec2(uRes.x,uRes.y*(1.-uBox));float rs=r.x/r.y,ri=img.x/img.y;vec2 s=rs>ri?vec2(1.,ri/rs):vec2(rs/ri,1.);s/=z;c=clamp(c,s*.5,1.-s*.5);vec2 l=vec2(uv.x,(uv.y-uBox)/(1.-uBox));return c+(l-.5)*s;}
 void main(){
   vec2 uv=vUv;
   uv.y+=sin(uv.x*3.1416)*uVel*.035;
@@ -234,8 +247,9 @@ void main(){
   vec2 pr=(uMouse-.5)*vec2(-.01,-.007);
   float br=.012*sin(uTime*.2);
   vec2 w=vec2(.03,(n-.5)*.06)*band;
-  vec2 ua=cover(uv+vec2(p*.05,0.)+w,uSA,vec2(.5),1.12+p*.06+br)+pr;
-  vec2 ub=cover(uv-vec2((1.-p)*.05,0.)-w,uSB,vec2(.5),1.24-p*.12+br)+pr;
+  vec2 ua=coverB(uv+vec2(p*.05,0.)+w,uSA,uFA,1.12+p*.06+br)+pr;
+  vec2 ub=coverB(uv-vec2((1.-p)*.05,0.)-w,uSB,uFB,1.24-p*.12+br)+pr;
+  ua.y=max(ua.y,.002);ub.y=max(ub.y,.002);
 #ifdef MOBILE
   vec3 a=texture2D(uA,ua).rgb;vec3 b=texture2D(uB,ub).rgb;
 #else
@@ -246,6 +260,7 @@ void main(){
   vec3 col=mix(a,b,m);
   col+=vec3(.79,.64,.42)*band*band*band*.14;
   col=grade(col,vUv);
+  col=mix(vec3(.04,.067,.1),col,smoothstep(uBox-.02,uBox+.16,vUv.y));
 #ifndef MOBILE
   col+=(hash(vUv*uRes+fract(uTime)*91.)-.5)*.03;
 #endif
@@ -255,12 +270,12 @@ const MARINA = `
 uniform sampler2D uTex;uniform vec2 uImg;uniform vec2 uMouse;uniform float uProgS;
 void main(){
   vec2 uv=vUv;
-  vec2 base=cover(uv,uImg,vec2(.5,.55),1.14);
+  vec2 base=cover(uv,uImg,vec2(.4,.4),1.1);
   vec2 off=(uMouse-.5)*vec2(-.03,-.018)+vec2(0.,(uProgS-.5)*.06);
   vec2 p=base;
-  for(int i=0;i<PIT;i++){float dd=smoothstep(.72,0.,p.y);p=base+off*dd;}
+  for(int i=0;i<PIT;i++){float dd=smoothstep(.6,0.,p.y);p=base+off*dd;}
   float lum=dot(texture2D(uTex,p).rgb,vec3(.3,.59,.11));
-  float water=smoothstep(.44,.40,p.y)*smoothstep(.72,.56,lum);
+  float water=smoothstep(.19,.15,p.y)*smoothstep(.8,.6,lum);
   float n=fbm(vec2(p.x*24.,p.y*70.)+vec2(uTime*.25,-uTime*.8));
   vec3 col=texture2D(uTex,p+vec2(0.,(n-.5)*.008)*water).rgb;
   col*=1.+(n-.5)*.12*water;
@@ -269,8 +284,8 @@ void main(){
 }`;
 
 let gl = null;
-const HZ = 0.433; // hero image horizon (image uv, bottom up)
-const HERO_IMG = [1920, 1080];
+const HZ = 0.21; // hero image horizon (image uv, bottom up)
+const HERO_IMG = [1536, 1024];
 const NR = 6;
 
 async function initGL() {
@@ -281,7 +296,7 @@ async function initGL() {
   const { Renderer, Program, Mesh, Triangle, Texture } = O;
   let renderer;
   try {
-    renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio || 1, small ? 1 : 1.5), alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+    renderer = new Renderer({ canvas, dpr: 1, alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   } catch (e) { return false; }
   const g = renderer.gl;
   if (!g) return false;
@@ -303,24 +318,25 @@ async function initGL() {
   const R = [0, 1, 2, 3, 4, 5].map(() => ({ value: [0, 0, -10, 0] }));
   const hero = mk(HERO, { uTex: { value: hTex }, uMask: { value: hMask }, uImg: { value: HERO_IMG }, uFocus: { value: [0.5, 0.5] }, uMouse: mouse, uScroll: { value: 0 }, uIntro: { value: 0 }, uVel: { value: 0 }, uHz: { value: HZ }, uR0: R[0], uR1: R[1], uR2: R[2], uR3: R[3], uR4: R[4], uR5: R[5] });
   // fleet
-  const ids = JSON.parse($('#stage').dataset.slides);
+  const sd = JSON.parse($('#stage').dataset.slides);
+  const ids = sd.map((s) => s[0]), foc = sd.map((s) => [s[1], s[2]]);
   const fTex = ids.map(() => tex());
   const fSize = ids.map(() => [1600, 1067]);
-  const fleetM = mk(FLEET, { uA: { value: blank }, uB: { value: blank }, uSA: { value: [1, 1] }, uSB: { value: [1, 1] }, uMouse: mouse, uProg: { value: 0 }, uVel: { value: 0 } });
+  const fleetM = mk(FLEET, { uA: { value: blank }, uB: { value: blank }, uSA: { value: [1, 1] }, uSB: { value: [1, 1] }, uFA: { value: foc[0] }, uFB: { value: foc[0] }, uMouse: mouse, uProg: { value: 0 }, uVel: { value: 0 }, uBox: { value: small ? 0.44 : 0 } });
   // marina
   const mTex = tex();
-  const marinaM = mk(MARINA, { uTex: { value: blank }, uImg: { value: [1280, 720] }, uMouse: mouse, uProgS: { value: 0.5 } });
+  const marinaM = mk(MARINA, { uTex: { value: blank }, uImg: { value: [1920, 1440] }, uMouse: mouse, uProgS: { value: 0.5 } });
 
   const ready = { hero: false, fleet: ids.map(() => false), marina: false };
-  const heroP = Promise.all([load(small ? 'img/hero-m.webp' : 'img/hero.webp', hTex), load('img/hero-mask.png', hMask)]).then((r) => { if (r[0] && r[1]) { hTex.update(); hMask.update(); ready.hero = true; } return ready.hero; });
+  const heroP = Promise.all([load('img/hero.webp', hTex), load('img/hero-mask.png', hMask)]).then((r) => { if (r[0] && r[1]) { hTex.update(); hMask.update(); ready.hero = true; } return ready.hero; });
   let restQueued = false;
   const loadRest = () => {
     if (restQueued) return; restQueued = true;
     ids.reduce((p, id, i) => p.then(() => load('img/' + (small ? 'fm-' : 'f-') + id + '.webp', fTex[i]).then((t) => { if (t) { fSize[i][0] = t._w; fSize[i][1] = t._h; ready.fleet[i] = true; } })), Promise.resolve())
-      .then(() => load(small ? 'img/loc-marina-m.webp' : 'img/loc-marina.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } });
+      .then(() => load(small ? 'img/loc-harbour-m.webp' : 'img/loc-harbour.webp', mTex)).then((t) => { if (t) { marinaM.program.uniforms.uTex.value = mTex; marinaM.program.uniforms.uImg.value = [t._w, t._h]; ready.marina = true; } });
   };
 
-  const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.min(devicePixelRatio || 1, small ? 1 : 1.5, Math.sqrt(2.2e6 / (W * H))); renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; };
+  const resize = () => { canvas.style.width = ''; canvas.style.height = ''; const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight; renderer.dpr = Math.max(1, Math.min(devicePixelRatio || 1, small ? 1.5 : 1.5, Math.sqrt((small ? 0.8e6 : 2.2e6) / (W * H)))); fleetM.program.uniforms.uBox.value = small ? 0.44 : 0; renderer.setSize(W, H); res.value[0] = W; res.value[1] = H; };
   resize();
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.remove('gl-on'); gl = null; });
 
@@ -363,8 +379,8 @@ async function initGL() {
       } else if (st.scene === 'fleet') {
         const i = Math.min(st.idx, N - 1), j = Math.min(i + 1, N - 1), u = fleetM.program.uniforms;
         if (ready.fleet[i]) {
-        u.uA.value = fTex[i]; u.uSA.value = fSize[i];
-        const okB = ready.fleet[j]; u.uB.value = okB ? fTex[j] : fTex[i]; u.uSB.value = okB ? fSize[j] : fSize[i];
+        u.uA.value = fTex[i]; u.uSA.value = fSize[i]; u.uFA.value = foc[i];
+        const okB = ready.fleet[j]; u.uB.value = okB ? fTex[j] : fTex[i]; u.uSB.value = okB ? fSize[j] : fSize[i]; u.uFB.value = okB ? foc[j] : foc[i];
         u.uProg.value = okB ? st.frac : 0; u.uVel.value = st.vel;
         mesh = fleetM; top = st.top; bot = st.bot; }
       } else if (st.scene === 'marina' && ready.marina) {
@@ -437,13 +453,15 @@ function frame(now) {
   if (Math.abs(S.fPos - eased) < 0.0005) S.fPos = eased;
   const inFleet = y + vh > L.fleetTop && y < L.fleetTop + L.fleetH;
   if (inFleet) {
-    setT(track, 'translate3d(' + (-S.fPos * vw).toFixed(1) + 'px,0,0)');
+    // the type moves while the liquid wipe crosses the screen (about 25% to 80% of each step)
+    const ti = Math.floor(S.fPos), tf = S.fPos - ti, tPos = ti + ease(clamp((tf - 0.25) / 0.55, 0, 1));
+    setT(track, 'translate3d(' + (-tPos * vw).toFixed(1) + 'px,0,0)');
     for (let i = 0; i < N; i++) {
-      const d = i - S.fPos, ad = Math.abs(d);
+      const d = i - tPos, ad = Math.abs(d);
       if (ad > 1.2) continue;
-      setT(slideNames[i], 'translate3d(' + (d * vw * 0.22).toFixed(1) + 'px,0,0)');
-      setO(slideMetas[i], clamp(1 - ad * 1.8, 0, 1).toFixed(2));
-      setT(slideMetas[i], 'translate3d(' + (d * vw * -0.08).toFixed(1) + 'px,' + (ad * 30).toFixed(0) + 'px,0)');
+      setT(slideNames[i], 'translate3d(' + (ad * vw * 0.06).toFixed(1) + 'px,0,0)'); // outgoing type lags behind, incoming arrives from beyond the edge
+      setO(slideMetas[i], clamp(1 - ad * 3.2, 0, 1).toFixed(2));
+      setT(slideMetas[i], 'translate3d(0,' + (ad * 40).toFixed(0) + 'px,0)');
     }
     const on = Math.round(S.fPos);
     if (on !== S.railOn) { S.railOn = on; railItems.forEach((r, k) => r.classList.toggle('on', k === on)); fleetCount.textContent = String(on + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'); }
@@ -464,9 +482,13 @@ function frame(now) {
   const inPin = inFleet && y > L.fleetTop + 10 && y < L.fleetTop + travel - 10;
   if (inPin) th = 'dark';
   if (th !== S.lastTheme) { S.lastTheme = th; header.dataset.theme = th; }
+  const solid = y > vh * 0.85 && !inPin;
+  if (solid !== S.solid) { S.solid = solid; header.classList.toggle('solid', solid); }
+  const pastHero = y > L.heroH;
+  if (pastHero !== S.pastHero) { S.pastHero = pastHero; root.classList.toggle('past-hero', pastHero); }
   const away = y > vh && dy > 2 ? true : dy < -2 || y < vh ? false : S.headerAway;
   if (away !== S.headerAway && !root.classList.contains('menu-open')) { S.headerAway = away; header.classList.toggle('away', away); }
-  const wf = y > vh * 0.8 && y < L.docH - vh * 1.6 && !inFleet;
+  const wf = y > vh * 0.8 && !inFleet && !(y + vh > L.regTop + 80 && y < L.regBot - 40) && y + vh < L.ctTop + 60;
   if (waFloat && wf !== S.wf) { S.wf = wf; waFloat.classList.toggle('show', wf); }
 
   // cursor
@@ -490,7 +512,7 @@ function frame(now) {
     S.idx = Math.floor(S.fPos); S.frac = S.fPos - S.idx;
     S.marP = clamp((y + vh - L.marTop) / (L.marH + vh), 0, 1);
     if (scene) gl.frame(dt, S);
-    if (y > L.heroH * 0.25) gl.loadRest();
+    if (y > 8) gl.loadRest();
   }
 }
 
@@ -510,7 +532,6 @@ function boot() {
   Promise.race([Promise.all([fonts, glP, minWait]), maxWait]).then(() => {
     measure();
     root.classList.add('loaded'); loadedAt = performance.now();
-    if (gl) setTimeout(() => gl && gl.loadRest(), 1800);
   });
 }
 boot();
