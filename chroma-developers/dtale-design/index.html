@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 <script>document.documentElement.classList.add('js');window.__fs=setTimeout(function(){document.documentElement.classList.add('failsafe')},8000);</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"InteriorDesigner","name":"D'Tale Design","url":"https://chroma-developers.vercel.app/dtale-design/","logo":"https://chroma-developers.vercel.app/dtale-design/img/logo-dark.png","telephone":"+971503165676","description":"Luxury residential and commercial interior design, turnkey fit out and bespoke furniture in Dubai.","address":{"@type":"PostalAddress","streetAddress":"Business Bay","addressLocality":"Dubai","addressCountry":"AE"},"geo":{"@type":"GeoCoordinates","latitude":25.1780034,"longitude":55.2738369},"areaServed":["Dubai","United Arab Emirates"]}
@@ -55,8 +55,39 @@
 
 <main>
 
-<!-- HERO -->
-<section class="hero" id="top">
+<!-- HERO: 3D ring of interiors -->
+<section class="ring" id="top">
+  <div class="ring-stage" id="ringStage" data-cursor="Drag"></div>
+  <div class="ring-head wrap">
+    <p class="eyebrow hero-eye"><span>Luxury interior design</span><i></i><span>Business Bay, Dubai</span></p>
+    <h1 class="hero-title ring-title" aria-label="Every detail, told well."><span class="hl"><span>Every detail,</span></span><span class="hl"><span><em>told</em> well.</span></span></h1>
+    <p class="ring-lead hero-fade">Residential and commercial interiors, resolved as one story from the first sketch to the final styling.</p>
+  </div>
+  <div class="ring-foot wrap hero-fade">
+    <div class="ring-ctas"><a class="btn btn-solid magnetic" href="#contact"><span>Begin a project</span></a><a class="btn btn-line magnetic" href="#work"><span>View interiors</span></a></div>
+    <p class="ring-hint">Drag to turn<br>the collection</p>
+  </div>
+  <div class="ring-label" id="ringLabel" aria-live="polite"><span id="rlMeta">Living room</span><b id="rlName">Walnut Residence</b></div>
+  <div class="ring-fbw inner">
+    <ul class="ring-fb" id="ringFb">
+      <li class="rfb" data-name="Walnut Residence" data-meta="Living room" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1757924461488-ef9ad0670978?w=1000&amp;h=1800&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1757924461488-ef9ad0670978?w=1600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Walnut Residence, living room" loading="lazy"></picture></figure><p><b>Walnut Residence</b><span>Living room</span></p></li>
+      <li class="rfb" data-name="Walnut Bath" data-meta="Master bath" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1765745518673-b562b7304a53?w=900&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1765745518673-b562b7304a53?w=1000&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Walnut Bath, master bath" loading="lazy"></picture></figure><p><b>Walnut Bath</b><span>Master bath</span></p></li>
+      <li class="rfb" data-name="Crystal Residence" data-meta="Formal salon" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1758448755952-42b404bc6f39?w=1000&amp;h=1800&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1758448755952-42b404bc6f39?w=1600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Crystal Residence, formal salon" loading="lazy"></picture></figure><p><b>Crystal Residence</b><span>Formal salon</span></p></li>
+      <li class="rfb" data-name="Chevron Residence" data-meta="Living room" data-m="0"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1673471332003-5192679cf76a?w=400&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1673471332003-5192679cf76a?w=600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Chevron Residence, living room" loading="lazy"></picture></figure><p><b>Chevron Residence</b><span>Living room</span></p></li>
+      <li class="rfb" data-name="Skyline Penthouse" data-meta="Double height lounge" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1776362355123-ca966d36e29c?w=1000&amp;h=1800&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1776362355123-ca966d36e29c?w=1600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Skyline Penthouse, double height lounge" loading="lazy"></picture></figure><p><b>Skyline Penthouse</b><span>Double height lounge</span></p></li>
+      <li class="rfb" data-name="Cedar Suite" data-meta="Master bedroom" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1791462668512-e2dde5d113f6?w=400&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1791462668512-e2dde5d113f6?w=600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Cedar Suite, master bedroom" loading="lazy"></picture></figure><p><b>Cedar Suite</b><span>Master bedroom</span></p></li>
+      <li class="rfb" data-name="Arch House" data-meta="Living room" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1705326701287-346fc37a2c86?w=900&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1705326701287-346fc37a2c86?w=1600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Arch House, living room" loading="lazy"></picture></figure><p><b>Arch House</b><span>Living room</span></p></li>
+      <li class="rfb" data-name="Stone Gallery" data-meta="Lounge" data-m="0"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1758915753451-b478b4e6f920?w=400&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1758915753451-b478b4e6f920?w=600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Stone Gallery, lounge" loading="lazy"></picture></figure><p><b>Stone Gallery</b><span>Lounge</span></p></li>
+      <li class="rfb" data-name="Bronze Residence" data-meta="Family lounge" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1758448755778-90ebf4d0f1e7?w=1000&amp;h=1800&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1758448755778-90ebf4d0f1e7?w=1600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Bronze Residence, family lounge" loading="lazy"></picture></figure><p><b>Bronze Residence</b><span>Family lounge</span></p></li>
+      <li class="rfb" data-name="Calacatta Lounge" data-meta="Reading corner" data-m="0"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1785535573662-417e82193598?w=600&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1785535573662-417e82193598?w=600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Calacatta Lounge, reading corner" loading="lazy"></picture></figure><p><b>Calacatta Lounge</b><span>Reading corner</span></p></li>
+      <li class="rfb" data-name="Dune Residence" data-meta="Living room" data-m="1"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1750639258774-9a714379a093?w=1000&amp;h=1800&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1750639258774-9a714379a093?w=2000&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Dune Residence, living room" loading="lazy"></picture></figure><p><b>Dune Residence</b><span>Living room</span></p></li>
+      <li class="rfb" data-name="Amber Lounge" data-meta="Sitting room" data-m="0"><figure><picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1768144092684-c1a5dd6c7aad?w=400&amp;q=80&amp;auto=format&amp;fit=crop"><img src="https://images.unsplash.com/photo-1768144092684-c1a5dd6c7aad?w=600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Amber Lounge, sitting room" loading="lazy"></picture></figure><p><b>Amber Lounge</b><span>Sitting room</span></p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- FEATURED: liquid slider -->
+<section class="hero" id="featured">
   <div class="hero-media" id="heroMedia" data-cursor="Drag">
     <div class="hero-fb" id="heroFb">
       <picture><source media="(max-width: 800px)" srcset="https://images.unsplash.com/photo-1757924461488-ef9ad0670978?w=1000&amp;h=1800&amp;q=80&amp;auto=format&amp;fit=crop"><img class="on" src="https://images.unsplash.com/photo-1757924461488-ef9ad0670978?w=1600&amp;q=80&amp;auto=format&amp;fit=crop" crossorigin="anonymous" width="1600" height="1000" alt="Living room with a marble feature wall, walnut panelling and floor to ceiling windows" fetchpriority="high"></picture>
@@ -66,8 +97,8 @@
     </div>
   </div>
   <div class="hero-inner">
-    <p class="eyebrow hero-eye"><span>Luxury interior design</span><i></i><span>Business Bay, Dubai</span></p>
-    <h1 class="hero-title" aria-label="Every detail, told well."><span class="hl"><span>Every detail,</span></span><span class="hl"><span><em>told</em> well.</span></span></h1>
+    <p class="eyebrow ft-eye fade"><span>Featured residences</span></p>
+    <h2 class="hero-title ft-title split">Four rooms, <em>in focus.</em></h2>
   </div>
   <div class="hero-foot">
     <div class="hs" aria-live="polite">
@@ -77,7 +108,7 @@
     <div class="hero-dots" id="heroDots">
       <button class="on" aria-label="Show interior 1"><i></i></button><button aria-label="Show interior 2"><i></i></button><button aria-label="Show interior 3"><i></i></button><button aria-label="Show interior 4"><i></i></button>
     </div>
-    <a href="#studio" class="hero-scroll"><span>Scroll</span><i></i></a>
+    <a href="#studio" class="hero-scroll"><span>Continue</span><i></i></a>
   </div>
 </section>
 
@@ -252,6 +283,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="module" src="main.js?v=7"></script>
+<script type="module" src="main.js?v=9"></script>
 </body>
 </html>
