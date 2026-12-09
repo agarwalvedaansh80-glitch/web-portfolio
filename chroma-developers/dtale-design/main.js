@@ -204,7 +204,7 @@ function initJourney() {
 }
 
 const caps = $$('.cap'), hero = $('#hero'), jBar = $('#jBar'), jNum = $('#jNum'), hint = $('#scrollHint');
-const ranges = [[.1, .31], [.31, .59], [.59, .86], [.86, 1.01]];
+const ranges = [[.1, .245], [.245, .525], [.525, .805], [.805, 1.01]];
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 let jVisible = true;
 function journeyProgress() {
@@ -222,11 +222,14 @@ function updateJourneyUI(p) {
   jNum.textContent = idx < 0 ? '00' : '0' + (idx + 1);
   jBar.style.transform = `scaleX(${p})`;
 }
+let lastT = 0;
 function renderJourney(t) {
   if (!J) return;
+  const dt = Math.min(.25, Math.max(0, (t - lastT) / 1000)); lastT = t;
   J.size();
   J.tp = journeyProgress();
-  J.p += (J.tp - J.p) * .075;
+  J.p += (J.tp - J.p) * (1 - Math.exp(-dt * 5));
+  if (Math.abs(J.tp - J.p) < .0005) J.p = J.tp;
   const p = J.p;
   const z = 8 - p * 46.5;
   const sway = Math.sin(p * Math.PI * 4) * .9;
@@ -289,12 +292,13 @@ function initObject() {
 
   // shelving unit
   const shelf = new THREE.Group();
+  const swood = new THREE.MeshStandardMaterial({ map: woodTex('#a37c5c'), color: '#8d7361', roughness: .42 });
   {
     const w = 1.5, h = 1.9, d = .4;
     [-w / 2, w / 2].forEach(x => [-d / 2 + .02, d / 2 - .02].forEach(z => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, h, 12), brass); p.position.set(x, h / 2, z); shelf.add(p); }));
     const levels = [.08, .55, 1.0, 1.45, 1.88];
-    levels.forEach(y => { const s = new THREE.Mesh(new RoundedBoxGeometry(w + .08, .05, d + .04, 2, .015), walnut); s.position.set(0, y, 0); shelf.add(s); });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.36, d - .06), walnut); back.position.set(.15, .78, 0); shelf.add(back);
+    levels.forEach(y => { const s = new THREE.Mesh(new RoundedBoxGeometry(w + .08, .05, d + .04, 2, .015), swood); s.position.set(0, y, 0); shelf.add(s); });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.36, d - .06), swood); back.position.set(.15, .78, 0); shelf.add(back);
     const vg = new THREE.LatheGeometry([[0, 0], [.07, 0], [.11, .08], [.1, .2], [.04, .3], [.05, .34]].map(p => new THREE.Vector2(p[0], p[1])), 40);
     const ceramic = new THREE.MeshStandardMaterial({ color: '#efe6d8', roughness: .35 });
     const terra = new THREE.MeshStandardMaterial({ color: '#8f4f36', roughness: .6 });
@@ -303,7 +307,7 @@ function initObject() {
     const add = (g, m, x, y, z, s = 1) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.setScalar(s); shelf.add(o); return o; };
     add(vg, ceramic, -.45, .575, 0, 1.2); add(vg, terra, -.2, .575, .05, .9);
     add(new THREE.SphereGeometry(.09, 32, 20), brass, .45, 1.115, 0);
-    const bk = [wineM, ceramic, green, walnut, terra];
+    const bk = [wineM, ceramic, green, swood, terra];
     for (let i = 0; i < 7; i++) { const hh = .26 + (i % 3) * .04; add(new RoundedBoxGeometry(.045, hh, .26, 1, .005), bk[i % 5], -.62 + i * .05, 1.025 + hh / 2, 0); }
     const lean = add(new RoundedBoxGeometry(.045, .3, .26, 1, .005), wineM, -.24, 1.17, 0); lean.rotation.z = -.35;
     for (let i = 0; i < 3; i++) add(new RoundedBoxGeometry(.32, .04, .24, 1, .005), [green, ceramic, wineM][i], .45, .1 + .02 + i * .04, 0);
@@ -326,7 +330,7 @@ function initObject() {
     renderer.setPixelRatio(DPR()); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
   size();
-  return { renderer, scene, cam, ctl, size, chair, shelf, fabric, cur: 'chair', ar: 0 };
+  return { renderer, scene, cam, ctl, size, chair, shelf, fabric, swood, cur: 'chair', ar: 0 };
 }
 function renderObject() {
   if (!O) return;
@@ -336,32 +340,42 @@ function renderObject() {
   const lc = O.chair.scale.x + (tgtC - O.chair.scale.x) * .12, ls = O.shelf.scale.x + (tgtS - O.shelf.scale.x) * .12;
   O.chair.scale.setScalar(lc); O.shelf.scale.setScalar(ls);
   O.chair.visible = lc > .01; O.shelf.visible = ls > .01;
-  O.ctl.target.y += ((O.cur === 'chair' ? .62 : .95) - O.ctl.target.y) * .08;
+  O.ctl.target.y += ((O.cur === 'chair' ? .62 : .9) - O.ctl.target.y) * .08;
+  const asp = O.cam.aspect, want = (O.cur === 'chair' ? 5.9 : 7.6) * (asp < 1 ? Math.min(1.35, 1 / asp) : 1);
+  const off = O.cam.position.clone().sub(O.ctl.target), d = off.length();
+  O.cam.position.copy(O.ctl.target).add(off.multiplyScalar((d + (want - d) * .08) / d));
   O.renderer.render(O.scene, O.cam);
 }
 const obLabel = $('#obLabel'), swName = $('#swName');
-function label() {
-  const fin = $('.sw.act').dataset.n.toLowerCase();
-  obLabel.textContent = O && O.cur === 'shelf' || (!O && $('.tab.act').dataset.p === 'shelf') ? 'Shelving unit / walnut and brass' : 'Lounge chair / walnut and ' + fin;
+const FIN = {
+  chair: [['#d9cbb5', 'Ivory bouclé'], ['#8a4b2a', 'Cognac leather'], ['#24443a', 'Forest velvet'], ['#5a1f2a', 'Bordeaux velvet']],
+  shelf: [['#8d7361', 'Walnut'], ['#ffffff', 'Natural oak'], ['#6e7170', 'Smoked oak'], ['#34302e', 'Ebony']]
+};
+const SWC = { chair: { '#d9cbb5': '#d9cbb5', '#8a4b2a': '#8a4b2a', '#24443a': '#24443a', '#5a1f2a': '#5a1f2a' }, shelf: { '#8d7361': '#5a3823', '#ffffff': '#a37c5c', '#6e7170': '#3f322a', '#34302e': '#1f1916' } };
+const sel = { chair: 0, shelf: 0 };
+let curObj = 'chair';
+function applyFinish() {
+  const [c, n] = FIN[curObj][sel[curObj]];
+  swName.textContent = n;
+  obLabel.textContent = curObj === 'chair' ? 'Lounge chair / walnut and ' + n.toLowerCase() : 'Shelving unit / ' + n.toLowerCase() + ' and brass';
+  if (O) { const [fc] = FIN.chair[sel.chair], [wc] = FIN.shelf[sel.shelf]; O.fabric.color.set(fc); O.swood.color.set(wc); }
+}
+function buildSw() {
+  $$('.sw').forEach((b, i) => { const [c, n] = FIN[curObj][i]; b.dataset.i = i; b.style.setProperty('--c', SWC[curObj][c]); b.setAttribute('aria-label', n); b.classList.toggle('act', i === sel[curObj]); });
+  applyFinish();
 }
 $$('.tab').forEach(b => b.addEventListener('click', () => {
   $$('.tab').forEach(x => x.classList.toggle('act', x === b));
-  if (O) O.cur = b.dataset.p;
-  $('.ob-sw').style.opacity = b.dataset.p === 'shelf' ? .35 : 1;
-  $('.ob-sw').style.pointerEvents = b.dataset.p === 'shelf' ? 'none' : '';
-  label();
+  curObj = b.dataset.p; if (O) O.cur = curObj;
+  buildSw();
 }));
-$$('.sw').forEach(b => b.addEventListener('click', () => {
-  $$('.sw').forEach(x => x.classList.toggle('act', x === b));
-  swName.textContent = b.dataset.n;
-  if (O) O.fabric.color.set(b.dataset.c);
-  label();
-}));
+$$('.sw').forEach(b => b.addEventListener('click', () => { sel[curObj] = +b.dataset.i; buildSw(); }));
+buildSw();
 
 /* ---------- visibility + loop ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.target === journey) jVisible = e.isIntersecting;
-  if (e.target === obStage) { oVisible = e.isIntersecting; if (oVisible && !O) { try { O = initObject(); const act = $('.sw.act'); O.fabric.color.set(act.dataset.c); O.cur = $('.tab.act').dataset.p; } catch (err) { console.warn(err); } } }
+  if (e.target === obStage) { oVisible = e.isIntersecting; if (oVisible && !O) { try { O = initObject(); O.cur = curObj; applyFinish(); } catch (err) { console.warn(err); } } }
 }), { rootMargin: '300px 0px' });
 io.observe(journey); io.observe(obStage);
 
