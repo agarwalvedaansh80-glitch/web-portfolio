@@ -764,7 +764,7 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){
     const kick=()=>{if(!lr)lr=requestAnimationFrame(lraf)};
     addEventListener('wheel',kick,{passive:true});
     document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');const el=id==='#top'?0:document.querySelector(id);if(el===null)return;
-      e.preventDefault();Ln.scrollTo(el,{offset:-(parseFloat(getComputedStyle(el).scrollMarginTop)||0),duration:1.5,easing:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2});kick()});
+      e.preventDefault();Ln.scrollTo(el,{offset:el?-(parseFloat(getComputedStyle(el).scrollMarginTop)||0):0,duration:1.5,easing:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2});kick()});
   }catch(e){}};
   document.head.appendChild(ls);
 }
