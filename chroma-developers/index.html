@@ -102,7 +102,7 @@ footer{padding:30px clamp(90px,8vw,120px) 30px clamp(16px,4vw,56px);display:flex
 .rv.in{opacity:1;transform:none}
 .wa{position:fixed;right:22px;bottom:22px;z-index:40;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 14px 34px -10px #25d366}
 .wa svg{width:28px;height:28px;fill:#fff}
-@media(max-width:900px){.links{display:none}.row{grid-template-columns:40px 1fr;row-gap:8px}.row .d{grid-column:2}.row .p{display:none}.price,.steps{grid-template-columns:1fr}.agency{grid-template-columns:1fr}.peek{display:none}.thumbs{display:block;grid-column:2;border-radius:12px;overflow:hidden;margin-top:10px}.thumbs img{width:100%;display:block}}
+@media(max-width:900px){nav{transition:background-color .3s}nav.scrolled{mix-blend-mode:normal;background:rgba(7,7,11,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.links{display:none}.row{grid-template-columns:40px 1fr;row-gap:8px}.row .d{grid-column:2}.row .p{display:none}.price,.steps{grid-template-columns:1fr}.agency{grid-template-columns:1fr}.peek{display:none}.thumbs{display:block;grid-column:2;border-radius:12px;overflow:hidden;margin-top:10px}.thumbs img{width:100%;display:block}}
 </style>
 </head>
 <body>
@@ -207,6 +207,8 @@ const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttr
 const U=k=>gl.getUniformLocation(pr,k),ur=U('r'),ut=U('t'),um=U('m'),us=U('s');
 const dpr=Math.min(devicePixelRatio,1.5);function rs(){cv.width=innerWidth*dpr*.5;cv.height=innerHeight*dpr*.5;gl.viewport(0,0,cv.width,cv.height)}rs();addEventListener('resize',rs);
 let sm=[0,0];(function f(T){sm[0]+=((mx/innerWidth-.5)-sm[0])*.03;sm[1]+=((my/innerHeight-.5)-sm[1])*.03;gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,T/1000);gl.uniform2f(um,sm[0],-sm[1]);gl.uniform1f(us,scrollY/innerHeight);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(f)})(0);}
+
+(function(){var n=document.querySelector('nav'),on=false;function u(){var v=scrollY>24;if(v!==on){on=v;n.classList.toggle('scrolled',v)}}addEventListener('scroll',u,{passive:true});u()})();
 </script>
 </body>
 </html>
