@@ -120,6 +120,7 @@ h1 em,h2 em{font-style:italic;font-weight:300;color:var(--em);padding-right:.04e
 /* pinned opening: the hero holds while the camera pushes into the eclipse */
 .pin{--pl:120vh;position:relative;height:calc(100vh + var(--pl));height:calc(100svh + var(--pl))}
 .pin>.hero{position:sticky;top:0;height:100vh;height:100svh;min-height:0}
+html:not(.rm):not(.nopin) #work{padding-top:clamp(40px,5vw,72px)}
 .rm .pin,.nopin .pin{height:auto}
 .rm .pin>.hero,.nopin .pin>.hero{position:relative;height:auto;min-height:100vh;min-height:100svh}
 .hero-in{will-change:transform,opacity}
@@ -684,6 +685,7 @@ function nudge(dy){if(!mq||!mq.updatePlaybackRate)return;const r=Math.min(14,1+d
 const io=new IntersectionObserver(es=>{let k=0;es.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;
   if(k){el.style.transitionDelay=(k*.09)+'s';setTimeout(()=>{el.style.transitionDelay=''},1800)}k++;el.classList.add('in');io.unobserve(el)})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const io0=new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io0.unobserve(x.target)}})},{threshold:0});document.querySelectorAll('#work .whead .rv').forEach(el=>io0.observe(el));
 
 // opening: pinned hero, the camera pushes into the eclipse over the first stretch of scroll
 const EC=window.EC||(window.EC={p:0,ia:1,ih:1});
@@ -708,7 +710,7 @@ function apply(){
   if(p>0){hin.style.transform=`translate3d(0,${(-p*16).toFixed(2)}vh,0)`;hin.style.opacity=Math.max(0,1-p*2.4).toFixed(3);hin.style.visibility=p>.45?'hidden':''}
   else{hin.style.transform='';hin.style.opacity='';hin.style.visibility=''}
   sind.style.opacity=p>0?Math.max(0,1-p*8).toFixed(3):'';
-  const a=sm(.4,.6,p)*(1-sm(.86,.98,p));sin.style.opacity=a.toFixed(3);
+  const a=sm(.4,.6,p)*(1-sm(.9,1,p));sin.style.opacity=a.toFixed(3);
   sin.style.transform=`translate3d(0,-50%,0) scale(${(1.22-.22*sm(.4,.85,p)).toFixed(4)})`;
   veil.style.opacity=sm(.84,1,p).toFixed(3);
   EC.cov=p>=.999;
