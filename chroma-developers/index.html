@@ -120,7 +120,7 @@ h1 em,h2 em{font-style:italic;font-weight:300;color:var(--em);padding-right:.04e
 /* pinned opening: the hero holds while the camera pushes into the eclipse */
 .pin{--pl:120vh;position:relative;height:calc(100vh + var(--pl));height:calc(100svh + var(--pl))}
 .pin>.hero{position:sticky;top:0;height:100vh;height:100svh;min-height:0}
-html:not(.rm):not(.nopin) #work{padding-top:clamp(40px,5vw,72px)}
+html:not(.rm):not(.nopin) #work{padding-top:clamp(40px,5vw,72px);scroll-margin-top:56px}
 .rm .pin,.nopin .pin{height:auto}
 .rm .pin>.hero,.nopin .pin>.hero{position:relative;height:auto;min-height:100vh;min-height:100svh}
 .hero-in{will-change:transform,opacity}
@@ -764,7 +764,7 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){
     const kick=()=>{if(!lr)lr=requestAnimationFrame(lraf)};
     addEventListener('wheel',kick,{passive:true});
     document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');const el=id==='#top'?0:document.querySelector(id);if(el===null)return;
-      e.preventDefault();Ln.scrollTo(el,{duration:1.5,easing:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2});kick()});
+      e.preventDefault();Ln.scrollTo(el,{offset:-(parseFloat(getComputedStyle(el).scrollMarginTop)||0),duration:1.5,easing:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2});kick()});
   }catch(e){}};
   document.head.appendChild(ls);
 }
