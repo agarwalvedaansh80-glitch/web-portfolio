@@ -717,7 +717,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     const vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, vw=vh*cam.aspect;
     if(W>900&&W/H>1.05){baseS=Math.min(1,vh/5.4);baseX=vw*.25;baseY=vh*.06}
     else if(W/H>1.05){baseS=Math.min(1,vh/4.2);baseX=vw*.3;baseY=vh*.04}
-    else{baseS=Math.min(vw/5.4,vh/8.6);baseX=0;baseY=vh*.34}
+    else{baseS=Math.min(vw/5.4,vh/8.6);baseX=0;baseY=vh*(H<=700?.29:.34)}
   }
   size();
   let rT;new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(()=>{size();if(!running&&!lost)frame(performance.now())},80)}).observe(hero);
