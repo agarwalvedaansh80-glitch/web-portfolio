@@ -62,7 +62,7 @@ nav.scrolled{background:rgba(22,10,30,.93);-webkit-backdrop-filter:blur(14px) sa
 .links a:not(.pill):hover:after{transform:scaleX(1);transform-origin:left}
 .links a.pill{margin-left:14px;padding:14px 22px;border:1px solid rgba(221,178,115,.55);color:var(--gold2);border-radius:1px;transition:background .6s var(--ease),color .6s var(--ease),border-color .6s}
 .links a.pill:hover{background:var(--gold);color:var(--plum);border-color:var(--gold)}
-.mpill{display:none;white-space:nowrap;min-height:42px;align-items:center;padding:0 16px;border:1px solid rgba(221,178,115,.55);border-radius:1px;color:var(--gold2);font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
+.mpill{display:none;white-space:nowrap;min-height:44px;align-items:center;padding:0 16px;border:1px solid rgba(221,178,115,.55);border-radius:1px;color:var(--gold2);font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
 
 /* hero */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:end;padding:120px var(--pad) clamp(40px,9vh,90px);overflow:hidden;isolation:isolate;
@@ -137,7 +137,7 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(44px,6vw,96px);line-
 .whead{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .whead h2{margin-bottom:36px}
 .filters{display:flex;gap:4px 30px;flex-wrap:wrap;margin-bottom:30px;border-bottom:1px solid var(--line)}
-.chip{position:relative;min-height:46px;padding:0;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);transition:color .6s var(--ease);display:inline-flex;align-items:center}
+.chip{position:relative;min-height:46px;min-width:44px;justify-content:center;padding:0;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);transition:color .6s var(--ease);display:inline-flex;align-items:center}
 .chip:after{content:"";position:absolute;left:0;right:.22em;bottom:-1px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)}
 .chip:hover{color:var(--ink)}
 .chip[aria-pressed="true"]{color:var(--ink)}
