@@ -181,7 +181,7 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(44px,6vw,96px);line-
 .sub{color:var(--mute);font-size:15px;font-weight:300;line-height:1.7;margin:18px 0 8px;min-height:52px}
 .pc ul{list-style:none;margin:20px 0 34px;padding-top:24px;border-top:1px solid var(--line);display:grid;gap:12px;flex:1;align-content:start}
 .pc li{position:relative;padding-left:24px;font-size:14.5px;font-weight:300;line-height:1.6;color:var(--ink2)}
-.pc li:before{content:"";position:absolute;left:0;top:.8em;width:10px;height:1px;background:var(--acc)}
+.pc li:before{content:"";position:absolute;left:1px;top:calc(.8em - 2px);width:5px;height:5px;transform:rotate(45deg);background:var(--acc)}
 .pc li b{font-weight:500;color:var(--ink)}
 .pc .btn{width:100%;padding:0 18px;gap:12px;letter-spacing:.18em;white-space:nowrap}
 .note{margin-top:0;padding:24px 28px;border:1px solid var(--line);border-top:0;font-size:15px;font-weight:300;color:var(--ink2);display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
@@ -199,7 +199,7 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(44px,6vw,96px);line-
 .hc p b{color:var(--ink);font-weight:500}
 .hc ul{list-style:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px}
 .hc li{font-size:14px;font-weight:300;color:var(--ink2);padding-left:22px;position:relative;line-height:1.6}
-.hc li:before{content:"";position:absolute;left:0;top:.8em;width:10px;height:1px;background:var(--acc)}
+.hc li:before{content:"";position:absolute;left:1px;top:calc(.8em - 2px);width:5px;height:5px;transform:rotate(45deg);background:var(--acc)}
 .hc.feat{background:radial-gradient(80% 70% at 100% 0%,rgba(214,132,70,.16),rgba(214,132,70,0) 70%),rgba(58,24,70,.35);outline:1px solid rgba(221,178,115,.3);outline-offset:-1px}
 .faq{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(30px,6vw,100px)}
 .faq h3{font-family:var(--serif);font-weight:300;font-size:clamp(36px,3.8vw,56px);line-height:1;letter-spacing:-.02em}
