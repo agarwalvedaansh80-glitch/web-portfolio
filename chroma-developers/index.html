@@ -237,7 +237,7 @@ footer{padding:28px 96px 28px var(--pad);display:flex;justify-content:space-betw
   .herobot{grid-template-columns:1fr}
   .scrollhint{display:none}
   .wgrid,.agency,.faq{grid-template-columns:1fr}
-  .fb{width:84vw;right:auto;left:50%;top:30%;transform:translate(-50%,-50%)}
+  .fb{width:72vw;right:auto;left:50%;top:22%;transform:translate(-50%,-50%)}
   .hero{align-items:end;padding-top:46vh}
 }
 @media(min-width:901px) and (max-width:1200px) and (orientation:portrait){
@@ -252,7 +252,9 @@ footer{padding:28px 96px 28px var(--pad);display:flex;justify-content:space-betw
   .facts div{flex:1 1 40%}
   .ctas .btn{flex:1 1 auto}
   .sub{min-height:0}
-  .hero{padding-top:42vh}
+  .hero{padding-top:36vh;padding-bottom:28px}
+  .herobot{margin-top:24px;gap:18px}
+  .hero .ctas{padding-right:68px}
   h1{font-size:clamp(50px,14.4vw,80px)}
   .tag{letter-spacing:.16em;font-size:11px}
 }
@@ -465,13 +467,13 @@ const W=[
  ["3MD Studio","3D visualization, architecture and interiors. A story in every image.","viz","3md-studio",B+"3md-studio/","50% 35%"],
  ["Kamelia Landscape Design","Contemporary landscapes, tailored to each villa.","lan","kamelia",B+"kamelia/"],
  ["Home Figures","A bespoke design house where furniture is a piece of art.","fur","homefigures",B+"homefigures/","50% 60%"],
- ["Halfstep","Sneaker store with a 3D shoe you can turn and a fit finder.","brd","halfstep","https://halfstep-store.vercel.app"],
+ ["Halfstep","Sneaker store with a 3D shoe you can turn and a fit finder.","brd","halfstep","https://halfstep-store.vercel.app","0% 50%"],
  ["Catch Design","Interior and architecture studio. Homes made for living in.","int","catch-design",B+"catch-design/"],
  ["DRProject","Villa architecture and interiors, shown project by project.","arc","drproject",B+"drproject/"],
  ["AKA Interiors","Design, fit-out and joinery under one roof, with before and after reveals.","int","aka-interiors",B+"aka-interiors/"],
  ["Blackwhite Viz","3D architectural rendering for developers and architects in Dubai.","viz","blackwhite-viz",B+"blackwhite-viz/"],
  ["Shaped AE","Bespoke media walls and joinery, shaped around each home.","fur","shaped-ae",B+"shaped-ae/","50% 55%"],
- ["Calder & Rowe","Insurance broker. A storm that settles into calm as you scroll.","brd","calder","https://calder-rowe-wp.vercel.app"],
+ ["Calder & Rowe","Insurance broker. A storm that settles into calm as you scroll.","brd","calder","https://calder-rowe-wp.vercel.app","0% 50%"],
  ["C'est ici Design","Luxury interior studio where every space begins with people.","int","cest-ici",B+"cest-ici/"],
  ["SUPERFUTUREDESIGN*","Architecture and interiors designing the future of living.","arc","sfd",B+"sfd/"],
  ["Dimora Interiors","Interior design studio, from first plan to final detail.","int","dimora",B+"dimora/"],
@@ -479,10 +481,10 @@ const W=[
  ["Al Sobha Home Furniture","Custom furniture for homes in Sharjah, Dubai and across the UAE.","fur","villa-furniture-studio",B+"villa-furniture-studio/","50% 62%"],
  ["D'Tale Design","Luxury interiors in Business Bay. Every detail, told well.","int","dtale-design",B+"dtale-design/"],
  ["VSHD Design","Architecture and interior architecture with a calm, sculpted hand.","arc","vshd",B+"vshd/"],
- ["Slotted","Field service software with a live dispatch board and a city map drawn on scroll.","brd","slotted","https://slotted-webflow.vercel.app","50% 0%"],
+ ["Slotted","Field service software with a live dispatch board and a city map drawn on scroll.","brd","slotted","https://slotted-webflow.vercel.app","0% 50%"],
  ["Soul Space Design Studio","Bespoke luxury interiors: quiet, intuitive, deeply personal.","int","soul-space",B+"soul-space/"],
  ["VURTO","Interior design and 3D rendering studio composing living art.","int","vurto-studio",B+"vurto-studio/","50% 45%"],
- ["Ondé","Hair colour studio with fluid pigments and a three step booking flow.","brd","onde","https://onde-wix.vercel.app","50% 0%"],
+ ["Ondé","Hair colour studio with fluid pigments and a three step booking flow.","brd","onde","https://onde-wix.vercel.app","0% 50%"],
  ["TAG Interiors","Interior design and joinery across the UAE since 2003.","int","tag-interiors",B+"tag-interiors/","50% 55%"],
  ["Specials Board","Course launch for café owners with a chalkboard hero and a live enrolment countdown.","brd","specials","https://specials-board.vercel.app","50% 0%"]
 ];
@@ -640,7 +642,7 @@ function init(THREE){
     cam.aspect=W/H;cam.updateProjectionMatrix();
     const vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, vw=vh*cam.aspect;
     if(W>900&&W/H>1.05){baseS=Math.min(1,vh/5.4);baseX=vw*.25;baseY=vh*.06}
-    else{baseS=Math.min(vw/4.6,vh/7.4);baseX=0;baseY=vh*.27}
+    else{baseS=Math.min(vw/5.4,vh/8.6);baseX=0;baseY=vh*.34}
   }
   size();
   let rT;new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(()=>{size();if(!running)frame(performance.now())},80)}).observe(hero);
