@@ -258,6 +258,21 @@ footer{padding:28px 96px 28px var(--pad);display:flex;justify-content:space-betw
   h1{font-size:clamp(50px,14.4vw,80px)}
   .tag{letter-spacing:.16em;font-size:11px}
 }
+@media(max-height:700px) and (orientation:portrait){
+  .hero{padding-top:30vh}
+  .hero .facts{display:none}
+  .herobot p{font-size:15px;line-height:1.5}
+  h1{font-size:clamp(44px,12.5vw,64px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .hero{min-height:auto;padding-top:76px;padding-bottom:24px;align-items:start}
+  .hero-in{max-width:58%;margin:0}
+  h1{font-size:clamp(34px,6.6vh + 1.4vw,52px)}
+  .herobot{margin-top:14px;gap:12px}
+  .herobot p,.hero .facts,.scrollhint{display:none}
+  .hero .ctas{padding-right:0}
+  .fb{width:34vw;left:auto;right:4vw;top:50%;transform:translateY(-50%)}
+}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
   .rv{opacity:1;transform:none}
@@ -642,6 +657,7 @@ function init(THREE){
     cam.aspect=W/H;cam.updateProjectionMatrix();
     const vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, vw=vh*cam.aspect;
     if(W>900&&W/H>1.05){baseS=Math.min(1,vh/5.4);baseX=vw*.25;baseY=vh*.06}
+    else if(W/H>1.05){baseS=Math.min(1,vh/4.2);baseX=vw*.3;baseY=vh*.04}
     else{baseS=Math.min(vw/5.4,vh/8.6);baseX=0;baseY=vh*.34}
   }
   size();
