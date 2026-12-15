@@ -149,6 +149,11 @@
       "source": "/vshd",
       "destination": "/vshd/",
       "permanent": false
+    },
+    {
+      "source": "/ams-interiors",
+      "destination": "/ams-interiors/",
+      "permanent": false
     }
   ]
 }
