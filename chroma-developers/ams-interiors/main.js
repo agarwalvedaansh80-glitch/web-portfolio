@@ -322,26 +322,30 @@ form.addEventListener('submit', e => {
   const f = new FormData(form); let ok = true;
   [['name', '#fName'], ['phone', '#fPhone'], ['type', '#fType']].forEach(([k, sel]) => {
     const v = (f.get(k) || '').toString().trim(); const bad = !v || (k === 'phone' && v.replace(/\D/g, '').length < 7);
-    $(sel).closest('.fl').classList.toggle('err', bad); if (bad) ok = false;
+    $(sel).closest('.fl').classList.toggle('err', bad); $(sel).setAttribute('aria-invalid', String(bad)); if (bad) ok = false;
   });
-  if (!ok) { note.textContent = 'Please add your name, a valid phone number and the project type.'; note.className = 'ct-note bad'; return; }
+  if (!ok) { const first = $('.fl.err input,.fl.err select', form); if (first) first.focus({ preventScroll: true }); note.textContent = 'Please add your name, a valid phone number and the project type.'; note.className = 'ct-note bad'; return; }
   const msg = `Hello AMS, I would like to discuss a project.\nName: ${f.get('name')}\nPhone: ${f.get('phone')}\nProject: ${f.get('type')}${(f.get('message') || '').toString().trim() ? '\nDetails: ' + f.get('message') : ''}`;
   const url = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-  const w = window.open(url, '_blank', 'noopener');
-  if (!w) location.href = url;
+  /* open exactly once in a new tab; only fall back to this tab if the popup was truly blocked */
+  let w = null;
+  try { w = window.open(url, '_blank'); } catch (err) { w = null; }
+  if (w) { try { w.opener = null; } catch (err) {} }
+  else location.href = url;
   note.textContent = 'Thank you. Your enquiry is ready in WhatsApp, just press send.'; note.className = 'ct-note ok';
 });
-$$('.fl input,.fl select').forEach(i => i.addEventListener('input', () => i.closest('.fl').classList.remove('err')));
+$$('.fl input,.fl select').forEach(i => ['input', 'change'].forEach(ev => i.addEventListener(ev, () => { i.closest('.fl').classList.remove('err'); i.removeAttribute('aria-invalid'); })));
 
 /* ---------- map: loads on tap, or once the visitor pauses near it ---------- */
 const mapBox = $('.ct-map'); let mapDone = false, mapIdle = 0;
 function loadMap() {
-  if (mapDone) return; mapDone = true;
+  if (mapDone) return; mapDone = true; mapBox.classList.add('loading');
   const f = document.createElement('iframe');
   f.title = 'AMS Interior Design and Contracting on Google Maps';
   f.src = 'https://maps.google.com/maps?q=25.1849235,55.2769027&z=16&output=embed';
   f.referrerPolicy = 'no-referrer-when-downgrade';
-  f.addEventListener('load', () => mapBox.classList.add('on'));
+  /* keep the placeholder up a little after load so the cream tile backdrop never shows */
+  f.addEventListener('load', () => setTimeout(() => { mapBox.classList.add('on'); mapBox.classList.remove('loading'); }, 1400));
   mapBox.prepend(f);
 }
 $('#mapLoad').addEventListener('click', loadMap);
@@ -349,6 +353,10 @@ new IntersectionObserver(es => es.forEach(e => {
   clearTimeout(mapIdle);
   if (e.isIntersecting) { const wait = () => { mapIdle = setTimeout(() => Math.abs(lenis.velocity || 0) < .1 ? loadMap() : wait(), 1500); }; wait(); }
 }), { threshold: .4 }).observe(mapBox);
+
+/* ---------- ticker: only animates while on screen ---------- */
+const ticker = $('.ticker');
+if (ticker && !REDUCED) new IntersectionObserver(es => es.forEach(e => ticker.classList.toggle('on', e.isIntersecting)), { rootMargin: '60px 0px' }).observe(ticker);
 
 /* ---------- lightbox ---------- */
 const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
