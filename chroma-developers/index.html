@@ -113,7 +113,9 @@ h1 em,h2 em{font-style:italic;font-weight:300;color:var(--em);padding-right:.04e
 /* scroll wheel indicator */
 .sind{position:absolute;right:var(--pad);bottom:clamp(40px,9vh,90px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--mute);font-size:10px;font-weight:500;letter-spacing:.34em;text-transform:uppercase;pointer-events:none;transition:opacity .9s var(--ease)}
 .sind .sl{writing-mode:vertical-rl;padding-top:.34em}
-@media (max-height:820px) and (min-width:900px){.sind{display:none}}
+@media (max-height:940px) and (min-width:900px){.sind{display:none}}
+@media (max-width:700px){.wa{width:46px;height:46px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.wa svg{width:21px;height:21px}}
+.wa.sc{opacity:.12!important}
 .mouse{position:relative;width:24px;height:38px;border:1px solid rgba(244,233,216,.42);border-radius:13px}
 .mouse i{position:absolute;left:50%;top:7px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--gold);animation:wheel 1.9s var(--ease) infinite}
 @keyframes wheel{0%{opacity:0;transform:translateY(-3px)}22%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(13px)}}
@@ -808,7 +810,7 @@ function init(THREE){
   const phone=matchMedia('(max-width: 900px)').matches||matchMedia('(pointer: coarse)').matches;
   let maxDpr=still?1:(phone?1.5:2), fsc=phone?.25:.36,fEvery=phone?3:2;
   let renderer;
-  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return}
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!phone,alpha:true,powerPreference:'high-performance'})}catch(e){return}
   renderer.setClearColor(0x000000,0);
   const scene=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(34,1,.1,50);cam.position.set(0,0,8);
@@ -962,7 +964,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     const vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, vw=vh*cam.aspect;vwH=vw/2;vhH=vh/2;
     dustMat.uniforms.px.value=Math.min(devicePixelRatio||1,maxDpr);
     if(W>900&&W/H>1.05){baseS=Math.min(1,vh/5.4);baseX=vw*.25;baseY=vh*.06}
-    else if(W/H>1.05){baseS=Math.min(1,vh/4.2);baseX=vw*.3;baseY=vh*.04}
+    else if(W/H>1.05){baseS=Math.min(1,vh/4.9);baseX=vw*.26;baseY=vh*.04}
     else{baseS=Math.min(vw/5.4,vh/8.6);baseX=0;baseY=vh*(H<=700?.29:.34);
       const ct=hin.offsetTop,top=70,zone=ct-top;
       if(zone>60){const r=Math.min(1.02*baseS*H/vh,zone*.34),cy=top+zone*.5;baseS=r*vh/(1.02*H);baseY=(H/2-cy)*vh/H}}
@@ -1021,7 +1023,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     frameOrSkip(now);
     // adaptive quality: if frames run slow, drop resolution, then fall back
     if(dt<250){acc+=dt;frames++}
-    if(frames===90){const avg=acc/frames;acc=0;frames=0;
+    if(frames===40){const avg=acc/frames;acc=0;frames=0;
       if(avg>26){level++;
         if(level===1){maxDpr=1;fsc=.22;fEvery=3;size()}
         else if(level===2){maxDpr=.75;fsc=.18;fEvery=4;dust.visible=false;ring2.visible=false;size()}
@@ -1043,6 +1045,8 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   requestAnimationFrame(()=>{cv.classList.add('on');if(fgl)fc.classList.add('on');hero.classList.add('gl-live')});
   start();
 }
+
+;(function(){var w=document.querySelector('.wa');if(!w||!matchMedia('(hover:none)').matches)return;var t;addEventListener('scroll',function(){w.classList.add('sc');clearTimeout(t);t=setTimeout(function(){w.classList.remove('sc')},700)},{passive:true})})();
 </script>
 </body>
 </html>
