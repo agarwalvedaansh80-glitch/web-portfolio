@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Eclipticursor · Step inside</title>
-<meta name="description" content="Eclipticursor designs premium websites with 3D, motion and real speed for businesses worldwide: the US, UK, UAE, Europe, India, Australia and beyond. Fully remote, any time zone. Landing pages from $500.">
+<meta name="description" content="Eclipticursor designs premium websites with 3D, motion and real speed for businesses worldwide: the US, UK, UAE, Europe, India, Australia and beyond. Fully remote, any time zone. Websites from $500.">
 <meta name="theme-color" content="#1c0c25">
 <meta property="og:title" content="Eclipticursor · Step inside">
 <meta property="og:description" content="Premium websites with 3D, motion and real speed, for businesses in every time zone.">
@@ -77,14 +77,14 @@ nav.scrolled{background:rgba(22,10,30,.93);-webkit-backdrop-filter:blur(14px) sa
 
 /* hero */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:end;padding:120px var(--pad) clamp(40px,9vh,90px);overflow:hidden;isolation:isolate;
-  background:radial-gradient(55% 60% at 74% 36%,rgba(214,132,70,.36) 0%,rgba(214,132,70,0) 62%),radial-gradient(70% 80% at 18% 78%,rgba(112,42,160,.45) 0%,rgba(112,42,160,0) 66%),radial-gradient(40% 40% at 90% 90%,rgba(208,128,140,.24) 0%,rgba(208,128,140,0) 70%),linear-gradient(160deg,#2b1138 0%,#180a21 58%,#251031 100%)}
+  background:radial-gradient(55% 60% at 74% 36%,rgba(124,76,236,.30) 0%,rgba(124,76,236,0) 62%),radial-gradient(70% 80% at 18% 78%,rgba(112,42,160,.45) 0%,rgba(112,42,160,0) 66%),radial-gradient(40% 40% at 90% 90%,rgba(208,128,140,.24) 0%,rgba(208,128,140,0) 70%),linear-gradient(160deg,#2b1138 0%,#180a21 58%,#251031 100%)}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(to top,rgba(17,7,23,.84) 0%,rgba(17,7,23,.4) 36%,rgba(17,7,23,0) 60%),linear-gradient(90deg,rgba(17,7,23,.5) 0%,rgba(17,7,23,0) 55%)}
 #gl,#field{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity 1.6s ease}
 #field{z-index:-3}
 #gl.on,#field.on{opacity:1}
 .fb{position:absolute;z-index:-4;width:min(62vw,620px);aspect-ratio:1;right:4%;top:50%;transform:translateY(-55%);border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,#170a1e 0 34%,#f6deb0 35.2%,rgba(226,150,82,.7) 38%,rgba(186,88,120,.28) 50%,rgba(186,88,120,0) 68%)}
+  background:radial-gradient(circle at 50% 50%,#0b0414 0 34%,#ece4ff 35.2%,rgba(150,104,255,.75) 38%,rgba(104,56,214,.3) 50%,rgba(104,56,214,0) 68%)}
 .fb:after{content:"";position:absolute;width:3.4%;aspect-ratio:1;border-radius:50%;background:#fff6e6;left:60%;top:31%;box-shadow:0 0 12px 4px rgba(255,236,200,.6)}
 .hero.gl-live .fb{opacity:0;transition:opacity 1s}
 .hero-in{position:relative;max-width:1500px;width:100%;margin:0 auto}
@@ -235,6 +235,11 @@ h2.rv.in{transform:none}
 .pc li:before{content:"";position:absolute;left:1px;top:calc(.8em - 2px);width:5px;height:5px;transform:rotate(45deg);background:var(--acc)}
 .pc li b{font-weight:500;color:var(--ink)}
 .pc .btn{width:100%;padding:0 18px;gap:12px;letter-spacing:.18em;white-space:nowrap}
+.addons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 34px;padding:22px 28px;border:1px solid var(--line);border-top:0;background:var(--paper)}
+.addons .ak{font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--acc)}
+.addons ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px}
+.addons li{position:relative;padding-left:18px;font-family:var(--serif);font-size:20px;font-weight:400;color:var(--ink)}
+.addons li:before{content:"";position:absolute;left:0;top:calc(.6em - 2px);width:5px;height:5px;transform:rotate(45deg);background:var(--gold)}
 .note{margin-top:0;padding:24px 28px;border:1px solid var(--line);border-top:0;font-size:15px;font-weight:300;color:var(--ink2);display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
 .note b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:20px;color:var(--acc);margin-right:6px}
 
@@ -341,6 +346,7 @@ footer{padding:30px 96px 30px var(--pad);display:flex;justify-content:space-betw
   .facts div{flex:1 1 40%}
   .ctas .btn{flex:1 1 auto;padding:0 20px}
   .sub{min-height:0}
+  .addons{justify-content:flex-start;padding:22px 20px}.addons ul{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;width:100%;justify-content:stretch}.addons li{font-size:18px}
   .hero{padding-top:84px;padding-bottom:24px}
   .herobot{margin-top:18px;gap:18px}
   .herobot p{line-height:1.62}
@@ -417,7 +423,7 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
     </div>
     <div class="facts">
       <div><b>36</b>sites live</div>
-      <div><b>5 to 14</b>days to launch</div>
+      <div><b>1 to 5</b>days to launch</div>
       <div><b>24/7</b>any time zone</div>
       <div><b>From $500</b>clear pricing</div>
     </div>
@@ -473,23 +479,23 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
     <h2 class="rv">Three packages. <em>No surprises.</em></h2>
     <div class="price">
       <div class="pc rv">
-        <h3>Landing page</h3>
+        <h3>Standard aesthetic website</h3>
         <div class="amt">$500<small>USD</small></div>
-        <div class="sub">One striking page that turns visitors into enquiries.</div>
+        <div class="sub">A refined, aesthetic website that turns visitors into enquiries.</div>
         <ul>
           <li>One long page, up to 8 sections</li>
           <li>Custom design with smooth scroll motion</li>
           <li>WhatsApp, call and contact form built in</li>
           <li>Google SEO basics: titles, meta tags, sitemap, fast loading</li>
-          <li>Domain and hosting free for the first year</li>
+          <li>Domain and hosting free for the first 3 months</li>
           <li>Revisions until every detail is right</li>
-          <li><b>Live in 5 days</b></li>
+          <li><b>Live in 1 to 5 days</b></li>
         </ul>
-        <a class="btn o" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%24500%20landing%20page" target="_blank" rel="noopener">Start a landing page <span class="ar" aria-hidden="true"></span></a>
+        <a class="btn o" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%24500%20standard%20aesthetic%20website" target="_blank" rel="noopener">Start a standard website <span class="ar" aria-hidden="true"></span></a>
       </div>
       <div class="pc hot rv">
         <span class="badge">Most popular</span>
-        <h3>Business website</h3>
+        <h3>Premium website</h3>
         <div class="amt">$800<small>USD</small></div>
         <div class="sub">A full website that makes a business look established.</div>
         <ul>
@@ -498,11 +504,11 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
           <li>Projects, services or catalogue section you can keep adding to</li>
           <li>WhatsApp, booking and enquiry forms</li>
           <li>Google SEO setup: sitemap, schema, Search Console, speed tuning</li>
-          <li>Domain and hosting free for the first year</li>
+          <li>Domain and hosting free for the first 3 months</li>
           <li>Revisions until every detail is right</li>
-          <li><b>Live in 7 to 10 days</b></li>
+          <li><b>Live in 1 to 5 days</b></li>
         </ul>
-        <a class="btn" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%24800%20business%20website" target="_blank" rel="noopener">Start a business website <span class="ar" aria-hidden="true"></span></a>
+        <a class="btn" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%24800%20premium%20website" target="_blank" rel="noopener">Start a premium website <span class="ar" aria-hidden="true"></span></a>
       </div>
       <div class="pc rv">
         <h3>Premium 3D website</h3>
@@ -514,13 +520,14 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
           <li>Full catalogue or project gallery with filters</li>
           <li>WhatsApp, booking and enquiry flows</li>
           <li>Full Google SEO setup and speed tuning for every device</li>
-          <li>Domain and hosting free for the first year, plus one month of Care</li>
+          <li>Domain and hosting free for the first 3 months, plus one month of Care</li>
           <li>Revisions until every detail is right</li>
-          <li><b>Live in 10 to 14 days</b></li>
+          <li><b>Live in 1 to 5 days</b></li>
         </ul>
-        <a class="btn o" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%241%2C200%20premium%203D%20website" target="_blank" rel="noopener">Start a premium site <span class="ar" aria-hidden="true"></span></a>
+        <a class="btn o" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%241%2C200%20premium%203D%20website" target="_blank" rel="noopener">Start a premium 3D site <span class="ar" aria-hidden="true"></span></a>
       </div>
     </div>
+    <div class="addons rv"><span class="ak">Add-ons, can be added</span><ul><li>Google SEO</li><li>WhatsApp integration</li><li>Online booking</li><li>Product catalogue</li></ul></div>
     <div class="note rv"><span><b>See it before you commit.</b> We design your homepage first. You only go ahead when it feels right.</span></div>
   </div>
 </section>
@@ -529,11 +536,11 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
   <div class="wrap">
     <div class="eyebrow rv">Domain, hosting and care</div>
     <h2 class="rv">Your name. <em>Your domain.</em></h2>
-    <p class="lead rv">Use the domain you already own, or pick a new one and we register it for you. Either way the first year of domain and hosting is on us. After that, simple yearly fees.</p>
+    <p class="lead rv">Use the domain you already own, or pick a new one and we register it for you. Either way the first 3 months of domain and hosting are on us. After that, one simple yearly fee.</p>
     <div class="hg">
-      <div class="hc rv"><div class="k">First year</div><div class="v">$0</div><p>Domain and hosting are included with every package for the first twelve months.</p><ul><li>New .com, or your existing domain</li><li>Free SSL, so your site shows https</li><li>Fast global hosting</li></ul></div>
-      <div class="hc rv"><div class="k">From year two</div><div class="v">$150<small>/ year</small></div><p>Hosting plus your .com renewal, handled for you. Already own your domain and renew it yourself? Hosting alone is <b>$120 a year</b>.</p><ul><li>Hosting, SSL and renewal reminders</li><li>We keep your site online and fast</li></ul></div>
-      <div class="hc feat rv"><div class="k">Optional Care plan</div><div class="v">$49<small>/ month</small></div><p>For businesses that change often. Cancel any time.</p><ul><li>Up to 5 small updates a month: text, images, prices, new projects</li><li>Monthly speed and broken link check</li><li>Replies within 24 hours</li><li>Without a plan, small changes start at $30, quoted first</li></ul></div>
+      <div class="hc rv"><div class="k">First 3 months</div><div class="v">$0</div><p>Domain and hosting are included with every package for the first three months.</p><ul><li>New .com, or your existing domain</li><li>Free SSL, so your site shows https</li><li>Fast global hosting</li></ul></div>
+      <div class="hc rv"><div class="k">After 3 months</div><div class="v">$100<small>/ year</small></div><p>Hosting plus your .com renewal, handled for you. <b>$100 a year</b> covers both, with nothing else to pay.</p><ul><li>Hosting, SSL and renewal reminders</li><li>We keep your site online and fast</li></ul></div>
+      <div class="hc feat rv"><div class="k">Optional Care plan</div><div class="v">$50<small>/ month</small></div><p>For businesses that change often. Cancel any time.</p><ul><li>Up to 5 small updates a month: text, images, prices, new projects</li><li>Monthly speed and broken link check</li><li>Replies within 24 hours</li><li>Without a plan, small changes start at $30, quoted first</li></ul></div>
     </div>
     <div class="faq">
       <h3 class="rv">Questions people ask</h3>
@@ -564,7 +571,7 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
 <section class="agencies dk" id="agencies">
   <div class="wrap agency">
     <div class="rv"><div class="eyebrow">For agencies</div><h2 style="margin-bottom:28px">Your clients. <em>Our build.</em></h2><p>Sell the website, we build it under your name. Your client deals with you while we stay in the background. Ideal when a client asks "can you do our site too?" and your team is already full.</p><a class="btn" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20to%20talk%20about%20a%20white-label%20partnership" target="_blank" rel="noopener">Talk partnership <span class="ar" aria-hidden="true"></span></a></div>
-    <div class="box rv"><div><span>Landing page</span><b>$500</b></div><div><span>Business website</span><b>$800</b></div><div><span>Premium 3D website</span><b>$1,200</b></div><div><span>Turnaround</span><b>5 to 14 days</b></div><div><span>Your brand on it</span><b>Always</b></div></div>
+    <div class="box rv"><div><span>Standard aesthetic website</span><b>$500</b></div><div><span>Premium website</span><b>$800</b></div><div><span>Premium 3D website</span><b>$1,200</b></div><div><span>Turnaround</span><b>1 to 5 days</b></div><div><span>Your brand on it</span><b>Always</b></div></div>
   </div>
 </section>
 
@@ -723,12 +730,12 @@ measurePin();apply();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measurePin();apply()});
 addEventListener('load',()=>{measurePin();apply()});
 
-// intro: darkness, the corona ignites with the wordmark, then hands over to the hero. Under 2.5 s, skippable.
+// intro: darkness, the corona ignites with the wordmark, holds, then hands over to the hero. About 4 s, skippable.
 if(EC.intro){
   if(!location.hash)scrollTo(0,0);
   const idark=hero.querySelector('.idark'),icor=hero.querySelector('.icor'),iw=hero.querySelector('.iword'),wb=iw.querySelector('b'),ws=iw.querySelector('small');
   wb.innerHTML=[...wb.textContent].map(c=>`<span>${c}</span>`).join('');const L=[...wb.children];
-  let OUT=1450,DUR=850,preOff=false,done=false;
+  let OUT=2900,DUR=850,preOff=false,done=false;
   const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
   const now=()=>performance.now()-EC.t0;
   function step(){
@@ -750,7 +757,7 @@ if(EC.intro){
   function off(){evs.forEach(e=>removeEventListener(e,skip))}
   evs.forEach(e=>addEventListener(e,skip,{passive:true}));
   requestAnimationFrame(step);
-  setTimeout(finish,2700); // safety: background tabs never keep the page dark
+  setTimeout(finish,4400); // safety: background tabs never keep the page dark
   EC.finish=finish;
 }
 
@@ -847,68 +854,111 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   fc.addEventListener('webglcontextlost',e=>{e.preventDefault();fLost=true;fc.classList.remove('on')});
   fc.addEventListener('webglcontextrestored',()=>{fLost=false;fieldInit();fieldSize();drawField(performance.now()/1000+40,sp);fc.classList.add('on')});
 
-  // corona: one quad, procedural shader
+  // corona: one quad, procedural shader, violet like the logo
   const coronaMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-    uniforms:{t:{value:0},off:{value:new THREE.Vector2()},amp:{value:1},warm:{value:1}},
+    uniforms:{t:{value:0},amp:{value:1}},
     vertexShader:`varying vec2 vUv;void main(){vUv=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`precision mediump float;varying vec2 vUv;uniform float t;uniform vec2 off;uniform float amp;uniform float warm;
+    fragmentShader:`precision mediump float;varying vec2 vUv;uniform float t;uniform float amp;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+7.1;a*=.5;}return v;}
     void main(){
-      vec2 p=vUv*3.2; float r=length(p); float R=1.0;
+      vec2 p=vUv*4.2; float r=length(p); float R=1.0;
       float ang=atan(p.y,p.x);
       float streak=fbm(vec2(p.x*.9+t*.05,p.y*6.5-t*.08));
       float ray=fbm(vec2(ang*3.0+t*.04,r*1.2-t*.12));
       float d=max(r-R,0.);
-      float glow=exp(-d*2.1)*(.55+.75*streak)*(.8+.5*ray);
-      float halo=exp(-d*.75)*.35;
-      float rim=exp(-d*16.)*1.2;
+      float glow=exp(-d*1.55)*(.5+.8*streak)*(.78+.5*ray);
+      float halo=exp(-d*.7)*.32;
+      float rim=exp(-d*18.)*1.25;
       float a=(glow+halo)*amp+rim;
-      // warm palette (site) and violet palette (logo); the intro ignites violet and warms as it hands over
-      vec3 deep=mix(vec3(.26,.10,.62),vec3(.55,.20,.42),warm), vio=mix(vec3(.60,.42,1.),vec3(.98,.62,.32),warm), lav=mix(vec3(.90,.87,1.),vec3(1.,.90,.70),warm);
+      vec3 deep=vec3(.24,.09,.60),vio=vec3(.58,.40,1.),lav=vec3(.92,.89,1.);
       vec3 col=mix(deep,vio,clamp(glow,0.,1.));col=mix(col,lav,clamp(rim,0.,1.));
-      // sun disk (revealed as a crescent when the moon shifts)
       float sun=smoothstep(R+.01,R-.01,r);
-      col=mix(col,mix(vec3(.94,.92,1.),vec3(1.,.95,.86),warm),sun);a=max(a,sun);
-      a*=smoothstep(3.2,1.6,r);
+      col=mix(col,vec3(.95,.93,1.),sun);a=max(a,sun);
+      a*=smoothstep(4.2,1.8,r);
       gl_FragColor=vec4(col,clamp(a,0.,1.));
     }`});
-  const corona=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),coronaMat);root.add(corona);
+  const corona=new THREE.Mesh(new THREE.PlaneGeometry(8.4,8.4),coronaMat);root.add(corona);
 
-  // moon: low poly sphere with fresnel rim
-  const moonMat=new THREE.ShaderMaterial({
-    vertexShader:`varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`precision mediump float;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(vN,vV),0.),3.);vec3 base=mix(vec3(.05,.02,.06),vec3(.11,.05,.12),vN.y*.5+.5);gl_FragColor=vec4(base+vec3(.98,.70,.42)*f*.55,1.);}`});
+  // reflection environment: a studio lit with violet softboxes (one small webp), sampled mirrored so it never shows a seam.
+  // Until it arrives the shaders use a procedural studio, so the first frame already looks glossy.
+  const envTex=new THREE.Texture();envTex.generateMipmaps=false;envTex.minFilter=envTex.magFilter=THREE.LinearFilter;
+  const ENV=`uniform sampler2D env;uniform float envOn;uniform float spin;
+    vec3 envAt(vec3 R){float c=cos(spin),s=sin(spin);R.xz=mat2(c,-s,s,c)*R.xz;
+      float u=atan(R.z,R.x)/6.2832+.5;u=abs(u*2.-1.);float v=clamp(.5-asin(clamp(R.y,-1.,1.))/3.1416,.02,.98);
+      vec3 p=vec3(.02,.01,.04)+vec3(1.,.95,.9)*smoothstep(.55,.8,R.y)*smoothstep(.6,.2,abs(R.x))*1.4
+        +vec3(.62,.42,1.)*smoothstep(.75,.95,abs(R.x))*smoothstep(.5,0.,abs(R.y-.1))*1.1;
+      vec3 e=texture2D(env,vec2(u,v)).rgb;e=e*e*1.9;e=mix(e,vec3(dot(e,vec3(.3,.5,.2)))*vec3(.78,.7,1.15),.45);
+      return mix(p,e,envOn);}`;
+  const VS=`varying vec3 vN;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
+
+  // the orb: polished obsidian glass. Fresnel reflections of the studio, a key light that follows the cursor,
+  // and a violet rim where the corona wraps it
+  const orbMat=new THREE.ShaderMaterial({uniforms:{env:{value:envTex},envOn:{value:0},spin:{value:0},L:{value:new THREE.Vector3(.5,.6,.8)},ia:{value:1}},vertexShader:VS,
+    fragmentShader:`precision highp float;varying vec3 vN;varying vec3 vW;uniform vec3 L;uniform float ia;${ENV}
+    void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float nv=max(dot(N,V),0.);
+      float F=.05+.95*pow(1.-nv,5.);vec3 R=reflect(-V,N);
+      vec3 col=vec3(.014,.006,.024)+envAt(R)*mix(.06,1.,F);
+      vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
+      col+=vec3(.96,.93,1.)*(pow(nh,140.)*.55+pow(nh,30.)*.06);
+      float rim=pow(1.-nv,2.4);col+=mix(vec3(.50,.32,1.),vec3(.36,.52,1.),.5+.5*N.y)*rim*.85*ia;
+      gl_FragColor=vec4(col,1.);}`});
   const moonG=new THREE.Group();root.add(moonG);
-  const moon=new THREE.Mesh(new THREE.SphereGeometry(1.02,phone?36:48,phone?24:32),moonMat);moon.position.z=.4;moonG.add(moon);
+  const moon=new THREE.Mesh(new THREE.SphereGeometry(1.02,phone?48:72,phone?32:48),orbMat);moon.position.z=.4;moonG.add(moon);
   // bead: the white dot from the logo
-  const bead=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),new THREE.MeshBasicMaterial({color:0xfff4e0}));
-  bead.position.set(.58,.71,1.1);moonG.add(bead);
-  const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d');const gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.25,'rgba(255,224,180,.55)');gg.addColorStop(1,'rgba(255,190,140,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);
+  const bead=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));
+  bead.position.set(.5,.64,1.16);moonG.add(bead);
+  const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d');const gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.25,'rgba(226,214,255,.55)');gg.addColorStop(1,'rgba(180,150,255,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);
   const glowTex=new THREE.CanvasTexture(gc);
-  const beadGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false}));beadGlow.scale.set(.5,.5,1);beadGlow.position.copy(bead.position);moonG.add(beadGlow);
+  const beadGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false}));beadGlow.scale.set(.46,.46,1);beadGlow.position.copy(bead.position);moonG.add(beadGlow);
 
-  // orbit rings (thin, echo the ring cursor)
-  const ringMat=new THREE.MeshBasicMaterial({color:0xf2dcb8,transparent:true,opacity:.26});
-  const ring1=new THREE.Mesh(new THREE.TorusGeometry(1.75,.005,6,160),ringMat);ring1.rotation.set(1.15,.25,0);root.add(ring1);
-  const ring2=new THREE.Mesh(new THREE.TorusGeometry(2.25,.004,6,180),ringMat.clone());ring2.material.opacity=.14;ring2.rotation.set(1.3,-.4,.3);root.add(ring2);
-  const orb=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshBasicMaterial({color:0xf0c27a}));root.add(orb);
+  // the eclipse ring: polished lavender metal, tilted, slowly turning; it passes in front of and behind the orb
+  const ringMat=new THREE.ShaderMaterial({transparent:true,uniforms:{env:{value:envTex},envOn:{value:0},spin:{value:0},L:orbMat.uniforms.L,op:{value:1}},vertexShader:VS,
+    fragmentShader:`precision highp float;varying vec3 vN;varying vec3 vW;uniform vec3 L;uniform float op;${ENV}
+    void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float nv=max(dot(N,V),0.);
+      float F=.55+.45*pow(1.-nv,5.);vec3 R=reflect(-V,N);
+      vec3 col=envAt(R)*vec3(.9,.84,1.)*F*1.45+vec3(.10,.05,.22)+vec3(.55,.38,1.)*pow(1.-nv,2.)*.45;
+      vec3 H=normalize(L+V);col+=vec3(1.)*pow(max(dot(N,H),0.),90.)*1.6;
+      gl_FragColor=vec4(col,op);}`});
+  const ringG=new THREE.Group();ringG.rotation.set(1.2,.32,-.18);root.add(ringG);
+  const ring1=new THREE.Mesh(new THREE.TorusGeometry(1.62,phone?.03:.022,phone?16:24,phone?140:220),ringMat);ringG.add(ring1);
+  const thinMat=new THREE.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.22,depthWrite:false});
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(2.05,.004,6,200),thinMat);ringG.add(ring2);
 
-  // dust
-  const N=phone?220:520,pos=new Float32Array(N*3);
-  for(let i=0;i<N;i++){const r=1.3+Math.random()*2.6,a=Math.random()*Math.PI*2;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=(Math.random()-.5)*2.4;pos[i*3+2]=Math.sin(a)*r*.6}
-  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0xf0c886,size:phone?.022:.018,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));root.add(dust);
+  // particles: a slow disc of stardust around the ring plus a loose halo; they part around the cursor
+  const N=phone?380:900,pos=new Float32Array(N*3),aR=new Float32Array(N*4);
+  for(let i=0;i<N;i++){const disc=i<N*.7,r=disc?1.25+Math.pow(Math.random(),.7)*1.9:1.6+Math.random()*2.6,a=Math.random()*Math.PI*2;
+    pos[i*3]=Math.cos(a)*r;pos[i*3+1]=disc?(Math.random()-.5)*.16*r:(Math.random()-.5)*3.2;pos[i*3+2]=Math.sin(a)*r;
+    aR[i*4]=Math.random()*6.28;aR[i*4+1]=(.04+Math.random()*.08)*(disc?1:.4)/Math.sqrt(r);aR[i*4+2]=.8+Math.pow(Math.random(),3)*2.6;aR[i*4+3]=Math.random()}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('aR',new THREE.BufferAttribute(aR,4));
+  const dustMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{t:{value:0},M:{value:new THREE.Vector2(99,99)},px:{value:1},fade:{value:1}},
+    vertexShader:`attribute vec4 aR;uniform float t;uniform vec2 M;uniform float px;uniform float fade;varying float vA;varying vec3 vC;
+    void main(){float r=length(position.xz),a=atan(position.z,position.x)+t*aR.y;
+      vec3 p=vec3(cos(a)*r,position.y+sin(t*.4+aR.x)*.05,sin(a)*r);
+      vec4 mv=modelViewMatrix*vec4(p,1.);
+      vec2 dd=mv.xy-M*(-mv.z/8.);float k=exp(-dot(dd,dd)/.55);mv.xy+=normalize(dd+1e-4)*k*.45;
+      gl_Position=projectionMatrix*mv;gl_PointSize=aR.z*px*8./-mv.z;
+      vA=fade*(.45+.55*sin(t*(.6+aR.w)+aR.x))*(.55+.45*aR.w)*(1.+k*.8);
+      vC=mix(vec3(.62,.46,1.),vec3(1.,.97,1.),aR.w*aR.w);}`,
+    fragmentShader:`precision mediump float;varying float vA;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);a*=a*vA;gl_FragColor=vec4(vC*a,a);}`});
+  const dust=new THREE.Points(pg,dustMat);dust.rotation.copy(ringG.rotation);root.add(dust);
+
+  // load the environment after the first frame so it never delays the hero
+  function loadEnv(){const im=new Image();im.decoding='async';im.onload=()=>{envTex.image=im;envTex.needsUpdate=true;orbMat.uniforms.envOn.value=1;ringMat.uniforms.envOn.value=1;if(!running&&!lost)frame(performance.now())};im.src='img/hero-env.webp'}
 
   // layout
+  const sm2=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  let vwH=1,vhH=1,mse=false;
   let W=1,H=1,baseX=0,baseY=0,baseS=1,fieldDirty=true,fn=0,introS=1,introY=0,endS=10;
   function size(){
     W=hero.clientWidth;H=hero.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));renderer.setSize(W,H,false);
     cam.aspect=W/H;cam.updateProjectionMatrix();
     fieldSize();
-    const vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, vw=vh*cam.aspect;
+    const vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, vw=vh*cam.aspect;vwH=vw/2;vhH=vh/2;
+    dustMat.uniforms.px.value=Math.min(devicePixelRatio||1,maxDpr);
     if(W>900&&W/H>1.05){baseS=Math.min(1,vh/5.4);baseX=vw*.25;baseY=vh*.06}
     else if(W/H>1.05){baseS=Math.min(1,vh/4.2);baseX=vw*.3;baseY=vh*.04}
     else{baseS=Math.min(vw/5.4,vh/8.6);baseX=0;baseY=vh*(H<=700?.29:.34);
@@ -924,7 +974,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 
   // input
   let tx=0,ty=0,mx=0,my=0;
-  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1},{passive:true});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mse=true;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1},{passive:true});
   let sp=0;
 
   // loop control
@@ -933,23 +983,29 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   const clock0=performance.now();
   function frame(now){
     const t=(now-clock0)/1000;
+    // touch screens have no cursor, so the light and tilt drift on their own
+    if(!mse){tx=Math.sin(t*.23)*.55;ty=Math.sin(t*.17+1.3)*.35}
     mx+=(tx-mx)*.05;my+=(ty-my)*.05;
     const p=EC.p||0,s=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,f=1-s;sp=s;
-    // intro hand over: centred and violet, gliding to the hero position and warming
+    // intro hand over: centred, then gliding to the hero position
     const ia=EC.ia,ih=EC.ih,he=ih<.5?4*ih*ih*ih:1-Math.pow(-2*ih+2,3)/2;
     const bx=baseX*he,by=introY+(baseY-introY)*he,bs=introS*(1-he)+baseS*he;
     const sc=bs*Math.pow(endS/bs,Math.pow(s,1.35));
     root.position.set((bx-mx*.12)*f,(by+my*.08)*f,0);
     // z is capped so the camera never ends up inside the moon
     root.scale.set(sc,sc,Math.min(sc,1.4));
-    root.rotation.y=mx*.12*f;root.rotation.x=my*.08*f;
-    moonG.position.set(mx*.11*f,-my*.09*f,0);
-    coronaMat.uniforms.t.value=t;coronaMat.uniforms.warm.value=he;
+    root.rotation.y=mx*.16*f;root.rotation.x=my*.10*f;
+    moonG.position.set(mx*.08*f,-my*.07*f,0);
+    coronaMat.uniforms.t.value=t;
     coronaMat.uniforms.amp.value=(ia+Math.sin(Math.min(1,ia)*Math.PI)*.55)*(1+s*.5)+Math.sin(t*.7)*.05*ia;
     bead.visible=beadGlow.visible=ia>.35;
-    ring1.rotation.z=t*.06;ring2.rotation.z=-t*.04;
-    const oa=t*.45;orb.position.set(Math.cos(oa)*1.75,0,Math.sin(oa)*1.75).applyEuler(ring1.rotation);
-    dust.rotation.y=t*.025;
+    // key light follows the cursor; reflections drift as if the studio turns around the orb
+    orbMat.uniforms.L.value.set(.45+mx*.9,.55-my*.8,.85).normalize();
+    orbMat.uniforms.spin.value=ringMat.uniforms.spin.value=t*.06+mx*.35;orbMat.uniforms.ia.value=ia;
+    ringG.rotation.z=-.18+t*.05;ringG.rotation.x=1.2+my*.12;
+    ringMat.uniforms.op.value=Math.min(1,ia*1.2)*(1-sm2(.55,.9,s));thinMat.opacity=.22*ringMat.uniforms.op.value;
+    dust.rotation.z=ringG.rotation.z;dustMat.uniforms.t.value=t;dustMat.uniforms.fade.value=Math.min(1,ia)*(1-sm2(.5,.85,s));
+    dustMat.uniforms.M.value.set(mse?mx*vwH:99,mse?-my*vhH:99);
     // field: low resolution, refreshed every 2nd (desktop) or 3rd (phone) frame since it drifts slowly; always after a resize
     // field: skipped once the moon and veil cover the screen during the push in
     if(s<.9&&(fieldDirty||(fn++%fEvery)===0)){fieldDirty=false;
@@ -966,7 +1022,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     if(frames===90){const avg=acc/frames;acc=0;frames=0;
       if(avg>26){level++;
         if(level===1){maxDpr=1;fsc=.22;fEvery=3;size()}
-        else if(level===2){maxDpr=.75;fsc=.18;fEvery=4;dust.visible=false;size()}
+        else if(level===2){maxDpr=.75;fsc=.18;fEvery=4;dust.visible=false;ring2.visible=false;size()}
         else{stop();EC.kick=null;frame(now);return}
       }}
     raf=requestAnimationFrame(tick);
@@ -981,6 +1037,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   // render on demand while scrolling when the loop is not running (weak devices)
   let kq=false;EC.kick=()=>{if(running||lost||kq||reduce)return;kq=true;requestAnimationFrame(n=>{kq=false;frameOrSkip(n)})};
   frame(performance.now());
+  setTimeout(loadEnv,still?0:600);
   requestAnimationFrame(()=>{cv.classList.add('on');if(fgl)fc.classList.add('on');hero.classList.add('gl-live')});
   start();
 }
