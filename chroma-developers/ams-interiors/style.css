@@ -283,7 +283,7 @@ html.fine .cursor{display:block}
   .hero-title .ln{white-space:normal}
   .ring-label{top:auto;bottom:auto;display:none}
   .hero-copy{flex-direction:column;align-items:flex-start;gap:20px}
-  .hero-title{font-size:clamp(40px,11.5vw,72px)}
+  .hero-title{font-size:clamp(34px,min(11.5vw,12.5svh),72px)}
   .hero-side{max-width:520px;gap:16px}
   .hero-lead{font-size:14px}
   .studio-grid{grid-template-columns:1fr;gap:34px}
@@ -336,9 +336,10 @@ html.fine .cursor{display:block}
   #ring{height:52svh}
   .hero-eyebrow{top:76px}
 }
-@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
-  .hero{padding-top:calc(70svh + 10px)}
-  #ring{height:70svh}
+@media (max-width:950px) and (orientation:landscape) and (max-height:500px){
+  .hero{padding-top:calc(62svh + 10px)}
+  #ring{height:62svh;top:40px}
+  .hero-eyebrow{top:64px}
 }
 @media (prefers-reduced-motion:reduce){
   .ticker-track{animation:none}
