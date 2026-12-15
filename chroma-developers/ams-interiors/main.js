@@ -370,3 +370,7 @@ lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeLb(); closeMenu(); } });
 
 addEventListener('load', () => ScrollTrigger.refresh());
+
+/* warm the services frame images before they are needed */
+(function(){var f=document.querySelector('.sv-frame');if(!f||!('IntersectionObserver' in window))return;
+var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){f.querySelectorAll('img').forEach(function(i){i.loading='eager'});io.disconnect()}},{rootMargin:'900px 0px'});io.observe(f)})();
