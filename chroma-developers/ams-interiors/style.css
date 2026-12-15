@@ -54,9 +54,9 @@ html.fine .cursor{display:block}
 .nav-cta{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:10px 18px;border:1px solid currentColor;border-radius:40px;transition:background .3s,color .3s}
 .nav-cta:hover{background:var(--ink);color:var(--bone);border-color:var(--ink)}
 .wa-ic{width:15px;height:15px;display:inline-block;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z'/%3E%3C/svg%3E") center/contain no-repeat}
-.burger{display:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);position:relative}
+.burger{display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);position:relative}
 .burger i{position:absolute;left:12px;right:12px;height:1.5px;background:currentColor;transition:transform .4s var(--ease)}
-.burger i:first-child{top:17px}.burger i:last-child{top:24px}
+.burger i{left:14px;right:14px}.burger i:first-child{top:19px}.burger i:last-child{top:26px}
 .menu-open .burger i:first-child{transform:translateY(3.5px) rotate(45deg)}.menu-open .burger i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
 .menu{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--bone);display:flex;flex-direction:column;justify-content:center;padding:90px var(--gut) 30px;clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease);visibility:hidden}
 .menu-open .menu{clip-path:inset(0);visibility:visible}
@@ -235,7 +235,14 @@ html.fine .cursor{display:block}
 .ct-note{font-size:13px;color:rgba(236,230,220,.6)}
 .ct-note.ok{color:#9fd8b2}.ct-note.bad{color:#f0a48f}
 .ct-map{position:relative;margin:0 var(--gut) clamp(50px,6vw,90px);height:clamp(280px,40vw,440px);border-radius:6px;overflow:hidden;border:1px solid rgba(236,230,220,.14);background:#2b2520}
-.ct-map iframe{width:100%;height:100%;border:0;filter:grayscale(.85) contrast(1.05) sepia(.18)}
+.map-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(192,138,85,.16),transparent 60%),repeating-linear-gradient(0deg,rgba(236,230,220,.05) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(236,230,220,.05) 0 1px,transparent 1px 48px),#241e19;transition:opacity .6s}
+.map-face b{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--bone)}
+.map-face small{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(236,230,220,.6);margin-bottom:14px}
+.map-pin{width:18px;height:18px;border-radius:50% 50% 50% 0;background:var(--bronze2);transform:rotate(-45deg);margin-bottom:12px;box-shadow:0 0 0 10px rgba(192,138,85,.18)}
+.ct-map.on .map-face{opacity:0;pointer-events:none}
+.hero.nogl::before{content:"";position:absolute;left:50%;top:max(130px,16%);width:min(40vw,300px);aspect-ratio:3/4;transform:translateX(-50%);background:url(r/05.webp) center/cover;border-radius:999px 999px 4px 4px}
+.hero.nogl #ring{display:none}
+.ct-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.85) contrast(1.05) sepia(.18)}
 .map-link{position:absolute;right:14px;bottom:14px;background:var(--bone);color:var(--ink);font-size:13px;padding:10px 16px;border-radius:40px;font-weight:500}
 .map-link:hover{background:var(--bronze2)}
 

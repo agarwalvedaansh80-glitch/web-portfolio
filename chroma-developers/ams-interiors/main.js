@@ -79,9 +79,12 @@ const SPACES = [
   ['Media lounge', 'Residential'], ['Bedroom', 'Apartment'], ['Vanity and joinery', 'Custom joinery'], ['Dining room', 'Villa']
 ];
 const rc = $('#ring');
-const rr = new THREE.WebGLRenderer({ canvas: rc, antialias: !MOBILE(), alpha: true, powerPreference: 'high-performance' });
+const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+const rr = new THREE.WebGLRenderer({ canvas: rc, antialias: FINE && !LOW, alpha: true, powerPreference: 'high-performance' });
+rc.addEventListener('webglcontextlost', e => { e.preventDefault(); $('#hero').classList.add('nogl'); }, false);
+rc.addEventListener('webglcontextrestored', () => { $('#hero').classList.remove('nogl'); rSize(); }, false);
 rr.setClearColor(0x000000, 0);
-const DPR = () => Math.min(devicePixelRatio || 1, MOBILE() ? 1.5 : 1.75);
+const DPR = () => Math.min(devicePixelRatio || 1, LOW ? 1 : FINE ? 1.75 : innerWidth > 700 ? 1.25 : 1.4);
 rr.setPixelRatio(DPR());
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(32, 1, .1, 100);
@@ -106,7 +109,7 @@ void main(){
   gl_FragColor=vec4(c,a*rev*smoothstep(0.,.25,inn));
 }`;
 const panels = SPACES.map((sp, i) => {
-  const g = new THREE.PlaneGeometry(PW, PH, MOBILE() ? 20 : 32, 1);
+  const g = new THREE.PlaneGeometry(PW, PH, LOW ? 12 : MOBILE() ? 20 : 32, 1);
   const pos = g.attributes.position;
   for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), a = x / R; pos.setX(k, Math.sin(a) * R); pos.setZ(k, Math.cos(a) * R - R); }
   g.computeVertexNormals();
@@ -329,6 +332,23 @@ form.addEventListener('submit', e => {
   note.textContent = 'Thank you. Your enquiry is ready in WhatsApp, just press send.'; note.className = 'ct-note ok';
 });
 $$('.fl input,.fl select').forEach(i => i.addEventListener('input', () => i.closest('.fl').classList.remove('err')));
+
+/* ---------- map: loads on tap, or once the visitor pauses near it ---------- */
+const mapBox = $('.ct-map'); let mapDone = false, mapIdle = 0;
+function loadMap() {
+  if (mapDone) return; mapDone = true;
+  const f = document.createElement('iframe');
+  f.title = 'AMS Interior Design and Contracting on Google Maps';
+  f.src = 'https://maps.google.com/maps?q=25.1849235,55.2769027&z=16&output=embed';
+  f.referrerPolicy = 'no-referrer-when-downgrade';
+  f.addEventListener('load', () => mapBox.classList.add('on'));
+  mapBox.prepend(f);
+}
+$('#mapLoad').addEventListener('click', loadMap);
+new IntersectionObserver(es => es.forEach(e => {
+  clearTimeout(mapIdle);
+  if (e.isIntersecting) { const wait = () => { mapIdle = setTimeout(() => Math.abs(lenis.velocity || 0) < .1 ? loadMap() : wait(), 1500); }; wait(); }
+}), { threshold: .4 }).observe(mapBox);
 
 /* ---------- lightbox ---------- */
 const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
