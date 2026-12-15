@@ -113,6 +113,7 @@ h1 em,h2 em{font-style:italic;font-weight:300;color:var(--em);padding-right:.04e
 /* scroll wheel indicator */
 .sind{position:absolute;right:var(--pad);bottom:clamp(40px,9vh,90px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--mute);font-size:10px;font-weight:500;letter-spacing:.34em;text-transform:uppercase;pointer-events:none;transition:opacity .9s var(--ease)}
 .sind .sl{writing-mode:vertical-rl;padding-top:.34em}
+@media (max-height:820px) and (min-width:900px){.sind{display:none}}
 .mouse{position:relative;width:24px;height:38px;border:1px solid rgba(244,233,216,.42);border-radius:13px}
 .mouse i{position:absolute;left:50%;top:7px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--gold);animation:wheel 1.9s var(--ease) infinite}
 @keyframes wheel{0%{opacity:0;transform:translateY(-3px)}22%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(13px)}}
@@ -527,7 +528,7 @@ try{var n=navigator,r=matchMedia('(prefers-reduced-motion: reduce)').matches,
         <a class="btn o" href="https://wa.me/917700997132?text=Hi%20Eclipticursor%2C%20I%27d%20like%20the%20%241%2C200%20premium%203D%20website" target="_blank" rel="noopener">Start a premium 3D site <span class="ar" aria-hidden="true"></span></a>
       </div>
     </div>
-    <div class="addons rv"><span class="ak">Add-ons, can be added</span><ul><li>Google SEO</li><li>WhatsApp integration</li><li>Online booking</li><li>Product catalogue</li></ul></div>
+    <div class="addons rv"><span class="ak">Further advanced features can be added, such as</span><ul><li>Google SEO</li><li>WhatsApp integration</li><li>Online booking</li><li>Product catalogue</li><li>Payment gateway</li><li>Multi language</li></ul></div>
     <div class="note rv"><span><b>See it before you commit.</b> We design your homepage first. You only go ahead when it feels right.</span></div>
   </div>
 </section>
@@ -807,7 +808,7 @@ function init(THREE){
   const phone=matchMedia('(max-width: 900px)').matches||matchMedia('(pointer: coarse)').matches;
   let maxDpr=still?1:(phone?1.5:2), fsc=phone?.25:.36,fEvery=phone?3:2;
   let renderer;
-  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!phone,alpha:true,powerPreference:'high-performance'})}catch(e){return}
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return}
   renderer.setClearColor(0x000000,0);
   const scene=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(34,1,.1,50);cam.position.set(0,0,8);
@@ -1024,7 +1025,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       if(avg>26){level++;
         if(level===1){maxDpr=1;fsc=.22;fEvery=3;size()}
         else if(level===2){maxDpr=.75;fsc=.18;fEvery=4;dust.visible=false;ring2.visible=false;size()}
-        else{stop();EC.kick=null;frame(now);return}
+        else{stop();frame(now);return}
       }}
     raf=requestAnimationFrame(tick);
   }
