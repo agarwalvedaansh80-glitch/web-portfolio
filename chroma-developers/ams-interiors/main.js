@@ -103,12 +103,12 @@ const shared = { time: { value: 0 }, sweep: { value: -1 }, fogN: { value: 6 }, f
 const VERT = `uniform float hov;varying vec2 vUv;varying float vL,vD;
 void main(){vUv=uv;vec3 p=position+normal*hov*.22;vec4 mv=modelViewMatrix*vec4(p,1.);
 vec3 n=normalize(normalMatrix*normal);vL=dot(n,normalize(vec3(-.55,.25,.8)));vD=-mv.z;gl_Position=projectionMatrix*mv;}`;
-const FRAG = `precision highp float;uniform sampler2D tex;uniform vec2 isz,psz;uniform float hov,inn,has,refl,sweep,fogN,fogF;uniform vec3 bg,rim,key;varying vec2 vUv;varying float vL,vD;
+const FRAG = `precision highp float;uniform sampler2D tex;uniform vec2 isz,psz;uniform float hov,inn,has,refl,vis,sweep,fogN,fogF;uniform vec3 bg,rim,key;varying vec2 vUv;varying float vL,vD;
 vec2 cover(vec2 uv,vec2 r,vec2 i){float rs=r.x/r.y,is=i.x/i.y;vec2 n=rs<is?vec2(i.x*r.y/i.y,r.y):vec2(r.x,i.y*r.x/i.x);vec2 o=(rs<is?vec2((n.x-r.x)/2.,0.):vec2(0.,(n.y-r.y)/2.))/n;return uv*r/n+o;}
 void main(){
   vec2 p=(vUv-.5)*psz;vec2 s=psz*.5;float ar=s.x;float cy=s.y-ar;
   float d=p.y>cy?length(vec2(p.x,p.y-cy))-ar:max(abs(p.x)-s.x,-p.y-s.y);
-  float aa=.006;float a=1.-smoothstep(-aa,aa,d);
+  float aa=max(fwidth(d)*1.5,.002);float a=1.-smoothstep(-aa*1.5,0.,d);
   bool fr=gl_FrontFacing;
   vec2 tu=vUv;if(!fr)tu.x=1.-tu.x;
   vec2 uv=cover(tu,psz,isz);uv=(uv-.5)*(1.-.06*hov)+.5;
@@ -124,22 +124,22 @@ void main(){
   c=mix(c,bg,fog*.55);
   float rev=step(1.-inn*1.1,vUv.y+.1);
   float al=a*rev*smoothstep(0.,.25,inn);
-  if(refl>.5){c=mix(c,bg,.35);al*=.3*pow(1.-vUv.y,2.6);}
+  if(refl>.5){c=mix(c,bg,.35);al*=.3*pow(1.-vUv.y,2.6)*vis;}
   gl_FragColor=vec4(c,al);
 }`;
 const SEG = LOW ? 12 : MOBILE() ? 20 : 28;
-const panels = [], mirrors = [];
+const panels = [], mirrors = [], mirVis = { value: 1 };
 SPACES.forEach((sp, i) => {
   const g = new THREE.PlaneGeometry(PW, PH, SEG, 1);
   const pos = g.attributes.position;
   for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), a = x / R; pos.setX(k, Math.sin(a) * R); pos.setZ(k, Math.cos(a) * R - R); }
   g.computeVertexNormals();
-  const u = { tex: { value: null }, has: { value: 0 }, isz: { value: new THREE.Vector2(1, 1) }, psz: { value: new THREE.Vector2(PW, PH) }, hov: { value: 0 }, inn: { value: 0 }, refl: { value: 0 }, ...shared };
-  const mk = uu => new THREE.ShaderMaterial({ uniforms: uu, transparent: true, side: THREE.DoubleSide, depthWrite: false, vertexShader: VERT, fragmentShader: FRAG });
+  const u = { tex: { value: null }, has: { value: 0 }, isz: { value: new THREE.Vector2(1, 1) }, psz: { value: new THREE.Vector2(PW, PH) }, hov: { value: 0 }, inn: { value: 0 }, refl: { value: 0 }, vis: { value: 1 }, ...shared };
+  const mk = uu => new THREE.ShaderMaterial({ uniforms: uu, transparent: true, side: THREE.DoubleSide, depthWrite: false, vertexShader: VERT, fragmentShader: FRAG, extensions: { derivatives: true } });
   const th = i / N * Math.PI * 2, y = Math.sin(th * 2) * .12;
   const mesh = new THREE.Mesh(g, mk(u));
   mesh.userData = { sp, u, th, y };
-  const mm = new THREE.Mesh(g, mk({ ...u, refl: { value: 1 } }));
+  const mm = new THREE.Mesh(g, mk({ ...u, refl: { value: 1 }, vis: mirVis }));
   mm.renderOrder = -1; mm.userData = { th, y };
   group.add(mesh); mirror.add(mm); panels.push(mesh); mirrors.push(mm);
   TL.load(`r/${String(i).padStart(2, '0')}.webp`, t => {
@@ -150,11 +150,11 @@ SPACES.forEach((sp, i) => {
 });
 /* floor: soft contact shade, bronze dial ring and a warm pool of light, one draw call */
 const FS = R + 1.6;
-const floorU = { rot: { value: 0 }, inn: { value: 0 }, R: { value: R }, ink: { value: new THREE.Color('#3a2a1c') }, ...shared };
+const floorU = { rot: { value: 0 }, inn: { value: 0 }, vis: { value: 1 }, R: { value: R }, ink: { value: new THREE.Color('#3a2a1c') }, ...shared };
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(FS * 2, FS * 2), new THREE.ShaderMaterial({
   uniforms: floorU, transparent: true, depthWrite: false,
   vertexShader: `varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `precision highp float;uniform float rot,inn,R;uniform vec3 ink,rim,key;varying vec2 vP;
+  fragmentShader: `precision highp float;uniform float rot,inn,vis,R;uniform vec3 ink,rim,key;varying vec2 vP;
   void main(){float r=length(vP);float an=atan(vP.y,vP.x)+rot;
   float sh=exp(-pow((r-R)/.5,2.))*.13+exp(-pow(r/(R*.9),2.))*.05;
   float rl=R+.62;float ln=exp(-pow((r-rl)/.01,2.));
@@ -166,16 +166,22 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(FS * 2, FS * 2), new THREE.
   float b=(ln*.6+tk*.28+big*.55)*inn;
   c=mix(c,rim,b/(a+b+1e-4));a+=b;
   c=mix(c,key,glow/(a+glow+1e-4));a+=glow*inn;
-  gl_FragColor=vec4(c,a*fade*inn);}`
+  gl_FragColor=vec4(c,a*fade*inn*vis);}`
 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = FY; floor.renderOrder = -2; stage.add(floor);
 
-function setTier(t) {
-  tier = t; mirror.visible = t >= 1; floor.visible = t >= 1 || !MOBILE();
+function fadeOut(obj, uni) {
+  if (!obj.visible) return;
+  gsap.to(uni, { value: 0, duration: .6, ease: 'power2.out', onComplete: () => { obj.visible = false; } });
+}
+function setTier(t, first) {
+  tier = t;
+  if (t < 1) { if (first) { mirror.visible = false; mirVis.value = 0; } else fadeOut(mirror, mirVis); }
+  if (t < 1 && MOBILE()) { if (first) { floor.visible = false; floorU.vis.value = 0; } else fadeOut(floor, floorU.vis); }
   rr.setPixelRatio(DPR()); rr.setSize(rc.clientWidth, rc.clientHeight, false);
   heroEl.dataset.tier = t;
 }
-setTier(tier);
+setTier(tier, true);
 const LAY = { camZ: 10, camY: 1.4, lookY: .4, gx: 0, gy: 0, sc: 1 };
 function layout() {
   const w = rc.clientWidth, h = rc.clientHeight, asp = w / h, mob = MOBILE();
@@ -183,6 +189,52 @@ function layout() {
   else if (mob) Object.assign(LAY, { fov: asp < .8 ? 52 : 40, camZ: asp < .8 ? 8.4 : 8.6, camY: 1.35, lookY: asp < .8 ? -.05 : -.4, gx: 0, gy: .05, sc: 1 });
   else Object.assign(LAY, { fov: 30, camZ: asp > 1.7 ? 12.2 : 13.2, camY: 1.9, lookY: -.72, gx: 0, gy: .55, sc: 1 });
   cam.fov = LAY.fov; cam.aspect = asp; cam.updateProjectionMatrix();
+  fitRing(w, h, mob && innerHeight >= 500 ? 1.75 : .94);
+}
+/* frame the ring so its panels and floor dial sit in the free space between the top labels and the hero copy */
+const FIT_PTS = [], fitCam = new THREE.PerspectiveCamera(30, 1, .1, 100), fitM = new THREE.Matrix4(), fv = new THREE.Vector3();
+for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; FIT_PTS.push(new THREE.Vector3(Math.sin(a) * R, PH / 2 + .14, Math.cos(a) * R), new THREE.Vector3(Math.sin(a) * (R + .9), FY, Math.cos(a) * (R + .9))); }
+function bottomOf(el) { return el && el.offsetParent ? el.offsetTop + el.offsetHeight : 0; }
+function fitRing(w, h, wide) {
+  const copy = $('.hero-copy'), title = $('.hero-title'), side = $('.hero-side');
+  const top = Math.max(bottomOf($('.hero-eyebrow')), bottomOf($('.hero-rule')), bottomOf($('#ringLabel'))) + 18 - rc.offsetTop;
+  const titleTop = copy.offsetTop + title.offsetTop - 14 - rc.offsetTop;
+  const sideTop = copy.offsetTop + side.offsetTop - 14 - rc.offsetTop, sideLeft = copy.offsetLeft + side.offsetLeft;
+  const gut = parseFloat(getComputedStyle($('.hero-eyebrow')).left) || 16;
+  fitM.makeRotationX(.1).setPosition(0, LAY.gy, 0);
+  fitCam.fov = LAY.fov; fitCam.aspect = w / h; fitCam.updateProjectionMatrix();
+  let pitch = .156;
+  const box = (z, ly) => {
+    fitCam.position.set(0, z * pitch, z); fitCam.lookAt(0, ly, 0); fitCam.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const p of FIT_PTS) { fv.copy(p).applyMatrix4(fitM).project(fitCam); const px = (fv.x + 1) / 2 * w, py = (1 - fv.y) / 2 * h; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+    return { w: x1 - x0, h: y1 - y0, c: (y0 + y1) / 2 };
+  };
+  const solve = (bw, bot) => {
+    const bh = (bot - top) * .94, cy = (top + bot) / 2;
+    if (bh < 60 || bw < 60) return null;
+    let ly = LAY.lookY, z = LAY.camZ;
+    for (let it = 0; it < 4; it++) {
+      let lo = 6, hi = 60;
+      for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2, b = box(m, ly); if (b.w <= bw && b.h <= bh) hi = m; else lo = m; }
+      z = Math.max(hi, 9);
+      const b = box(z, ly), wpp = 2 * z * Math.tan(LAY.fov * Math.PI / 360) / h;
+      ly += (cy - b.c) * wpp;
+    }
+    return { z, ly, pitch };
+  };
+  /* either keep clear of all the copy, or, when the side column sits to the right, only of the headline while staying left of the side column */
+  const opts = [];
+  for (const pt of [.156, .1]) {
+    pitch = pt;
+    opts.push(solve((w - gut * 2) * wide, Math.min(titleTop, sideTop)));
+    if (sideLeft > w / 2 + 60 && sideTop < titleTop) opts.push(solve((sideLeft - 20 - w / 2) * 2 * .97, titleTop));
+  }
+  /* a flatter camera only when it gives a clearly bigger ring */
+  const best = opts.filter(Boolean).sort((a, b) => a.z * (a.pitch < .15 ? 1.1 : 1) - b.z * (b.pitch < .15 ? 1.1 : 1))[0];
+  if (!best) return;
+  const z = best.z, ly = best.ly;
+  LAY.camZ = z; LAY.camY = z * best.pitch; LAY.lookY = ly;
 }
 function rSize() {
   const w = rc.clientWidth, h = rc.clientHeight; rr.setPixelRatio(DPR()); rr.setSize(w, h, false); layout();
@@ -226,7 +278,9 @@ function frontPanel() {
   panels.forEach(pm => { const d = Math.abs(((pm.userData.th - rot.a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI); if (d < bd) { bd = d; best = pm; } });
   return best;
 }
-ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom top', onToggle: s => heroOn = s.isActive, onUpdate: s => heroP = s.progress });
+ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom top', onUpdate: s => heroP = s.progress });
+/* the loop runs whenever any part of the hero is on screen, including at scroll 0 and after instant jumps */
+new IntersectionObserver(es => es.forEach(e => { heroOn = e.isIntersecting; if (heroOn) heroP = gsap.utils.clamp(0, 1, -heroEl.getBoundingClientRect().top / heroEl.offsetHeight); }), { threshold: 0 }).observe(heroEl);
 let pageVisible = !document.hidden; document.addEventListener('visibilitychange', () => pageVisible = !document.hidden);
 
 /* adaptive quality: watch real frame times after the intro and step down if the device struggles */
@@ -247,15 +301,15 @@ gsap.ticker.add((time) => {
   if (!heroOn || !pageVisible || glLost) { perf.last = 0; return; }
   perfWatch(performance.now());
   const v = lenis.velocity || 0, e = intro.v;
-  if (!dragging) { rot.t += (REDUCED ? .0003 : .0014) + Math.abs(v) * .0004 + rot.v; rot.v *= .94; }
+  if (!dragging) { rot.t += (REDUCED ? 0 : .0014 + Math.abs(v) * .0004) + rot.v; rot.v *= .94; }
   rot.a += (rot.t - rot.a) * .05;
   group.rotation.y = mirror.rotation.y = -rot.a;
   floorU.rot.value = rot.a; floorU.inn.value = e;
   const mx = mouse.x / innerWidth - .5, my = mouse.y / innerHeight - .5;
   const drift = FINE || REDUCED ? 0 : 1;
   tilt.x += ((FINE ? my * .05 : 0) - tilt.x) * .04; tilt.y += ((FINE ? mx * .05 : 0) - tilt.y) * .04;
-  camOff.x += ((FINE ? mx * .9 : Math.sin(time * .23) * .35 * drift) - camOff.x) * .04;
-  camOff.y += ((FINE ? -my * .45 : Math.sin(time * .17) * .12 * drift) - camOff.y) * .04;
+  camOff.x += ((REDUCED ? 0 : FINE ? mx * .9 : Math.sin(time * .23) * .35 * drift) - camOff.x) * .04;
+  camOff.y += ((REDUCED ? 0 : FINE ? -my * .45 : Math.sin(time * .17) * .12 * drift) - camOff.y) * .04;
   stage.rotation.x = .1 + tilt.x + heroP * .3;
   stage.rotation.z = tilt.y * .25;
   stage.position.set(LAY.gx, LAY.gy + heroP * 1.6, 0);
@@ -275,7 +329,7 @@ gsap.ticker.add((time) => {
   }
   shared.time.value = time;
   /* slow light sweep across the panels every few seconds */
-  const sp = (time * .22) % 3; shared.sweep.value = sp * 1.4 - .6;
+  const sp = (time * .22) % 3; shared.sweep.value = REDUCED ? -9 : sp * 1.4 - .6;
   const camD = cam.position.length(); shared.fogN.value = camD - R * .2; shared.fogF.value = camD + R * 1.1;
   if (e >= 1 && !introDone) { introDone = true; perf.on = true; perf.last = 0; }
   if (FINE && !dragging && overCanvas && (++tick % 3 === 0)) {
@@ -319,8 +373,14 @@ let finished = false;
 function finishLoad() {
   if (finished) return; finished = true; ldNum.textContent = '100';
   const tl = gsap.timeline();
-  tl.to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: 1.05, ease: 'expo.inOut', onComplete: () => { $('#loader').remove(); document.body.classList.remove('loading'); lenis.start(); ScrollTrigger.refresh(); } })
-    .to(intro, { v: 1, duration: REDUCED ? 1 : 3, ease: 'power3.out' }, .35)
+  tl.to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: 1.05, ease: 'expo.inOut', onComplete: () => { $('#loader').remove(); document.body.classList.remove('loading'); lenis.start(); ScrollTrigger.refresh(); } });
+  if (REDUCED) {
+    /* reduced motion: final state at once, no fly in, no word rise, no light sweep */
+    intro.v = 1; gsap.set('.hero-title .kw', { yPercent: 0, rotate: 0 }); gsap.set('.hero-rule', { scaleX: 1 });
+    gsap.set('.hero-eyebrow', { opacity: 1 }); gsap.set('.hero-side > *', { opacity: 1, y: 0 });
+    return;
+  }
+  tl.to(intro, { v: 1, duration: 3, ease: 'power3.out' }, .35)
     .to('.hero-title .kw', { yPercent: 0, rotate: 0, duration: 1.4, ease: 'expo.out', stagger: .07 }, .75)
     .to('.hero-rule', { scaleX: 1, duration: 1.6, ease: 'expo.inOut' }, 1.0)
     .fromTo('.hero-sweep', { xPercent: -120 }, { xPercent: 120, duration: 2.4, ease: 'power2.inOut' }, 1.1)
@@ -333,7 +393,7 @@ gsap.set('#loader', { clipPath: 'inset(0 0 0% 0)' });
 
 /* hero copy out on scroll */
 gsap.to('.hero-copy', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '70% top', scrub: true } });
-gsap.to('.hero-eyebrow,.ring-label,.hero-rule', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: '10% top', end: '40% top', scrub: true } });
+gsap.fromTo('.hero-eyebrow,.ring-label,.hero-rule', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '#hero', start: '10% top', end: '40% top', scrub: true } });
 
 /* =================================================================
    SCROLL ANIMATION
@@ -407,7 +467,7 @@ gsap.from('.mt-note', { y: 30, opacity: 0, duration: 1, ease: 'power3.out', scro
 gsap.to('#prLine', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.pr-steps', start: 'top 70%', end: 'bottom 60%', scrub: true } });
 $$('.pr-step').forEach(s => {
   ScrollTrigger.create({ trigger: s, start: 'top 68%', onEnter: () => s.classList.add('on'), onLeaveBack: () => s.classList.remove('on') });
-  gsap.from(s.children[1], { x: 30, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 85%' } });
+  gsap.from(s.children[1], { y: 30, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 85%' } });
 });
 
 /* contact */
@@ -469,7 +529,8 @@ $('#lbX').addEventListener('click', closeLb);
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeLb(); closeMenu(); } });
 
-addEventListener('load', () => ScrollTrigger.refresh());
+addEventListener('load', () => { rSize(); ScrollTrigger.refresh(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rSize());
 
 /* warm the services frame images before they are needed */
 (function(){var f=document.querySelector('.sv-frame');if(!f||!('IntersectionObserver' in window))return;

@@ -377,3 +377,4 @@ html.fine .cursor{display:block}
   .ticker-track{animation:none}
   .map-wait::before{animation:none}
 }
+.pr-step>div{min-width:0}
