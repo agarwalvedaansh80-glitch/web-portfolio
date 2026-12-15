@@ -71,74 +71,126 @@ if (FINE) $$('.magnetic').forEach(b => {
 });
 
 /* =================================================================
-   HERO: 3D ring of arched panels
+   HERO: 3D ring of arched room panels on a polished floor
    ================================================================= */
 const SPACES = [
   ['Living room', 'Residential'], ['Family lounge', 'Residential'], ['Primary suite', 'Residential'], ['Sitting room', 'Villa'],
   ['Powder room', 'Custom vanity'], ['Formal living', 'Villa'], ['Reception', 'Residential'], ['Guest suite', 'Villa'],
   ['Media lounge', 'Residential'], ['Bedroom', 'Apartment'], ['Vanity and joinery', 'Custom joinery'], ['Dining room', 'Villa']
 ];
-const rc = $('#ring');
+const rc = $('#ring'), heroEl = $('#hero');
 const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+let tier = LOW ? 1 : 2; /* 2 full, 1 lighter, 0 minimal */
 const rr = new THREE.WebGLRenderer({ canvas: rc, antialias: FINE && !LOW, alpha: true, powerPreference: 'high-performance' });
-rc.addEventListener('webglcontextlost', e => { e.preventDefault(); $('#hero').classList.add('nogl'); }, false);
-rc.addEventListener('webglcontextrestored', () => { $('#hero').classList.remove('nogl'); rSize(); }, false);
+let glLost = false;
+rc.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; heroEl.classList.add('nogl'); }, false);
+rc.addEventListener('webglcontextrestored', () => { glLost = false; heroEl.classList.remove('nogl'); rSize(); }, false);
 rr.setClearColor(0x000000, 0);
-const DPR = () => Math.min(devicePixelRatio || 1, LOW ? 1.25 : FINE ? 1.75 : innerWidth > 700 ? 1.25 : 1.4);
+const DPR = () => Math.min(devicePixelRatio || 1, tier === 0 ? 1 : LOW || tier === 1 ? 1.25 : FINE ? 1.75 : innerWidth > 700 ? 1.25 : 1.5);
 rr.setPixelRatio(DPR());
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(32, 1, .1, 100);
-const group = new THREE.Group(); scene.add(group);
+const stage = new THREE.Group(), group = new THREE.Group(), mirror = new THREE.Group();
+stage.add(mirror, group); scene.add(stage);
 const N = SPACES.length, PW = 1.32, PH = 1.72, GAP = .34, R = N * (PW + GAP) / (Math.PI * 2);
+const FY = -PH / 2 - .2; /* floor height under the panels */
+mirror.position.y = FY * 2; mirror.scale.y = -1;
 const intro = { v: 0 };
 const TL = new THREE.TextureLoader();
 let loadedTex = 0;
-const FRAG = `precision highp float;uniform sampler2D tex;uniform vec2 isz,psz;uniform float hov,inn,has;uniform vec3 bg,rim;varying vec2 vUv;varying float vF;
+const BG = new THREE.Color('#ece6dc'), RIM = new THREE.Color('#c08a55'), KEY = new THREE.Color('#fff1dc');
+const shared = { time: { value: 0 }, sweep: { value: -1 }, fogN: { value: 6 }, fogF: { value: 12 }, bg: { value: BG }, rim: { value: RIM }, key: { value: KEY } };
+const VERT = `uniform float hov;varying vec2 vUv;varying float vL,vD;
+void main(){vUv=uv;vec3 p=position+normal*hov*.22;vec4 mv=modelViewMatrix*vec4(p,1.);
+vec3 n=normalize(normalMatrix*normal);vL=dot(n,normalize(vec3(-.55,.25,.8)));vD=-mv.z;gl_Position=projectionMatrix*mv;}`;
+const FRAG = `precision highp float;uniform sampler2D tex;uniform vec2 isz,psz;uniform float hov,inn,has,refl,sweep,fogN,fogF;uniform vec3 bg,rim,key;varying vec2 vUv;varying float vL,vD;
 vec2 cover(vec2 uv,vec2 r,vec2 i){float rs=r.x/r.y,is=i.x/i.y;vec2 n=rs<is?vec2(i.x*r.y/i.y,r.y):vec2(r.x,i.y*r.x/i.x);vec2 o=(rs<is?vec2((n.x-r.x)/2.,0.):vec2(0.,(n.y-r.y)/2.))/n;return uv*r/n+o;}
 void main(){
   vec2 p=(vUv-.5)*psz;vec2 s=psz*.5;float ar=s.x;float cy=s.y-ar;
   float d=p.y>cy?length(vec2(p.x,p.y-cy))-ar:max(abs(p.x)-s.x,-p.y-s.y);
   float aa=.006;float a=1.-smoothstep(-aa,aa,d);
-  float edge=1.-smoothstep(0.,.028,abs(d+.03));
-  vec2 uv=cover(vUv,psz,isz);uv=(uv-.5)*(1.-.06*hov)+.5;
-  vec3 c=mix(bg*.92,texture2D(tex,uv).rgb,has);
-  float f=gl_FrontFacing?smoothstep(-.2,.8,vF):0.;
-  c=mix(bg,c,gl_FrontFacing?mix(.3,1.,f):.1);
-  c+=rim*edge*(.35+.65*hov)*(gl_FrontFacing?1.:.3);
+  bool fr=gl_FrontFacing;
+  vec2 tu=vUv;if(!fr)tu.x=1.-tu.x;
+  vec2 uv=cover(tu,psz,isz);uv=(uv-.5)*(1.-.06*hov)+.5;
+  float fog=smoothstep(fogN,fogF,vD);
+  vec3 c=mix(bg*.9,texture2D(tex,uv,fog*2.2).rgb,has);
+  float lit=mix(.8,1.08,clamp(vL*.5+.5,0.,1.));
+  c*=lit*(fr?1.:.86);c*=vec3(1.03,1.,.95);
+  c+=key*smoothstep(.55,1.,vUv.y)*.05;
+  float sw=exp(-pow((vUv.x*.5+vUv.y-sweep)*8.,2.));c+=key*sw*.08;
+  float fl=1.-smoothstep(0.,.012,abs(d+.004));
+  float il=1.-smoothstep(0.,.006,abs(d+.055));
+  c=mix(c,rim*1.08,fl*.9);c=mix(c,rim*1.15,il*(.32+.5*hov));
+  c=mix(c,bg,fog*.55);
   float rev=step(1.-inn*1.1,vUv.y+.1);
-  gl_FragColor=vec4(c,a*rev*smoothstep(0.,.25,inn));
+  float al=a*rev*smoothstep(0.,.25,inn);
+  if(refl>.5){c=mix(c,bg,.35);al*=.3*pow(1.-vUv.y,2.6);}
+  gl_FragColor=vec4(c,al);
 }`;
-const panels = SPACES.map((sp, i) => {
-  const g = new THREE.PlaneGeometry(PW, PH, LOW ? 12 : MOBILE() ? 20 : 32, 1);
+const SEG = LOW ? 12 : MOBILE() ? 20 : 28;
+const panels = [], mirrors = [];
+SPACES.forEach((sp, i) => {
+  const g = new THREE.PlaneGeometry(PW, PH, SEG, 1);
   const pos = g.attributes.position;
   for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), a = x / R; pos.setX(k, Math.sin(a) * R); pos.setZ(k, Math.cos(a) * R - R); }
   g.computeVertexNormals();
-  const u = { tex: { value: null }, has: { value: 0 }, isz: { value: new THREE.Vector2(1, 1) }, psz: { value: new THREE.Vector2(PW, PH) }, hov: { value: 0 }, inn: { value: 0 }, bg: { value: new THREE.Color('#ece6dc') }, rim: { value: new THREE.Color('#c08a55') } };
-  const m = new THREE.ShaderMaterial({
-    uniforms: u, transparent: true, side: THREE.DoubleSide, depthWrite: false,
-    vertexShader: `uniform float hov;varying vec2 vUv;varying float vF;void main(){vUv=uv;vec3 p=position+normal*hov*.22;vec4 mv=modelViewMatrix*vec4(p,1.);vF=normalize(normalMatrix*normal).z;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: FRAG
-  });
-  const mesh = new THREE.Mesh(g, m);
-  const th = i / N * Math.PI * 2;
-  mesh.rotation.y = th; mesh.position.set(Math.sin(th) * R, Math.sin(th * 2) * .16, Math.cos(th) * R);
-  mesh.userData = { sp, u, th };
-  group.add(mesh);
+  const u = { tex: { value: null }, has: { value: 0 }, isz: { value: new THREE.Vector2(1, 1) }, psz: { value: new THREE.Vector2(PW, PH) }, hov: { value: 0 }, inn: { value: 0 }, refl: { value: 0 }, ...shared };
+  const mk = uu => new THREE.ShaderMaterial({ uniforms: uu, transparent: true, side: THREE.DoubleSide, depthWrite: false, vertexShader: VERT, fragmentShader: FRAG });
+  const th = i / N * Math.PI * 2, y = Math.sin(th * 2) * .12;
+  const mesh = new THREE.Mesh(g, mk(u));
+  mesh.userData = { sp, u, th, y };
+  const mm = new THREE.Mesh(g, mk({ ...u, refl: { value: 1 } }));
+  mm.renderOrder = -1; mm.userData = { th, y };
+  group.add(mesh); mirror.add(mm); panels.push(mesh); mirrors.push(mm);
   TL.load(`r/${String(i).padStart(2, '0')}.webp`, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
     t.anisotropy = Math.min(4, rr.capabilities.getMaxAnisotropy());
     u.tex.value = t; u.isz.value.set(t.image.width, t.image.height); u.has.value = 1; loadedTex++;
   }, undefined, () => loadedTex++);
-  return mesh;
 });
+/* floor: soft contact shade, bronze dial ring and a warm pool of light, one draw call */
+const FS = R + 1.6;
+const floorU = { rot: { value: 0 }, inn: { value: 0 }, R: { value: R }, ink: { value: new THREE.Color('#3a2a1c') }, ...shared };
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(FS * 2, FS * 2), new THREE.ShaderMaterial({
+  uniforms: floorU, transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `precision highp float;uniform float rot,inn,R;uniform vec3 ink,rim,key;varying vec2 vP;
+  void main(){float r=length(vP);float an=atan(vP.y,vP.x)+rot;
+  float sh=exp(-pow((r-R)/.5,2.))*.13+exp(-pow(r/(R*.9),2.))*.05;
+  float rl=R+.62;float ln=exp(-pow((r-rl)/.01,2.));
+  float tw=abs(fract(an/6.2831853*96.)-.5)*2.;float tk=smoothstep(.93,.97,tw)*step(.03,r-rl)*(1.-step(.12,r-rl));
+  float big=smoothstep(.975,.99,abs(fract(an/6.2831853*12.)-.5)*2.)*step(.03,r-rl)*(1.-step(.22,r-rl));
+  float fade=1.-smoothstep(R+.9,R+1.55,r);
+  float glow=exp(-pow(r/(R*.8),2.))*.14;
+  vec3 c=ink;float a=sh;
+  float b=(ln*.6+tk*.28+big*.55)*inn;
+  c=mix(c,rim,b/(a+b+1e-4));a+=b;
+  c=mix(c,key,glow/(a+glow+1e-4));a+=glow*inn;
+  gl_FragColor=vec4(c,a*fade*inn);}`
+}));
+floor.rotation.x = -Math.PI / 2; floor.position.y = FY; floor.renderOrder = -2; stage.add(floor);
+
+function setTier(t) {
+  tier = t; mirror.visible = t >= 1; floor.visible = t >= 1 || !MOBILE();
+  rr.setPixelRatio(DPR()); rr.setSize(rc.clientWidth, rc.clientHeight, false);
+  heroEl.dataset.tier = t;
+}
+setTier(tier);
+const LAY = { camZ: 10, camY: 1.4, lookY: .4, gx: 0, gy: 0, sc: 1 };
+function layout() {
+  const w = rc.clientWidth, h = rc.clientHeight, asp = w / h, mob = MOBILE();
+  if (mob && innerHeight < 500) Object.assign(LAY, { fov: 40, camZ: 9.2, camY: 1.6, lookY: -.12, gx: 0, gy: .55, sc: 1 });
+  else if (mob) Object.assign(LAY, { fov: asp < .8 ? 52 : 40, camZ: asp < .8 ? 8.4 : 8.6, camY: 1.35, lookY: asp < .8 ? -.05 : -.4, gx: 0, gy: .05, sc: 1 });
+  else Object.assign(LAY, { fov: 30, camZ: asp > 1.7 ? 12.2 : 13.2, camY: 1.9, lookY: -.72, gx: 0, gy: .55, sc: 1 });
+  cam.fov = LAY.fov; cam.aspect = asp; cam.updateProjectionMatrix();
+}
 function rSize() {
-  const w = rc.clientWidth, h = rc.clientHeight; rr.setPixelRatio(DPR()); rr.setSize(w, h, false);
-  cam.aspect = w / h; cam.fov = w < 600 ? 50 : w < 1000 ? 42 : 32; cam.updateProjectionMatrix();
+  const w = rc.clientWidth, h = rc.clientHeight; rr.setPixelRatio(DPR()); rr.setSize(w, h, false); layout();
 }
 rSize();
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { rSize(); ScrollTrigger.refresh(); }, 150); });
 
-const rot = { a: 0, t: 0, v: 0 }, tilt = { x: 0, y: 0 };
+const rot = { a: -1.1, t: -1.1, v: 0 }, tilt = { x: 0, y: 0 }, camOff = { x: 0, y: 0 };
 let dragging = false, dragX = 0, dragMoved = 0, heroOn = true, heroP = 0, hovered = null, overCanvas = false, tick = 0;
 rc.addEventListener('pointerenter', () => overCanvas = true);
 rc.addEventListener('pointerleave', () => { overCanvas = false; setHover(null); });
@@ -167,7 +219,7 @@ function setHover(m) {
 let labelSp = null, labelT = 0;
 function showLabel(sp) {
   if (sp === labelSp) return; labelSp = sp; const el = $('#ringLabel'); el.classList.add('swap'); clearTimeout(labelT);
-  labelT = setTimeout(() => { $('#rlName').textContent = sp[0]; $('#rlMeta').textContent = sp[1]; el.classList.remove('swap'); }, 240);
+  labelT = setTimeout(() => { $('#rlName').textContent = sp[0]; $('#rlMeta').textContent = sp[1]; $('#rlIdx').textContent = String(SPACES.indexOf(sp) + 1).padStart(2, '0'); el.classList.remove('swap'); }, 240);
 }
 function frontPanel() {
   let best = null, bd = 9;
@@ -175,25 +227,57 @@ function frontPanel() {
   return best;
 }
 ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom top', onToggle: s => heroOn = s.isActive, onUpdate: s => heroP = s.progress });
-let pageVisible = true; document.addEventListener('visibilitychange', () => pageVisible = !document.hidden);
+let pageVisible = !document.hidden; document.addEventListener('visibilitychange', () => pageVisible = !document.hidden);
 
-gsap.ticker.add(() => {
-  if (!heroOn || !pageVisible) return;
-  const v = lenis.velocity || 0;
-  if (!dragging) { rot.t += (REDUCED ? .0003 : .0016) + Math.abs(v) * .0004 + rot.v; rot.v *= .94; }
+/* adaptive quality: watch real frame times after the intro and step down if the device struggles */
+const perf = { on: false, last: 0, d: [] };
+function perfWatch(now) {
+  if (!perf.on) return;
+  if (perf.last) { const dt = now - perf.last; if (dt < 250) perf.d.push(dt); }
+  perf.last = now;
+  if (perf.d.length >= 90) {
+    const s = perf.d.slice().sort((a, b) => a - b), med = s[s.length >> 1];
+    perf.d.length = 0;
+    if (med > 24 && tier > 0) setTier(tier - 1); else if (tier === 0 || med <= 24) perf.on = false;
+  }
+}
+
+let introDone = false;
+gsap.ticker.add((time) => {
+  if (!heroOn || !pageVisible || glLost) { perf.last = 0; return; }
+  perfWatch(performance.now());
+  const v = lenis.velocity || 0, e = intro.v;
+  if (!dragging) { rot.t += (REDUCED ? .0003 : .0014) + Math.abs(v) * .0004 + rot.v; rot.v *= .94; }
   rot.a += (rot.t - rot.a) * .05;
-  group.rotation.y = -rot.a;
+  group.rotation.y = mirror.rotation.y = -rot.a;
+  floorU.rot.value = rot.a; floorU.inn.value = e;
   const mx = mouse.x / innerWidth - .5, my = mouse.y / innerHeight - .5;
-  tilt.x += ((FINE ? my * .06 : 0) - tilt.x) * .04; tilt.y += ((FINE ? mx * .05 : 0) - tilt.y) * .04;
-  const mob = MOBILE(), w = innerWidth;
-  group.rotation.x = .16 + tilt.x + heroP * .35;
-  group.rotation.z = tilt.y * .3;
-  group.position.y = (mob ? (innerHeight < 500 ? .75 : .35) : 1.25) + heroP * 1.4;
-  group.position.x = mob ? 0 : (w > 1200 ? .4 : .2);
-  const sc = (mob ? 1 : .9) + heroP * .25; group.scale.set(sc, sc, sc);
-  cam.position.set(0, 1.5, (w < 600 ? 8.6 : mob ? (innerHeight < 500 ? 8.8 : 9.4) : w > 1700 ? 10.8 : 12.2) - heroP * 2);
-  cam.lookAt(0, .45, 0);
-  panels.forEach(pm => pm.userData.u.inn.value = gsap.utils.clamp(0, 1, intro.v * 1.7 - (pm.userData.th / (Math.PI * 2)) * .7));
+  const drift = FINE || REDUCED ? 0 : 1;
+  tilt.x += ((FINE ? my * .05 : 0) - tilt.x) * .04; tilt.y += ((FINE ? mx * .05 : 0) - tilt.y) * .04;
+  camOff.x += ((FINE ? mx * .9 : Math.sin(time * .23) * .35 * drift) - camOff.x) * .04;
+  camOff.y += ((FINE ? -my * .45 : Math.sin(time * .17) * .12 * drift) - camOff.y) * .04;
+  stage.rotation.x = .1 + tilt.x + heroP * .3;
+  stage.rotation.z = tilt.y * .25;
+  stage.position.set(LAY.gx, LAY.gy + heroP * 1.6, 0);
+  const sc = LAY.sc + heroP * .2; stage.scale.set(sc, sc, sc);
+  /* camera eases in from a high wide view during the intro */
+  const ie = 1 - e;
+  cam.position.set(camOff.x, LAY.camY + camOff.y + ie * 2.6, LAY.camZ + ie * 5 - heroP * 2);
+  cam.lookAt(camOff.x * .3, LAY.lookY, 0);
+  /* panels rise and gather into the ring */
+  for (let i = 0; i < N; i++) {
+    const pm = panels[i], ud = pm.userData;
+    const k = gsap.utils.clamp(0, 1, e * 1.7 - (ud.th / (Math.PI * 2)) * .7);
+    ud.u.inn.value = k;
+    const q = 1 - k, kq = q * q, r = R + kq * 1.8, y = ud.y - kq * .5;
+    pm.position.set(Math.sin(ud.th) * r, y, Math.cos(ud.th) * r); pm.rotation.y = ud.th + kq * .6;
+    const m2 = mirrors[i]; m2.position.copy(pm.position); m2.rotation.y = pm.rotation.y;
+  }
+  shared.time.value = time;
+  /* slow light sweep across the panels every few seconds */
+  const sp = (time * .22) % 3; shared.sweep.value = sp * 1.4 - .6;
+  const camD = cam.position.length(); shared.fogN.value = camD - R * .2; shared.fogF.value = camD + R * 1.1;
+  if (e >= 1 && !introDone) { introDone = true; perf.on = true; perf.last = 0; }
   if (FINE && !dragging && overCanvas && (++tick % 3 === 0)) {
     const r = rc.getBoundingClientRect();
     ndc.set((mouse.x - r.left) / r.width * 2 - 1, -((mouse.y - r.top) / r.height) * 2 + 1);
@@ -208,6 +292,20 @@ gsap.ticker.add(() => {
 /* =================================================================
    LOADER + INTRO
    ================================================================= */
+/* kinetic headline: each word rises out of its own mask */
+$$('.hero-title .kt').forEach(kt => {
+  const out = document.createDocumentFragment();
+  [...kt.childNodes].forEach(n => {
+    const em = n.nodeName === 'EM';
+    (n.textContent || '').split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { out.appendChild(document.createTextNode(' ')); return; }
+      const w = document.createElement(em ? 'em' : 'span'); w.className = 'kw'; w.textContent = part; out.appendChild(w);
+    });
+  });
+  kt.textContent = ''; kt.appendChild(out);
+});
+gsap.set('.hero-title .kw', { y: 0, yPercent: 112, rotate: 4 });
 const ldNum = $('#ldNum'); const t0 = performance.now(); const lo = { v: 0 };
 function loaderStep() {
   const el = performance.now() - t0;
@@ -222,8 +320,10 @@ function finishLoad() {
   if (finished) return; finished = true; ldNum.textContent = '100';
   const tl = gsap.timeline();
   tl.to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: 1.05, ease: 'expo.inOut', onComplete: () => { $('#loader').remove(); document.body.classList.remove('loading'); lenis.start(); ScrollTrigger.refresh(); } })
-    .to(intro, { v: 1, duration: 2.4, ease: 'power3.out' }, .45)
-    .to('.hero-title .kt', { y: 0, duration: 1.3, ease: 'expo.out', stagger: .1 }, .55)
+    .to(intro, { v: 1, duration: REDUCED ? 1 : 3, ease: 'power3.out' }, .35)
+    .to('.hero-title .kw', { yPercent: 0, rotate: 0, duration: 1.4, ease: 'expo.out', stagger: .07 }, .75)
+    .to('.hero-rule', { scaleX: 1, duration: 1.6, ease: 'expo.inOut' }, 1.0)
+    .fromTo('.hero-sweep', { xPercent: -120 }, { xPercent: 120, duration: 2.4, ease: 'power2.inOut' }, 1.1)
     .to('.hero-eyebrow', { opacity: 1, duration: .8 }, .8)
     .to('.hero-side > *', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: .08 }, .9)
     .fromTo('.hero-hint', { opacity: 0 }, { opacity: .8, duration: .8 }, 1.6)
@@ -233,7 +333,7 @@ gsap.set('#loader', { clipPath: 'inset(0 0 0% 0)' });
 
 /* hero copy out on scroll */
 gsap.to('.hero-copy', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '70% top', scrub: true } });
-gsap.to('.hero-eyebrow,.ring-label', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: '10% top', end: '40% top', scrub: true } });
+gsap.to('.hero-eyebrow,.ring-label,.hero-rule', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: '10% top', end: '40% top', scrub: true } });
 
 /* =================================================================
    SCROLL ANIMATION

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="r/00.webp" type="image/webp" crossorigin="anonymous">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"AMS Interior Design & Contracting","telephone":"+971558554133","foundingDate":"2012","address":{"@type":"PostalAddress","streetAddress":"The Metropolis Tower, 5th Floor, Office 502","addressLocality":"Business Bay, Dubai","addressCountry":"AE"},"geo":{"@type":"GeoCoordinates","latitude":25.1849235,"longitude":55.2769027},"openingHours":"Mo-Sa 09:00-18:00"}</script>
 </head>
 <body class="loading">
@@ -46,6 +46,9 @@
 <section class="hero" id="hero">
   <canvas id="ring" aria-hidden="true"></canvas>
   <div class="hero-grain" aria-hidden="true"></div>
+  <div class="hero-noise" aria-hidden="true"></div>
+  <div class="hero-sweep" aria-hidden="true"></div>
+  <i class="hero-rule" aria-hidden="true"></i>
   <div class="hero-eyebrow"><span class="dotline"></span>Since 2012 · Business Bay, Dubai</div>
   <div class="hero-copy">
     <h1 class="hero-title" aria-label="High end homes, designed and built as one.">
@@ -63,7 +66,7 @@
       </a>
     </div>
   </div>
-  <div class="ring-label" id="ringLabel" aria-hidden="true"><span id="rlMeta">Residential</span><b id="rlName">Formal living</b></div>
+  <div class="ring-label" id="ringLabel" aria-hidden="true"><i class="rl-idx"><b id="rlIdx">06</b> / 12</i><span id="rlMeta">Residential</span><b id="rlName">Formal living</b></div>
   <div class="hero-hint" aria-hidden="true">Drag to turn</div>
 </section>
 
@@ -105,7 +108,7 @@
     <div class="sv-media" aria-hidden="true">
       <div class="sv-frame">
         <img class="on" src="img/design-s.webp" srcset="img/design-s.webp 900w, img/design-m.webp 1200w, img/design.webp 1800w" sizes="(max-width:900px) 1px, 52vw" alt="" loading="lazy" decoding="async">
-        <img src="img/fitout-s.webp?v=2" srcset="img/fitout-s.webp?v=2 900w, img/fitout-m.webp?v=2 1200w, img/fitout.webp?v=2 1800w" sizes="(max-width:900px) 1px, 52vw" alt="" loading="lazy" decoding="async">
+        <img src="img/fitout-s.webp?v=3" srcset="img/fitout-s.webp?v=3 900w, img/fitout-m.webp?v=3 1200w, img/fitout.webp?v=3 1620w" sizes="(max-width:900px) 1px, 52vw" alt="" loading="lazy" decoding="async">
         <img src="img/joinery-s.webp" srcset="img/joinery-s.webp 771w, img/joinery-m.webp 1029w, img/joinery.webp 1800w" sizes="(max-width:900px) 1px, 52vw" alt="" loading="lazy" decoding="async">
       </div>
       <div class="sv-count"><b id="svN">01</b>/03</div>
@@ -119,7 +122,7 @@
         <ul><li>Residential and commercial interiors</li><li>Custom home and villa projects</li><li>Architectural consultancy</li><li>Model unit merchandising</li></ul>
       </article>
       <article class="sv" data-i="1">
-        <figure class="sv-m"><img src="img/fitout-s.webp?v=2" srcset="img/fitout-s.webp?v=2 900w, img/fitout-m.webp?v=2 1200w, img/fitout.webp?v=2 1800w" sizes="(max-width:900px) 92vw, 1px" alt="Hospitality lounge fit-out with timber slat walls, terrazzo flooring and linear ceiling lighting" loading="lazy" decoding="async"></figure>
+        <figure class="sv-m"><img src="img/fitout-s.webp?v=3" srcset="img/fitout-s.webp?v=3 900w, img/fitout-m.webp?v=3 1200w, img/fitout.webp?v=3 1620w" sizes="(max-width:900px) 92vw, 1px" alt="Hospitality lounge fit-out with timber slat walls, terrazzo flooring and linear ceiling lighting" loading="lazy" decoding="async"></figure>
         <span class="sv-num">02</span>
         <h3>Fit-out and contracting</h3>
         <p>Our contracting team turns the design into a finished space: civil works, ceilings, flooring, finishes and full MEP, managed on site from start to handover.</p>
@@ -245,6 +248,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="module" src="main.js?v=6"></script>
+<script type="module" src="main.js?v=7"></script>
 </body>
 </html>

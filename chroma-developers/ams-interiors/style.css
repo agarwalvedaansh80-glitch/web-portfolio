@@ -82,7 +82,7 @@ html.fine .cursor{display:block}
 .muted{color:var(--muted)}
 
 /* HERO */
-.hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden;background:radial-gradient(120% 80% at 50% 45%,#f3eee6 0%,var(--bone) 55%,var(--bone2) 100%)}
+.hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden;background:radial-gradient(46% 38% at 50% 40%,rgba(236,200,152,.34) 0%,rgba(236,200,152,0) 100%),radial-gradient(120% 80% at 50% 45%,#f5f0e8 0%,var(--bone) 55%,var(--bone2) 100%)}
 #ring{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .hero-grain{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(236,230,220,0) 55%,rgba(236,230,220,.92) 92%)}
 .hero-eyebrow{position:absolute;top:100px;left:var(--gut);display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
@@ -92,7 +92,15 @@ html.fine .cursor{display:block}
 .hero-copy a,.hero-copy .btn{pointer-events:auto}
 .hero-title{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.4vw,104px);line-height:.92;letter-spacing:-.015em}
 .hero-title .ln{display:block;overflow:hidden;padding-bottom:.06em}
-.hero-title .kt{display:inline-block;transform:translateY(105%)}
+.hero-title .kt{display:inline}
+.hero-title .kw{display:inline-block;transform:translateY(112%) rotate(4deg);transform-origin:0 100%}
+.hero-noise{position:absolute;inset:0;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px}
+.hero-sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,246,232,0) 38%,rgba(255,246,232,.42) 50%,rgba(255,246,232,0) 62%);transform:translateX(-120%);will-change:transform}
+.hero-rule{position:absolute;left:var(--gut);width:min(34vw,460px);top:134px;height:1px;background:linear-gradient(90deg,var(--bronze) 0%,rgba(168,114,63,.35) 60%,rgba(168,114,63,0) 100%);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.hero-rule::before,.hero-rule::after{content:"";position:absolute;top:-3px;width:1px;height:7px;background:var(--bronze)}
+.hero-rule::before{left:0}.hero-rule::after{left:50%;opacity:.5}
+.rl-idx{font-style:normal;font-size:10px;letter-spacing:.24em;color:var(--muted);margin-bottom:6px}
+.ring-label .rl-idx b{font-family:var(--sans);font-size:10px;font-weight:600;color:var(--ink)}
 .hero-title em{color:var(--bronze)}
 .hero-side{max-width:360px;display:flex;flex-direction:column;gap:22px;padding-bottom:8px}
 .hero-lead{font-size:15px;color:#3c342d}
@@ -106,7 +114,7 @@ html.fine .cursor{display:block}
 .ring-label span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze)}
 .ring-label b{font-family:var(--serif);font-weight:400;font-size:24px}
 .ring-label.swap{opacity:0;transform:translateY(-6px)}
-.hero-hint{position:absolute;right:var(--gut);top:172px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);pointer-events:none;opacity:0}
+.hero-hint{position:absolute;right:var(--gut);top:196px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);pointer-events:none;opacity:0}
 
 /* ticker */
 .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;background:var(--bone)}
@@ -291,6 +299,7 @@ html.fine .cursor{display:block}
   #ring{height:52svh;bottom:auto;top:60px}
   .hero-grain{display:none}
   .hero-hint{display:none}
+  .hero-rule{display:none}
   .hero-eyebrow{top:84px;font-size:10px}
   .hero-copy{position:relative;left:auto;right:auto;bottom:auto;padding:0 var(--gut)}
   .hero-title .ln{white-space:normal}
@@ -352,7 +361,7 @@ html.fine .cursor{display:block}
 @media (max-width:950px) and (orientation:landscape) and (max-height:500px){
   .hero{height:100svh;min-height:320px;padding:0}
   #ring{top:0;height:100%}
-  .hero-grain{display:block;background:linear-gradient(180deg,rgba(236,230,220,0) 30%,rgba(236,230,220,.9) 68%,rgba(236,230,220,.97) 100%)}
+  .hero-grain{display:block;background:linear-gradient(180deg,rgba(236,230,220,0) 52%,rgba(236,230,220,.88) 76%,rgba(236,230,220,.97) 100%)}
   .hero-eyebrow{top:62px}
   .hero-copy{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;padding:0;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
   .hero-title{font-size:clamp(28px,9.5svh,44px)}
