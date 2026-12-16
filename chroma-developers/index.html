@@ -208,8 +208,7 @@ h2.rv.in{transform:none}
 .wlist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(44px,4vw,64px) clamp(22px,2.4vw,36px)}
 .wlist>.wc{grid-column:span 2}
 .wlist>.wc.lg h3{font-size:clamp(30px,2.8vw,42px)}
-.wlist>.wc.pr .ph{flex:1 1 auto;aspect-ratio:auto;min-height:200px}
-.wlist>.wc.pr .ph img{object-position:0% 50%}
+.wlist>.wc.pr .bd{margin-top:auto}
 .wlist>.wc.fw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,4vw,72px);padding:clamp(32px,3.4vw,52px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .wc.fw .bd{gap:14px}
 .wc.fw .n{font-size:24px;color:var(--gold)}
@@ -709,7 +708,7 @@ function layout(){fit();const v=[...wl.children].filter(c=>!c.hidden),cols=inner
   const RW=cols===3?[[2,2,2],[4,2],[6],[2,4]]:[[1,1],[1,1],[2]],sp=[];
   const rowOf=[];if(cols>1){let i=0,ri=0;while(i<v.length){let row=RW[ri++%RW.length];const left=v.length-i;if(left<row.length)row=cols===3?(left===1?[6]:[4,2]):[2];row.forEach(()=>rowOf.push(row));sp.push(...row);i+=row.length}}
   v.forEach((c,j)=>{const s=sp[j],full=cols===1?j%5===4:s===cols*(cols===3?2:1),lg=cols===3&&s===4;
-    // the normal card beside a wide one stretches its image so both captions end on the same line
+    // the normal card beside a wide one drops its caption to the foot of the row so both captions end on the same line
     c.classList.toggle('pr',cols===3&&s===2&&rowOf[j].includes(4));
     c.style.gridColumn=cols===1?'':(full?'1 / -1':'span '+s);c.classList.toggle('fw',full);c.classList.toggle('lg',lg);
     const im=c.querySelector('img');im.dataset.sizes=full?'(max-width:699px) 92vw, 58vw':lg?'(max-width:999px) 92vw, 62vw':'(max-width:999px) 46vw, 30vw';if(im.getAttribute('srcset'))im.sizes=im.dataset.sizes})}
