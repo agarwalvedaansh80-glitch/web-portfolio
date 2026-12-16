@@ -169,6 +169,11 @@
       "source": "/interface-ring",
       "destination": "/interface-ring/",
       "permanent": false
+    },
+    {
+      "source": "/dubai-tower",
+      "destination": "/dubai-tower/",
+      "permanent": false
     }
   ]
 }
