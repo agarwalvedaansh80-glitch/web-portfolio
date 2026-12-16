@@ -199,33 +199,32 @@ h2.rv.in{transform:none}
 .wstat span{display:block;padding-left:18px;border-left:1px solid var(--line2)}
 .chip sup{font-size:9.5px;font-weight:500;letter-spacing:.06em;color:var(--gold);margin-left:7px;position:relative;top:-.5em;vertical-align:baseline;line-height:0;opacity:.8;transition:opacity .6s var(--ease)}
 .chip[aria-pressed="true"] sup{opacity:1}
-.wbody{padding-top:clamp(24px,3vw,44px);transition:opacity .32s var(--ease),transform .32s var(--ease)}
-.wbody.out{opacity:0;transform:translate3d(0,14px,0)}
+.wbody{padding-top:clamp(24px,3vw,44px);transition:opacity .3s var(--ease)}
+.wbody.out{opacity:0}
 .wfeat{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,3.6vw,60px);margin-bottom:clamp(72px,8vw,128px)}
 .wfeat[hidden]{display:none}
 .wcol{display:flex;flex-direction:column;gap:clamp(48px,5.4vw,88px)}
-.wcol.b{padding-top:clamp(64px,9vw,150px);will-change:transform}
-.wlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(44px,4vw,64px) clamp(22px,2.4vw,36px)}
+.wcol.b{padding-top:clamp(64px,9vw,150px)}
+.wlist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(44px,4vw,64px) clamp(22px,2.4vw,36px)}
+.wlist>.wc{grid-column:span 2}
 .wsub{display:flex;align-items:center;gap:18px;margin-bottom:clamp(28px,3vw,40px);font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
 .wsub:after{content:"";flex:1;height:1px;background:var(--line)}
 .wsub[hidden]{display:none}
-.wc{position:relative;display:flex;flex-direction:column;gap:22px;color:var(--ink);perspective:1400px;opacity:0;transform:translate3d(0,40px,0);transition:opacity 1s var(--ease) var(--d,0s),transform 1.3s var(--slow) var(--d,0s)}
-.wc.in{opacity:1;transform:none}
+.wc{position:relative;display:flex;flex-direction:column;gap:22px;color:var(--ink);opacity:0;transition:opacity .7s var(--ease)}
+.wc.in{opacity:1}
 .wc[hidden]{display:none}
-.wc .ph{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#2b1236,#1c0c25 70%);outline:1px solid rgba(244,233,216,.1);outline-offset:-1px;transform-origin:50% 50%;transition:transform 1s var(--slow),outline-color .8s var(--ease),box-shadow 1s var(--ease);box-shadow:0 30px 60px -40px rgba(0,0,0,.7);will-change:transform}
-.wc:hover .ph{outline-color:rgba(221,178,115,.5);box-shadow:0 40px 80px -40px rgba(0,0,0,.85)}
-.wc .ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform:scale(1.001);transition:transform 1.6s var(--slow)}
-.wc:not(.f):hover .ph img{transform:scale(1.05)}
-.wc .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,9,28,0) 55%,rgba(20,9,28,.38));pointer-events:none}
-.wc.f .ph img{height:300%;object-fit:cover;object-position:50% 0;animation:wpan 15s cubic-bezier(.65,0,.35,1) infinite;animation-play-state:paused}
+.wc .ph{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#2b1236,#1c0c25 70%);outline:1px solid rgba(244,233,216,.1);outline-offset:-1px;transition:outline-color .8s var(--ease)}
+.wc:hover .ph{outline-color:rgba(221,178,115,.5)}
+.wc .ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.wc.f .ph img{height:300%;object-position:50% 0;animation:wpan 15s cubic-bezier(.65,0,.35,1) infinite;animation-play-state:paused}
 .wc.f.on .ph img{animation-play-state:running}
 @keyframes wpan{0%,16%{transform:translate3d(0,0,0)}30%,48%{transform:translate3d(0,-33.333%,0)}62%,82%{transform:translate3d(0,-66.666%,0)}96%,100%{transform:translate3d(0,0,0)}}
-.wc .live{position:absolute;z-index:2;left:16px;top:16px;display:inline-flex;align-items:center;gap:9px;padding:7px 12px 7px 10px;background:rgba(20,9,28,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(221,178,115,.3);font-size:9.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
-.wc .live i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:wdot 2.4s ease-in-out infinite}
-@keyframes wdot{50%{opacity:.25}}
 .wc .bd{display:flex;flex-direction:column;gap:10px}
-.wc .meta{display:flex;align-items:baseline;gap:14px;font-size:10px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.wc .meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;font-size:10px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
 .wc .n{font-family:var(--serif);font-size:16px;font-weight:400;letter-spacing:.04em;color:var(--mute)}
+.wc .live{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:9px;letter-spacing:.22em;color:var(--ink2)}
+.wc .live i{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.4;transition:opacity .6s var(--ease)}
+.wc.f.on .live i{opacity:1}
 .wc h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.2vw,32px);line-height:1.05;letter-spacing:-.005em;color:var(--ink)}
 .wc.f h3{font-size:clamp(34px,3.7vw,58px);line-height:1}
 .wc p{color:var(--mute);font-size:14px;font-weight:300;line-height:1.7;max-width:48ch}
@@ -233,19 +232,24 @@ h2.rv.in{transform:none}
 .wc .go{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;min-height:44px;font-size:10.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--ink2);transition:color .6s var(--ease)}
 .wc:hover .go{color:var(--gold)}
 .wc:hover .ar{width:30px}
+@media(hover:hover) and (pointer:fine){
+  .wc{perspective:1400px}
+  .wc .ph{transition:transform 1s var(--slow),outline-color .8s var(--ease)}
+  .wc:not(.f) .ph img{transition:transform 1.6s var(--slow)}
+  .wc:not(.f):hover .ph img{transform:scale(1.05)}
+}
 .wmore{display:flex;justify-content:center;margin-top:clamp(48px,5vw,80px)}
 .wmore[hidden]{display:none}
 .wmore .btn{min-width:240px}
-@media(max-width:999px){.wlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:999px){.wlist{grid-template-columns:repeat(2,minmax(0,1fr))}.wlist>.wc{grid-column:auto}}
 @media(max-width:699px){
   .wfeat{display:flex;flex-direction:column;gap:56px}
   .wcol{display:contents}
   .wcol.b{padding-top:0}
   .wlist{grid-template-columns:1fr;gap:48px}
   .wstat{margin-bottom:28px}
-  .wc .live{left:12px;top:12px}
 }
-@media(prefers-reduced-motion:reduce){.wc{opacity:1;transform:none;transition:none}.wc.f .ph img{animation:none}.wc .live i{animation:none}.wbody{transition:none}}
+@media(prefers-reduced-motion:reduce){.wc{opacity:1;transition:none}.wc.f .ph img{animation:none}.wbody{transition:none}}
 
 /* pricing */
 .pricing{background:var(--bg)}
@@ -623,9 +627,8 @@ const C={int:'Interiors',arc:'Architecture',viz:'3D visualization',fur:'Furnitur
 const W=[
  ["Halcyon Nimbus","Product launch in real time 3D. The earbud case opens, then splits into seven parts as you scroll.","brd","nimbus","https://halcyon-nimbus.vercel.app"],
  ["Ashraf Design","Luxury interior designer in Dubai. A 3D gallery of villas you drag through.","int","ashraf-design",B+"ashraf-design/"],
- ["Halfstep","Sneaker store with a 3D shoe you can turn and a fit finder.","brd","halfstep","https://halfstep-store.vercel.app"],
- ["Render Atelier","Architectural visualization studio. Renders that leave clients speechless.","viz","render-atelier",B+"render-atelier/"],
  ["Wolfgang Regner Architects","Luxury villa architecture in Dubai. Clarity, restraint, purpose.","arc","wolfgang-regner",B+"wolfgang-regner/"],
+ ["Render Atelier","Architectural visualization studio. Renders that leave clients speechless.","viz","render-atelier",B+"render-atelier/"],
  ["Sadaf Premium Interiors","Premium interiors, fit-out and bespoke furniture, all built in house.","int","sadaf-interiors",B+"sadaf-interiors/"],
  ["Sandeep Organics","B2B chemical importer with 84 products, a 3D molecule and a quote builder.","brd","sandeep","https://sandeep-organics-redesign.vercel.app"],
  ["RARE Design Hive","3D rendering for off-plan developments, made unforgettable.","viz","rare-design-hive",B+"rare-design-hive/"],
@@ -638,6 +641,7 @@ const W=[
  ["3MD Studio","3D visualization, architecture and interiors. A story in every image.","viz","3md-studio",B+"3md-studio/","50% 35%"],
  ["Kamelia Landscape Design","Contemporary landscapes, tailored to each villa.","lan","kamelia",B+"kamelia/"],
  ["Home Figures","A bespoke design house where furniture is a piece of art.","fur","homefigures",B+"homefigures/","50% 60%"],
+ ["Halfstep","Sneaker store with a 3D shoe you can turn and a fit finder.","brd","halfstep","https://halfstep-store.vercel.app"],
  ["Catch Design","Interior and architecture studio. Homes made for living in.","int","catch-design",B+"catch-design/"],
  ["DRProject","Villa architecture and interiors, shown project by project.","arc","drproject",B+"drproject/"],
  ["AKA Interiors","Design, fit-out and joinery under one roof, with before and after reveals.","int","aka-interiors",B+"aka-interiors/"],
@@ -665,20 +669,31 @@ const FN=4,CAP={all:'Sites live<br>across six fields',int:'Interior studios<br>l
 const cnt=k=>k==='all'?W.length:W.filter(w=>w[2]===k).length;
 fl.innerHTML=`<button class="chip" data-f="all" aria-pressed="true">All<sup>${cnt('all')}</sup></button>`+Object.keys(C).map(k=>`<button class="chip" data-f="${k}" aria-pressed="false">${C[k]}<sup>${cnt(k)}</sup></button>`).join('');
 // featured cards carry a three screen capture that glides down the page like a visitor scrolling
-const card=(w,n,f,hide,o)=>`<a class="wc${f?' f':''}" href="${w[4]}" target="_blank" rel="noopener"${hide?' hidden':''}${o?` style="order:${o}"`:''}><div class="ph">${f?'<span class="live" aria-hidden="true"><i></i>Live site</span>':''}<img src="img/work/${w[3]}${f?'-live':''}.webp" alt="${esc(w[0])} website" loading="lazy" decoding="async" width="1200" height="${f?2250:750}"></div><div class="bd"><span class="meta"><span class="n">${String(n).padStart(2,'0')}</span>${C[w[2]]}</span><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p><span class="go">Visit site <span class="ar" aria-hidden="true"></span></span></div></a>`;
-let cur='all',open=false,colB=null;
+const PHQ='(max-width:699px), (max-height:500px)',PH=matchMedia(PHQ);
+// phones always get the light files; wider screens pick by width and pixel density
+const card=(w,n,f,hide,o)=>{const k='img/work/'+w[3],alt=`${esc(w[0])} website`;
+  const ph=f?`<picture class="ph"><source media="${PHQ}" srcset="${k}-live-m.webp"><img src="${k}-live-l.webp" srcset="${k}-live-m.webp 700w, ${k}-live-l.webp 1100w, ${k}-live.webp 1600w" sizes="(max-width:999px) 48vw, 46vw" alt="${alt}" loading="lazy" decoding="async" width="1600" height="3000"></picture>`
+    :`<picture class="ph"><source media="${PHQ}" srcset="${k}-s.webp"><img src="${k}.webp" srcset="${k}-s.webp 700w, ${k}.webp 1200w" sizes="(max-width:999px) 46vw, 30vw" alt="${alt}" loading="lazy" decoding="async" width="1200" height="750"></picture>`;
+  return `<a class="wc${f?' f':''}" href="${w[4]}" target="_blank" rel="noopener"${hide?' hidden':''}${o?` style="order:${o}"`:''}>${ph}<div class="bd"><span class="meta"><span class="n">${String(n).padStart(2,'0')}</span>${C[w[2]]}${f?'<span class="live" aria-hidden="true"><i></i>Live</span>':''}</span><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p><span class="go">Visit site <span class="ar" aria-hidden="true"></span></span></div></a>`};
+let cur='all',open=false,colB=null,total=0;
 const lim=()=>innerWidth<700?6:9;
-const rio=RM?null:new IntersectionObserver(es=>{let k=0;es.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;el.style.setProperty('--d',(k++*.09).toFixed(2)+'s');el.classList.add('in');rio.unobserve(el)})},{threshold:.06,rootMargin:'0px 0px -5% 0px'});
-const lio=RM?null:new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle('on',x.isIntersecting)),{threshold:.35});
-function moreLabel(n){wm.innerHTML=open?'Show fewer':`Show all ${n} <span class="ar" aria-hidden="true"></span>`;wm.setAttribute('aria-expanded',open)}
+const rio=RM?null:new IntersectionObserver(es=>{let k=0;es.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;if(k&&!PH.matches)el.style.transitionDelay=(k*.08).toFixed(2)+'s';k++;el.classList.add('in');rio.unobserve(el)})},{threshold:.06,rootMargin:'0px 0px -5% 0px'});
+// live scroll: only the featured card most in view plays, so one moving layer at a time
+const ratio=new Map();
+const lio=RM?null:new IntersectionObserver(es=>{es.forEach(x=>ratio.set(x.target,x.isIntersecting?x.intersectionRatio:0));
+  let best=null,bv=.35;ratio.forEach((v,c)=>{if(v>bv){bv=v;best=c}});ratio.forEach((v,c)=>c.classList.toggle('on',c===best))},{threshold:[0,.2,.35,.5,.7,.9,1]});
+function moreLabel(){wm.innerHTML=open?'Show fewer':`Show all ${total} sites <span class="ar" aria-hidden="true"></span>`;wm.setAttribute('aria-expanded',open)}
+// fill the last row on wide screens: a short final row widens to half width cards instead of leaving a gap
+function balance(){const v=[...wl.children].filter(c=>!c.hidden);v.forEach(c=>c.style.gridColumn='');if(innerWidth<1000)return;
+  const r=v.length%3;if(r===2)v.slice(-2).forEach(c=>c.style.gridColumn='span 3');if(r===1&&v.length>=4)v.slice(-4).forEach(c=>c.style.gridColumn='span 3')}
 function render(){
   const all=cur==='all',items=W.filter(w=>all||w[2]===cur);
-  const feat=all?items.slice(0,FN):[],rest=all?items.slice(FN):items,L=lim();
-  wf.hidden=!all;ws.hidden=!all;
+  const feat=all?items.slice(0,FN):[],rest=all?items.slice(FN):items,L=lim();total=items.length;
+  wf.hidden=!all;ws.hidden=!all;ratio.clear();
   wf.innerHTML=all?`<div class="wcol a">${card(feat[0],1,1,0,1)}${card(feat[2],3,1,0,3)}</div><div class="wcol b">${card(feat[1],2,1,0,2)}${card(feat[3],4,1,0,4)}</div>`:'';
   colB=wf.querySelector('.wcol.b');
   wl.innerHTML=rest.map((w,j)=>card(w,(all?FN:0)+j+1,0,!open&&j>=L)).join('');
-  wmb.hidden=rest.length<=L;moreLabel(rest.length);
+  wmb.hidden=rest.length<=L;moreLabel();balance();
   wn.textContent=items.length;wcap.innerHTML=CAP[cur];
   wb.querySelectorAll('.wc').forEach(c=>{if(RM)c.classList.add('in');else rio.observe(c)});
   if(lio)wf.querySelectorAll('.wc.f').forEach(c=>lio.observe(c));
@@ -687,17 +702,22 @@ function render(){
 fl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.dataset.f===cur)return;cur=b.dataset.f;open=false;
   fl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
   if(RM){render();return}
-  wb.classList.add('out');setTimeout(()=>{render();requestAnimationFrame(()=>wb.classList.remove('out'))},320)});
+  wb.classList.add('out');setTimeout(()=>{render();requestAnimationFrame(()=>wb.classList.remove('out'))},300)});
 wm.addEventListener('click',()=>{open=!open;
-  if(open){wl.querySelectorAll('.wc[hidden]').forEach(c=>c.hidden=false);moreLabel(wl.children.length)}
-  else{const L=lim();[...wl.children].forEach((c,j)=>c.hidden=j>=L);moreLabel(wl.children.length);fl.scrollIntoView({block:'start'})}});
+  if(open){wl.querySelectorAll('.wc[hidden]').forEach(c=>c.hidden=false)}
+  else{const L=lim();[...wl.children].forEach((c,j)=>c.hidden=j>=L);
+    // land the filters fully below the fixed nav (ignoring any reveal offset still in flight)
+    fl.classList.add('in');const nb=document.getElementById('nav'),nh=nb?nb.getBoundingClientRect().bottom:0,ty=new DOMMatrix(getComputedStyle(fl).transform).m42;
+    scrollBy({top:fl.getBoundingClientRect().top-ty-nh-16,behavior:'instant'})}
+  moreLabel();balance()});
+let rT2=0;addEventListener('resize',()=>{clearTimeout(rT2);rT2=setTimeout(balance,150)});
 // gentle parallax: the right column of featured work drifts against the scroll (transform only, wide screens)
 let pq=false,pOn=false;
-function par(){pq=false;if(!colB)return;if(RM||innerWidth<700){colB.style.transform='';return}
+function par(){pq=false;if(!colB)return;if(RM||innerWidth<1000){colB.style.transform='';return}
   const r=wf.getBoundingClientRect();const p=(r.top+r.height/2-innerHeight/2)/innerHeight;colB.style.transform=`translate3d(0,${Math.max(-90,Math.min(90,p*80)).toFixed(1)}px,0)`}
 if(!RM){new IntersectionObserver(es=>{pOn=es[0].isIntersecting},{rootMargin:'120px 0px'}).observe(wf);
-  addEventListener('scroll',()=>{if(pOn&&!pq){pq=true;requestAnimationFrame(par)}},{passive:true});addEventListener('resize',par)}
-// soft tilt toward the pointer on mouse devices only
+  addEventListener('scroll',()=>{if(pOn&&!pq&&innerWidth>=1000){pq=true;requestAnimationFrame(par)}},{passive:true});addEventListener('resize',par)}
+// soft tilt toward the pointer on mouse devices only (nothing is set up on touch)
 if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){let tp=null,tx=0,ty=0,tq=false;
   wb.addEventListener('pointermove',e=>{const c=e.target.closest('.wc');if(!c)return;const ph=c.querySelector('.ph'),r=ph.getBoundingClientRect();
     if(tp&&tp!==ph)tp.style.transform='';tp=ph;tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;
