@@ -265,42 +265,56 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
 {
   const sec = $('#journey'), canvas = $('#jrGl'), fb = $('#jrFallback'), caps = $$('.jcap'), steps = $$('.jr-steps li'), bar = $('#jrBar');
   /* t: push target (image uv, y down). e: entry point aligned to the opening. pa: aspect of the opening that leads on. */
+  const PORTRAIT = innerHeight > innerWidth * 1.15;
+  /* w and p: wide and portrait files (portrait used on phones held upright).
+     t: push target, the opening the camera flies into (image uv, y down), tp for the portrait file.
+     pa: shape of that opening (width over height). arch: rounded top. */
   const STILLS = [
-    { n: 'tower-hero', t: [0.66, 0.72], e: [0.6, 0.55], pa: 0.62, arch: 1 },
-    { n: 'lobby', t: [0.465, 0.585], e: [0.5, 0.6], pa: 0.5, arch: 0 },
-    { n: 'living', t: [0.235, 0.53], e: [0.55, 0.55], pa: 0.56, arch: 0 },
-    { n: 'suite', t: [0.83, 0.5], e: [0.45, 0.5], pa: 1.25, arch: 0 },
-    { n: 'pool', t: [0.79, 0.52], e: [0.5, 0.45], pa: 1, arch: 0 }
+    { n: 'aerial', w: 'j-aerial-w', p: 'j-aerial-p', t: [0.66, 0.64], tp: [0.5, 0.68], pa: 0.62, arch: 0 },
+    { n: 'entrance', w: 'j-entrance-w', p: 'j-entrance-p', t: [0.5, 0.58], tp: [0.5, 0.6], pa: 0.62, arch: 0 },
+    { n: 'lobby', w: 'lobby', d: 'lobby', t: [0.465, 0.585], pa: 0.5, arch: 0 },
+    { n: 'liftlobby', w: 'j-liftlobby-w', p: 'j-liftlobby-p', t: [0.5, 0.53], tp: [0.5, 0.48], pa: 0.42, arch: 0 },
+    { n: 'lift', w: 'j-lift-w', p: 'j-lift-p', t: [0.55, 0.5], tp: [0.5, 0.45], pa: 0.62, arch: 0 },
+    { n: 'gallery', w: 'j-gallery-w', p: 'j-gallery-p', t: [0.48, 0.47], tp: [0.48, 0.42], pa: 0.75, arch: 0 },
+    { n: 'living', w: 'living', d: 'living', t: [0.235, 0.53], pa: 0.56, arch: 0 },
+    { n: 'suite2', w: 'j-suite2-w', p: 'j-suite2-p', t: [0.72, 0.45], tp: [0.4, 0.38], pa: 1.0, arch: 0 },
+    { n: 'threshold', w: 'j-threshold-w', p: 'j-threshold-p', t: [0.5, 0.42], tp: [0.5, 0.42], pa: 1.35, arch: 0 },
+    { n: 'pool', w: 'pool', d: 'pool', t: [0.79, 0.52], pa: 1, arch: 0 }
   ];
+  STILLS.forEach(s => {
+    const port = PORTRAIT && s.p;
+    s.file = `img/${port ? s.p : s.w}.webp`;
+    s.dep = `depth/${port ? s.p : (s.d || s.w)}.webp`;
+    if (port) s.t = s.tp;
+    s.e = s.t;
+  });
+  STILLS[2].e = [0.5, 0.6]; STILLS[6].e = [0.55, 0.55]; STILLS[9].e = [0.5, 0.45];
   const N = STILLS.length, TAIL = 0.55, SPAN = N - 1 + TAIL;
-  const IMG_A = 2000 / 1119;
   const FS = `precision highp float;varying vec2 vUv;
-uniform vec2 uRes;uniform float uImgA;uniform float uAmp;uniform vec2 uMouse;
+uniform vec2 uRes;uniform float uAA;uniform float uAB;uniform float uAmp;uniform vec2 uMouse;
 uniform ${S2D} uA;uniform ${S2D} uAD;uniform ${S2D} uB;uniform ${S2D} uBD;
 uniform vec2 uTA;uniform vec2 uEA;uniform float uZA;uniform float uPA;
 uniform vec2 uTB;uniform vec2 uEB;uniform float uZB;uniform float uPB;
 uniform float uRev;uniform vec2 uPortC;uniform float uPortA;uniform float uArch;uniform float uHasB;
-vec2 coverS(){float ca=uRes.x/uRes.y;return ca>uImgA?vec2(1.0,uImgA/ca):vec2(ca/uImgA,1.0);}
+vec2 coverS(float ia){float ca=uRes.x/uRes.y;return ca>ia?vec2(1.0,ia/ca):vec2(ca/ia,1.0);}
 /* screen uv -> image uv, cropped around focus f, zoomed about f, depth parallax */
-vec3 still(${S2D} col,${S2D} dep,vec2 uv,vec2 f,float z,float push){
-  vec2 s=coverS();vec2 o=(1.0-s)*f;vec2 b=uv*s+o;
+vec3 still(${S2D} col,${S2D} dep,vec2 uv,vec2 f,float z,float push,float ia){
+  vec2 s=coverS(ia);vec2 o=(1.0-s)*f;vec2 b=uv*s+o;
   vec2 p=f+(b-f)/z;
   float d=texture2D(dep,p).r;float k=1.0+push*uAmp*(d-0.4);
-  p=f+(b-f)/(z*k);
-  d=texture2D(dep,p).r;k=1.0+push*uAmp*(d-0.4);
-  p=f+(b-f)/(z*k)+uMouse*(d-0.45)*0.008;
+  p=f+(b-f)/(z*k)+uMouse*(d-0.45)*0.004;
   return texture2D(col,clamp(p,0.001,0.999)).rgb;
 }
 float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}
 void main(){
   vec2 uv=vUv;float ca=uRes.x/uRes.y;
   vec2 tA=vec2(uTA.x,1.0-uTA.y);
-  vec3 a=still(uA,uAD,uv,tA,uZA,uPA);
+  vec3 a=still(uA,uAD,uv,tA,uZA,uPA,uAA);
   vec3 col=a;
   if(uHasB>0.5&&uRev>0.0){
     /* the opening: centred on the push target, grows until it is the whole screen */
     vec2 c=mix(tA,uPortC,smoothstep(0.0,1.0,uRev));
-    float h=uRev*uRev*1.6;
+    float h=mix(0.07,1.75,uRev*uRev);
     vec2 q=(uv-c)*vec2(ca,1.0);
     vec2 hb=vec2(h*uPortA*0.5,h*0.5);
     float rr=uArch>0.5?hb.x:0.012*h;
@@ -312,17 +326,18 @@ void main(){
     /* the next room, its entry point aligned to the opening, settles as the opening fills the screen */
     vec2 eB=vec2(uEB.x,1.0-uEB.y);
     vec2 sh=(c-eB)*(1.0-smoothstep(0.0,1.0,uRev));
-    vec3 b=still(uB,uBD,uv-sh*0.6,eB,uZB,uPB);
-    float band=exp(-pow(d/(0.03+0.05*uRev),2.0));
-    a*=1.0-0.45*smoothstep(0.0,0.8,uRev);
+    vec3 b=still(uB,uBD,uv-sh*0.6,eB,uZB,uPB,uAB);
+    float glow=exp(-pow(max(d,0.0)/(0.012+0.03*uRev),2.0));
+    inside*=smoothstep(0.0,0.14,uRev);
+    a*=1.0-0.3*smoothstep(0.2,0.9,uRev);
     col=mix(a,b,inside);
-    col*=1.0-0.82*band*(1.0-smoothstep(0.85,1.0,uRev));
+    col+=vec3(1.0,0.8,0.52)*glow*0.42*smoothstep(0.0,0.1,uRev)*(1.0-smoothstep(0.75,1.0,uRev));
   }
   float vig=length((uv-0.5)*vec2(1.0,0.85));
   col*=1.0-0.3*smoothstep(0.35,0.95,vig);
   gl_FragColor=vec4(col,1.0);
 }`;
-  let gl = null, prog = null, loc = {}, tex = [], dtex = [], ok = false, lost = false;
+  let gl = null, prog = null, loc = {}, tex = [], dtex = [], asp = [], ok = false, lost = false;
   let target = 0, cur = 0, raf = 0, inView = false, capK = -1, q = 0, W = 0, H = 0;
   const levels = (SOFT ? [0.6, 0.45, 0.34] : [1, 0.85, 0.72, 0.6].map(k => Math.max(0.55, Math.min(devicePixelRatio || 1, DPR_CAP) * k)));
   let acc = 0, nfr = 0, tPrev = 0;
@@ -337,7 +352,7 @@ void main(){
     const s = state(f), k = clamp(s.i + (s.i < N - 1 && s.u > 0.78 ? 1 : 0), 0, N - 1);
     if (k === capK) return; capK = k;
     caps.forEach((c, i) => c.classList.toggle('on', i === k)); steps.forEach((c, i) => c.classList.toggle('on', i === k));
-    if (!ok) fb.src = `img/${STILLS[k].n}${PHONE_W ? '-l' : ''}.webp`;
+    if (!ok) fb.src = STILLS[k].file;
   };
   function size() {
     const d = levels[q], w = canvas.clientWidth, h = canvas.clientHeight;
@@ -352,11 +367,11 @@ void main(){
     const last = s.i === N - 1;
     /* camera push: steady at first, accelerating into the opening */
     const u = s.u;
-    const zMax = PHONE_W ? 1.75 : 2.1;
+    const zMax = PHONE_W ? 1.55 : 1.8;
     const zA = last ? 1 + 0.35 * clamp(u / TAIL, 0, 1) : 1 + (zMax - 1) * (0.45 * u + 0.55 * u * u);
     const rev = last ? 0 : easeIn(clamp((u - 0.5) / 0.5, 0, 1));
     gl.viewport(0, 0, W, H);
-    gl.uniform2f(loc.uRes, W, H); gl.uniform1f(loc.uImgA, IMG_A); gl.uniform1f(loc.uAmp, 0.38);
+    gl.uniform2f(loc.uRes, W, H); gl.uniform1f(loc.uAA, asp[s.i]); gl.uniform1f(loc.uAB, asp[Math.min(s.i + 1, N - 1)]); gl.uniform1f(loc.uAmp, 0.12);
     gl.uniform2f(loc.uMouse, mouse.x, mouse.y);
     gl.uniform2f(loc.uTA, A.t[0], A.t[1]); gl.uniform2f(loc.uEA, A.e[0], A.e[1]); gl.uniform1f(loc.uZA, zA); gl.uniform1f(loc.uPA, last ? clamp(u / TAIL, 0, 1) : u);
     gl.uniform2f(loc.uTB, B.t[0], B.t[1]); gl.uniform2f(loc.uEB, B.e[0], B.e[1]); gl.uniform1f(loc.uZB, 1.0); gl.uniform1f(loc.uPB, 0.0);
@@ -384,14 +399,15 @@ void main(){
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    loc = {}; ['uRes', 'uImgA', 'uAmp', 'uMouse', 'uA', 'uAD', 'uB', 'uBD', 'uTA', 'uEA', 'uZA', 'uPA', 'uTB', 'uEB', 'uZB', 'uPB', 'uRev', 'uPortC', 'uPortA', 'uArch', 'uHasB'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
+    loc = {}; ['uRes', 'uAA', 'uAB', 'uAmp', 'uMouse', 'uA', 'uAD', 'uB', 'uBD', 'uTA', 'uEA', 'uZA', 'uPA', 'uTB', 'uEB', 'uZB', 'uPB', 'uRev', 'uPortC', 'uPortA', 'uArch', 'uHasB'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
   }
   let bms = null, booting = false;
   async function boot() {
     if (booting || REDUCED) return; booting = true;
     try {
       /* fetch and decode everything well before the section arrives, then upload one texture per idle slot */
-      bms = await Promise.all(STILLS.map(async s => [await fetchBitmap(`img/${s.n}.webp`), await fetchBitmap(`depth/${s.n}.webp`)]));
+      bms = await Promise.all(STILLS.map(async s => [await fetchBitmap(s.file), await fetchBitmap(s.dep)]));
+      bms.forEach((b, i) => { asp[i] = b[0].src.width / b[0].src.height; });
       init();
       for (let i = 0; i < N; i++) {
         await new Promise(r => idle(r));
@@ -416,9 +432,9 @@ void main(){
    ================================================================= */
 {
   const sec = $('#gallery'), canvas = $('#ringGl'), stage = $('#ringStage'), labN = $('#rlN'), labK = $('#rlK');
-  const PANELS = $$('.ring-data li').map(li => ({ f: li.dataset.f, k: li.dataset.k, n: li.dataset.n }));
+  const PANELS = $$('.ring-data li').map(li => ({ src: li.dataset.src, big: li.dataset.big, k: li.dataset.k, n: li.dataset.n }));
   const N = PANELS.length, TAU = Math.PI * 2;
-  const PW = 1.7, PH = 2.2, GAP = 0.55, R = N * (PW + GAP) / TAU, ARC = PW / R, SEG = 32;
+  const PW = 1.3, PH = 1.72, GAP = 0.2, R = N * (PW + GAP) / TAU, ARC = PW / R, SEG = 32;
   const VSR = `attribute vec2 aL;uniform float uTh;uniform float uRot;uniform float uR;uniform float uArc;uniform float uPH;uniform float uTilt;uniform float uCam;uniform float uY;uniform vec2 uProj;
 varying vec2 vUv;varying float vFace;
 void main(){vUv=aL+0.5;float an=uTh-uRot+aL.x*uArc;vec3 p=vec3(sin(an)*uR,aL.y*uPH,cos(an)*uR);vFace=cos(an);
@@ -427,7 +443,7 @@ void main(){vUv=aL+0.5;float an=uTh-uRot+aL.x*uArc;vec3 p=vec3(sin(an)*uR,aL.y*u
   const FSR = `precision highp float;varying vec2 vUv;varying float vFace;uniform ${S2D} uT;uniform float uImgA;uniform float uPA;uniform float uFront;uniform vec2 uPx;
 void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vUv-0.5)*s+0.5;
   vec3 c=texture2D(uT,uv).rgb;float f=smoothstep(-0.2,0.85,vFace);
-  c*=gl_FrontFacing?mix(0.22,1.0,f):0.14;
+  c*=gl_FrontFacing?mix(0.3,1.0,f):0.3;
   vec2 q=abs(vUv-0.5)*uPx;vec2 b=uPx*0.5;float r=uPx.y*0.012;vec2 k=q-b+r;float d=length(max(k,0.0))+min(max(k.x,k.y),0.0)-r;
   float a=1.0-smoothstep(-1.0,0.5,d);
   float edge=(1.0-smoothstep(0.0,1.6,abs(d+1.0)))*uFront;
@@ -440,8 +456,8 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight; W = Math.round(w * dpr); H = Math.round(h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    const a = w / h, fov = (a < 0.8 ? 66 : a < 1.3 ? 52 : 44) * Math.PI / 180, f = 1 / Math.tan(fov / 2);
-    proj = [f / a, f]; cam = R + (a < 0.8 ? 4.6 : a < 1.3 ? 4.4 : 4.9); tilt = 0.26; yOff = a < 0.8 ? 0.5 : 0.62;
+    const a = w / h, fov = (a < 0.8 ? 60 : a < 1.3 ? 46 : 38) * Math.PI / 180, f = 1 / Math.tan(fov / 2);
+    proj = [f / a, f]; cam = R + (a < 0.8 ? 3.5 : a < 1.3 ? 4.6 : 5.4); tilt = 0.2; yOff = a < 0.8 ? 0.5 : 0.62;
   }
   /* project a point on the wheel to screen pixels (same maths as the shader) */
   function toScreen(an, y) {
@@ -508,7 +524,7 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
     try {
       init();
       for (let i = 0; i < N; i++) {
-        const bm = await fetchBitmap(`img/${PANELS[i].f}-l.webp`);
+        const bm = await fetchBitmap(PANELS[i].src);
         await new Promise(r => idle(r));
         tex[i] = glTex(gl, bm, isGL2); tex[i]._a = bm.src.width / bm.src.height;
         if (i === 0) { ok = true; canvas.classList.add('on'); }
@@ -532,7 +548,7 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(front); } if (e.key === 'ArrowLeft') va -= 1.2; if (e.key === 'ArrowRight') va += 1.2; });
   scrollHooks.push(() => { const d = scrollY - lastY; lastY = scrollY; if (inView && !drag && !REDUCED) va = clamp(va + d * 0.0011, -2.2, 2.2); });
   addEventListener('resize', () => { if (ok) draw(); });
-  new IntersectionObserver(es => { if (es[0].isIntersecting) boot(); }, { rootMargin: '150% 0px' }).observe(sec);
+  new IntersectionObserver(es => { if (es[0].isIntersecting) boot(); }, { rootMargin: '350% 0px' }).observe(sec);
   new IntersectionObserver(es => { inView = es[0].isIntersecting; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '40px 0px' }).observe(sec);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { inView = false; } else { const r = sec.getBoundingClientRect(); inView = r.bottom > 0 && r.top < innerHeight; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); } });
 
@@ -540,10 +556,10 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   const lb = $('#lb'), lbImg = $('#lbImg'), lbK = $('#lbK'), lbN = $('#lbN');
   let lbI = 0, lastFocus = null;
   function show(i) {
-    lbI = (i + N) % N; const p = PANELS[lbI];
+    lbI = (i + N) % N; const p = PANELS[lbI]; resetZoom();
     lbImg.classList.remove('in');
     lbImg.onload = () => lbImg.classList.add('in');
-    lbImg.src = `img/${p.f}${PHONE_W && !(devicePixelRatio >= 2.5) ? '-l' : ''}.webp`; lbImg.alt = p.n;
+    lbImg.src = PHONE_W && !(devicePixelRatio >= 2.5) ? p.src : p.big; lbImg.alt = p.n;
     lbK.textContent = p.k; lbN.textContent = p.n;
   }
   function openView(i) {
@@ -560,8 +576,27 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   $('#lbNext').addEventListener('click', () => show(lbI + 1));
   lb.addEventListener('click', e => { if (e.target === lb) closeView(); });
   addEventListener('keydown', e => { if (lb.hidden) return; if (e.key === 'Escape') closeView(); if (e.key === 'ArrowLeft') show(lbI - 1); if (e.key === 'ArrowRight') show(lbI + 1); });
-  let sx = 0; lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(lbI + (dx < 0 ? 1 : -1)); }, { passive: true });
+  /* pinch to zoom, drag to pan when zoomed, swipe to change photo, double tap to toggle zoom */
+  const zs = { s: 1, x: 0, y: 0 }, pts = new Map();
+  let pinch0 = 0, s0 = 1, swipeX = 0, lastTap = 0;
+  const apply = () => { lbImg.style.transform = zs.s > 1.001 ? `translate3d(${zs.x}px,${zs.y}px,0) scale(${zs.s})` : ''; };
+  const resetZoom = () => { zs.s = 1; zs.x = 0; zs.y = 0; apply(); };
+  lbImg.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); lbImg.setPointerCapture(e.pointerId);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); s0 = zs.s; }
+    if (pts.size === 1) { swipeX = e.clientX; const now = performance.now(); if (now - lastTap < 300) { zs.s > 1 ? resetZoom() : (zs.s = 2.2, apply()); } lastTap = now; }
+  });
+  lbImg.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; zs.s = clamp(s0 * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, pinch0), 1, 4); apply(); }
+    else if (zs.s > 1) { zs.x += dx; zs.y += dy; apply(); }
+  });
+  const up = e => {
+    if (pts.size === 1 && zs.s <= 1.001) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 50) show(lbI + (dx < 0 ? 1 : -1)); }
+    pts.delete(e.pointerId); if (zs.s < 1.02) resetZoom();
+  };
+  lbImg.addEventListener('pointerup', up); lbImg.addEventListener('pointercancel', up);
 }
 
 /* =================================================================
