@@ -56,30 +56,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
 $$('.reveal,.reveal-img').forEach(el => io.observe(el));
 
-/* ---------- scroll driven bits (parallax, nav, story captions) ---------- */
+/* ---------- scroll driven bits (parallax, nav) ---------- */
 const parEls = $$('[data-par]');
-const story = $('#sky'), storyStage = $('#storyStage'), caps = $$('.scap'), fbImgs = $$('.story-fallback img'), storyN = $('#storyN');
-let storyP = 0, storyIdx = -1;
-function storyState() {
-  const f = clamp((storyP - 0.04) / 0.9 * 2, 0, 2);
-  const i = Math.min(Math.floor(f), 1), local = f - i;
-  const m = f >= 2 ? 1 : sstep(0.4, 0.9, local);
-  return { i, m, idx: m > 0.5 ? i + 1 : i };
-}
+const scrollHooks = [];
 let scrollQueued = false;
 function onScroll() {
   scrollQueued = false;
   const vh = innerHeight;
   nav.classList.toggle('solid', scrollY > 30);
-  const r = story.getBoundingClientRect();
-  storyP = clamp(-r.top / (r.height - vh), 0, 1);
-  const st = storyState();
-  if (st.idx !== storyIdx) {
-    storyIdx = st.idx;
-    caps.forEach((c, k) => c.classList.toggle('on', k === st.idx));
-    fbImgs.forEach((c, k) => c.classList.toggle('on', k === st.idx));
-    storyN.textContent = '0' + (st.idx + 1);
-  }
   if (!REDUCED) for (const el of parEls) {
     const b = el.parentElement.getBoundingClientRect();
     if (b.bottom < -50 || b.top > vh + 50) continue;
@@ -87,13 +71,14 @@ function onScroll() {
     el.style.transform = `translate3d(0,${(t * -9).toFixed(2)}%,0)`;
   }
   heroScroll = clamp(scrollY / Math.max(1, vh), 0, 1);
+  for (const f of scrollHooks) f(vh);
 }
 let heroScroll = 0;
 addEventListener('scroll', () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
 /* =================================================================
-   WebGL: full screen image shaders (hero depth and light, story liquid transitions)
+   WebGL: full screen hero shader (depth parallax and light sweep)
    ================================================================= */
 const S2D = 'sam' + 'pler2D';
 const VS = 'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}';
@@ -129,25 +114,7 @@ void main(){
   col*=smoothstep(0.0,0.55,uReveal)*(1.0-0.5*uScroll);
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
 }`;
-const STORY_FS = COMMON + `uniform ${S2D} uA;uniform ${S2D} uB;uniform float uImgA;uniform float uProg;
-void main(){
-  float ca=uRes.x/uRes.y;
-  vec2 q=vUv*vec2(ca,1.0);
-  float n=fbm(q*2.0+vec2(uTime*0.03,0.0));
-  float n2=fbm(q*2.0+7.3);
-  float m=smoothstep(n-0.09,n+0.09,uProg*1.25-0.12);
-  vec2 dir=vec2(n-0.5,n2-0.5);
-  vec2 ua=coverUv(vUv,uImgA,vec2(0.5),1.04+0.05*uProg)+dir*0.07*m;
-  vec2 ub=coverUv(vUv,uImgA,vec2(0.5),1.12-0.08*uProg)-dir*0.07*(1.0-m);
-  vec3 a=texture2D(uA,ua).rgb,b=texture2D(uB,ub).rgb;
-  vec3 col=mix(a,b,m);
-  float edge=1.0-abs(m*2.0-1.0);
-  col+=edge*edge*vec3(1.0,0.8,0.55)*0.12;
-  col=mix(col,col*vec3(1.04,0.99,0.93),0.5);
-  float vig=length((vUv-0.5)*vec2(1.0,0.85));
-  col*=1.0-0.28*smoothstep(0.35,0.9,vig);
-  gl_FragColor=vec4(col,1.0);
-}`;
+
 
 function loadImg(src) {
   return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
@@ -233,7 +200,7 @@ function makeStage(canvas, fs, texNames, setUniforms, opts) {
 /* hero */
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 if (FINE) addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
-let heroStage = null, storyStageGL = null;
+let heroStage = null;
 function heroFocus() { return innerWidth / innerHeight < 0.8 ? [0.8, 0.5] : [0.72, 0.5]; }
 const heroImgEl = $('.hero-img');
 function readyWhenImg() { if (heroImgEl.complete) ready(); else heroImgEl.addEventListener('load', ready, { once: true }); heroImgEl.addEventListener('error', ready, { once: true }); }
@@ -253,66 +220,153 @@ if (!REDUCED) {
   /* compile the hero shader once the opening screen has gone, so the opening stays light */
   if (revealed) heroStage.boot(); else addEventListener('qamira-reveal', () => setTimeout(() => heroStage.boot(), 60), { once: true });
 
-  const sCanvas = $('#storyGl');
-  storyStageGL = makeStage(sCanvas, STORY_FS, ['tower-aerial', 'living', 'suite'], (gl, st) => {
-    const s = storyState();
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.tex[s.i]); gl.uniform1i(st.loc.uA, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, st.tex[s.i + 1]); gl.uniform1i(st.loc.uB, 1);
-    gl.uniform1f(st.loc.uProg, s.m);
-  }, { observe: storyStage, onReady: () => storyStage.classList.add('gl-ok') });
-  /* load story textures once the hero is settled, so the opening stays light */
-  let storyBooted = false;
-  const bootStory = () => { if (storyBooted) return; storyBooted = true; storyStageGL.boot(); };
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { bootStory(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(story);
   document.addEventListener('visibilitychange', () => {
-    for (const s of [heroStage, storyStageGL]) document.hidden ? s.stop() : s.start();
+    document.hidden ? heroStage.stop() : heroStage.start();
   });
 } else {
   readyWhenImg();
 }
-/* ---------- walkthrough: scroll scrubbed on desktop, autoplay in view on touch ---------- */
+/* =================================================================
+   INTO QAMIRA: one continuous camera flight, marina to pool terrace.
+   Pure scale and opacity on composited layers: never warps, never morphs.
+   ================================================================= */
 {
-  const walk = $('#walk'), vid = $('#walkVid'), wcaps = $$('.wcap'), steps = $$('.walk-steps li'), wbar = $('#walkBar');
-  const SCRUB = FINE && !REDUCED && innerWidth >= 900;
-  if (SCRUB) document.documentElement.classList.add('scrub');
-  if (REDUCED) vid.controls = true;
-  else vid.loop = !SCRUB;
-  let loaded = false, inView = false, cur = 0, raf = 0, capK = -1;
-  const loadVid = () => {
+  const sec = $('#journey'), frames = $$('.jr-frame'), caps = $$('.jcap'), steps = $$('.jr-steps li'), bar = $('#jrBar'), flash = $('#jrFlash');
+  const N = frames.length, SPAN = N - 1 + 0.45;
+  frames.forEach(fr => {
+    const img = fr.firstElementChild, o = `${fr.dataset.fx}% ${fr.dataset.fy}%`;
+    img.style.objectPosition = o; img.style.transformOrigin = o;
+  });
+  let loaded = false;
+  const load = () => {
     if (loaded) return; loaded = true;
-    vid.preload = SCRUB ? 'auto' : 'metadata';
-    vid.src = SCRUB ? vid.dataset.hd : vid.dataset.sd;
-    vid.load();
+    frames.forEach(fr => {
+      const img = fr.firstElementChild; img.sizes = img.dataset.sizes; img.srcset = img.dataset.srcset; img.src = img.dataset.src;
+      /* decode off the main thread ahead of time, so the first zoom into each room never stalls */
+      if (img.decode) img.decode().catch(() => {});
+    });
   };
-  const setCaps = t => {
-    let k = wcaps.findIndex(c => t >= +c.dataset.a && t < +c.dataset.b); if (k < 0) k = 0;
-    if (k === capK) return; capK = k;
-    wcaps.forEach((c, i) => c.classList.toggle('on', i === k));
-    steps.forEach((x, i) => x.classList.toggle('on', i === k));
+  let target = 0, cur = -1, raf = 0, inView = false, capK = -1;
+  const read = vh => { const r = sec.getBoundingClientRect(); target = clamp(-r.top / Math.max(1, r.height - vh), 0, 1) * SPAN; };
+  const render = f => {
+    for (let i = 0; i < N; i++) {
+      const fr = frames[i], img = fr.firstElementChild, d = f - i;
+      const vis = d >= -0.56 && d <= 1.001;
+      if (fr._v !== vis) { fr._v = vis; fr.style.visibility = vis ? 'visible' : 'hidden'; }
+      if (!vis) continue;
+      let sc, op = 1;
+      if (d <= 0.45 || i === N - 1) sc = 1 + 0.16 * (Math.min(d, 0.45) + 0.55);
+      else { const e = (d - 0.45) / 0.55; sc = 1.16 * (1 + 1.9 * e * e); op = 1 - sstep(0.1, 0.92, e); }
+      img.style.transform = `translate3d(0,0,0) scale(${sc.toFixed(4)})`;
+      fr.style.opacity = op.toFixed(3);
+    }
+    const fi = Math.floor(f), d = f - fi;
+    const e = (d > 0.45 && fi < N - 1) ? (d - 0.45) / 0.55 : 0;
+    flash.style.opacity = (Math.sin(Math.PI * e) * 0.42).toFixed(3);
+    const k = clamp(Math.floor(f + 0.25), 0, N - 1);
+    if (k !== capK) { capK = k; caps.forEach((c, i) => c.classList.toggle('on', i === k)); steps.forEach((c, i) => c.classList.toggle('on', i === k)); }
+    bar.style.transform = `scaleX(${(f / SPAN).toFixed(4)})`;
   };
-  setCaps(0);
-  vid.addEventListener('loadeddata', () => { vid.classList.add('on'); if (!SCRUB && inView && !REDUCED) vid.play().catch(() => {}); });
-  const walkP = () => { const r = walk.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); };
   const tick = () => {
-    raf = 0; if (!inView) return;
-    const d = vid.duration || 20, target = walkP() * (d - 0.06);
-    cur += (target - cur) * 0.14; if (Math.abs(target - cur) < 0.003) cur = target;
-    if (vid.readyState >= 2 && !vid.seeking && Math.abs(vid.currentTime - cur) > 0.015) vid.currentTime = cur;
-    setCaps(cur); wbar.style.transform = `scaleX(${(cur / d).toFixed(4)})`;
-    if (cur !== target || vid.seeking) raf = requestAnimationFrame(tick);
+    raf = 0;
+    if (cur < 0 || REDUCED) cur = target; else cur += (target - cur) * 0.13;
+    if (Math.abs(target - cur) < 0.0006) cur = target;
+    render(cur);
+    if (cur !== target && inView) raf = requestAnimationFrame(tick);
   };
-  if (SCRUB) {
-    addEventListener('scroll', () => { if (inView && !raf) raf = requestAnimationFrame(tick); }, { passive: true });
-    vid.addEventListener('seeked', () => { if (inView && !raf) raf = requestAnimationFrame(tick); });
-  } else {
-    vid.addEventListener('timeupdate', () => { const d = vid.duration || 20; setCaps(vid.currentTime); wbar.style.transform = `scaleX(${(vid.currentTime / d).toFixed(4)})`; });
-  }
-  new IntersectionObserver(es => { if (es[0].isIntersecting) loadVid(); }, { rootMargin: '100% 0px' }).observe(walk);
-  new IntersectionObserver(es => {
-    inView = es[0].isIntersecting;
-    if (SCRUB) { if (inView && !raf) raf = requestAnimationFrame(tick); }
-    else if (!REDUCED) { if (inView && !document.hidden) { loadVid(); const pr = vid.play(); if (pr) pr.catch(() => {}); } else vid.pause(); }
-  }, { threshold: 0.15 }).observe(walk);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (inView && !SCRUB && !REDUCED && vid.readyState >= 2) vid.play().catch(() => {}); });
+  scrollHooks.push(vh => { if (!inView) return; read(vh); if (!raf) raf = requestAnimationFrame(tick); });
+  new IntersectionObserver(es => { if (es[0].isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
+  new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) { read(innerHeight); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '80px 0px' }).observe(sec);
+  read(innerHeight); cur = target; render(cur);
+}
+
+/* =================================================================
+   THE RING: rotating 3D wheel of the residence photographs
+   ================================================================= */
+{
+  const sec = $('#gallery'), stage = $('#ringStage'), ring = $('#ring3d'), panels = $$('.rp', ring), labN = $('#rlN'), labK = $('#rlK');
+  const shades = panels.map(p => $('.rp-shade', p));
+  const N = panels.length, TAU = Math.PI * 2;
+  let R = 0, a = 0, va = 0, drag = false, lastX = 0, lastT = 0, moved = 0, inView = false, raf = 0, front = -1, lastY = scrollY, tPrev = 0;
+  const layout = () => {
+    const W = panels[0].offsetWidth, gap = innerWidth < 640 ? 14 : 28;
+    R = Math.round(N * (W + gap) / TAU);
+    panels.forEach((p, i) => { p.style.transform = `rotateY(${(i * 360 / N).toFixed(3)}deg) translateZ(${R}px)`; });
+  };
+  layout(); addEventListener('resize', layout);
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { panels.forEach(p => { const im = p.firstElementChild; im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); o.disconnect(); } }, { rootMargin: '120% 0px' }).observe(sec);
+  const draw = () => {
+    ring.style.transform = `translateZ(${-R}px) rotateX(-11deg) rotateY(${(-a * 180 / Math.PI).toFixed(3)}deg)`;
+    let best = 0, bd = 9;
+    for (let i = 0; i < N; i++) {
+      const th = i * TAU / N - a, c = Math.cos(th);
+      shades[i].style.opacity = (0.78 * (1 - c) / 2).toFixed(3);
+      const dd = Math.abs(Math.atan2(Math.sin(th), c)); if (dd < bd) { bd = dd; best = i; }
+    }
+    if (best !== front) { front = best; panels.forEach((p, i) => p.classList.toggle('front', i === best)); labK.textContent = panels[best].dataset.k; labN.textContent = panels[best].dataset.n; }
+  };
+  const tick = now => {
+    raf = 0; if (!inView) return;
+    const dt = Math.min(0.05, tPrev ? (now - tPrev) / 1000 : 0.016); tPrev = now;
+    if (!drag) { a += ((REDUCED ? 0 : 0.1) + va) * dt; va *= Math.pow(0.06, dt); }
+    draw();
+    raf = requestAnimationFrame(tick);
+  };
+  stage.addEventListener('pointerdown', e => { drag = true; moved = 0; lastX = e.clientX; lastT = performance.now(); va = 0; stage.setPointerCapture(e.pointerId); stage.classList.add('grab'); });
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const now = performance.now(), dx = e.clientX - lastX, dts = Math.max(0.008, (now - lastT) / 1000);
+    lastX = e.clientX; lastT = now; moved += Math.abs(dx);
+    a -= dx / R; va = clamp((-dx / R) / dts, -4, 4);
+    if (!raf && inView) draw();
+  });
+  const end = () => { drag = false; stage.classList.remove('grab'); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  scrollHooks.push(() => { const d = scrollY - lastY; lastY = scrollY; if (inView && !drag && !REDUCED) va = clamp(va + d * 0.0012, -2.5, 2.5); });
+  new IntersectionObserver(es => { inView = es[0].isIntersecting; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '60px 0px' }).observe(sec);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { inView = false; } else { const r = sec.getBoundingClientRect(); inView = r.bottom > 0 && r.top < innerHeight; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); } });
+  draw();
+}
+
+/* =================================================================
+   FLOWING STRIP: two rows of photographs that drift and speed up with scroll
+   ================================================================= */
+{
+  const sec = $('#strip'), rows = $$('.strip-track', sec);
+  const st = rows.map((el, i) => ({ el, x: 0, w: 0, dir: i % 2 ? 1 : -1 }));
+  const measure = () => st.forEach(o => { o.w = o.el.scrollWidth / 2; if (o.dir > 0) o.x = -o.w; });
+  addEventListener('load', measure); addEventListener('resize', measure); measure();
+  let inView = false, raf = 0, last = 0, boost = 0, lastY = scrollY;
+  scrollHooks.push(() => { const d = scrollY - lastY; lastY = scrollY; boost = clamp(boost + Math.abs(d) * 0.5, 0, 700); });
+  const tick = now => {
+    raf = 0; if (!inView) return;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    const sp = (REDUCED ? 0 : 34) + boost; boost *= Math.pow(0.08, dt);
+    for (const o of st) {
+      if (!o.w) continue;
+      o.x += o.dir * sp * dt;
+      if (o.x < -o.w) o.x += o.w; else if (o.x > 0) o.x -= o.w;
+      o.el.style.transform = `translate3d(${o.x.toFixed(1)}px,0,0)`;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(es => { inView = es[0].isIntersecting; last = 0; if (inView) { if (!st[0].w) measure(); if (!raf) raf = requestAnimationFrame(tick); } }).observe(sec);
+}
+
+/* =================================================================
+   ARCH ZOOM: the pool opens from an arched window to full screen
+   ================================================================= */
+{
+  const wrap = $('#poolZoom'), frame = $('#poolFrame'), img = $('img', frame), txt = $('#poolTxt');
+  const upd = vh => {
+    const r = wrap.getBoundingClientRect(); if (r.bottom < -10 || r.top > vh + 10) return;
+    const p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), e = REDUCED ? 1 : sstep(0, 0.8, p);
+    const narrow = innerWidth < 640, ix = (1 - e) * (narrow ? 9 : 22), iy = (1 - e) * (narrow ? 16 : 14), rr = (1 - e) * 600;
+    frame.style.clipPath = `inset(${iy.toFixed(2)}% ${ix.toFixed(2)}% ${iy.toFixed(2)}% ${ix.toFixed(2)}% round ${rr.toFixed(0)}px ${rr.toFixed(0)}px 6px 6px)`;
+    img.style.transform = `translate3d(0,0,0) scale(${(1.22 - 0.22 * e).toFixed(4)})`;
+    txt.style.opacity = sstep(0.55, 0.95, p).toFixed(3);
+    txt.style.transform = `translate3d(0,${((1 - sstep(0.55, 0.95, p)) * 24).toFixed(1)}px,0)`;
+  };
+  scrollHooks.push(upd); upd(innerHeight);
 }
 })();
