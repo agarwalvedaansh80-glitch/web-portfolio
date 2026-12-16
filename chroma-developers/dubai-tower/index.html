@@ -18,7 +18,7 @@
     try{sessionStorage.setItem('qamira-intro','1');}catch(e){}
     r.classList.add('intro-out','revealed');r.classList.remove('intro-on');
     window.dispatchEvent(new Event('qamira-reveal'));
-    setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},900);}
+    setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},1300);}
   setTimeout(finish,Math.max(300,1900-(window.performance&&performance.now?performance.now():0)));
   var iv=setInterval(function(){if(ready&&Date.now()-t0>1200)finish();},100);
   window.addEventListener('qamira-ready',function(){ready=true;});
@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -92,24 +92,18 @@
   <!-- ===== into qamira: scroll flight from the marina to the pool terrace ===== -->
   <section class="jr" id="journey" aria-label="A journey into Qamira Residences, from the marina to the pool terrace">
     <div class="jr-stage">
-      <div class="jr-frame" data-fx="76" data-fy="52"><img data-src="img/tower-aerial-m.webp" data-srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" data-sizes="(max-width:640px) 400px, 100vw" alt="" decoding="async"></div>
-      <div class="jr-frame" data-fx="63" data-fy="83"><img data-src="img/tower-hero-m.webp" data-srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" data-sizes="(max-width:640px) 400px, 100vw" alt="" decoding="async"></div>
-      <div class="jr-frame" data-fx="52" data-fy="56"><img data-src="img/lobby-m.webp" data-srcset="img/lobby-m.webp 1000w, img/lobby-l.webp 1200w, img/lobby.webp 2000w" data-sizes="(max-width:640px) 400px, 100vw" alt="" decoding="async"></div>
-      <div class="jr-frame" data-fx="64" data-fy="48"><img data-src="img/living-m.webp" data-srcset="img/living-m.webp 1000w, img/living-l.webp 1200w, img/living.webp 2000w" data-sizes="(max-width:640px) 400px, 100vw" alt="" decoding="async"></div>
-      <div class="jr-frame" data-fx="78" data-fy="46"><img data-src="img/suite-m.webp" data-srcset="img/suite-m.webp 1000w, img/suite-l.webp 1200w, img/suite.webp 2000w" data-sizes="(max-width:640px) 400px, 100vw" alt="" decoding="async"></div>
-      <div class="jr-frame" data-fx="86" data-fy="46"><img data-src="img/pool-m.webp" data-srcset="img/pool-m.webp 1000w, img/pool-l.webp 1200w, img/pool.webp 2000w" data-sizes="(max-width:640px) 400px, 100vw" alt="" decoding="async"></div>
-      <div class="jr-flash" id="jrFlash" aria-hidden="true"></div>
+      <img class="jr-fb" id="jrFallback" src="img/tower-hero-l.webp" alt="" decoding="async">
+      <canvas class="jr-gl" id="jrGl" aria-hidden="true"></canvas>
       <div class="jr-shade" aria-hidden="true"></div>
       <div class="jr-head"><p class="eyebrow"><span class="ln"></span>Step inside</p></div>
       <div class="jr-caps">
-        <div class="jcap"><h2>Above the marina</h2><p>Qamira rises from the water's edge, its bronze ribs catching the last of the sun.</p></div>
-        <div class="jcap"><h2>The approach</h2><p>A palm lined promenade leads to a double height porte cochère of travertine and bronze.</p></div>
-        <div class="jcap"><h2>The lobby</h2><p>Under a sculpted bronze chandelier, private lifts rise to every residence.</p></div>
-        <div class="jcap"><h2>The Sky Residence</h2><p>Level fifty four. Seven metres of glass, and the sun setting into the Gulf.</p></div>
-        <div class="jcap"><h2>The master suite</h2><p>Walnut, linen and a corner of glass, with the coastline lit up below.</p></div>
-        <div class="jcap"><h2>The pool terrace</h2><p>Out onto the terrace, where the water runs to the edge of the sky.</p></div>
+        <div class="jcap"><h2>The approach</h2><p>A palm lined promenade on the water leads to the bronze doors of the porte cochère.</p></div>
+        <div class="jcap"><h2>The lobby</h2><p>A double height hall under a sculpted bronze chandelier. Private lifts rise from the far wall.</p></div>
+        <div class="jcap"><h2>The Sky Residence</h2><p>Level fifty four. The lift opens onto seven metres of glass and the sun setting into the Gulf.</p></div>
+        <div class="jcap"><h2>The master suite</h2><p>Walnut and linen, set on the corner of the floor plate with the coast lit up below.</p></div>
+        <div class="jcap"><h2>The pool terrace</h2><p>Out through the glass to the terrace, where the water runs to the edge of the sky.</p></div>
       </div>
-      <ol class="jr-steps" aria-hidden="true"><li>Marina</li><li>Approach</li><li>Lobby</li><li>Sky Residence</li><li>Master suite</li><li>Pool terrace</li></ol>
+      <ol class="jr-steps" aria-hidden="true"><li>Approach</li><li>Lobby</li><li>Sky Residence</li><li>Master suite</li><li>Pool terrace</li></ol>
       <div class="jr-bar" aria-hidden="true"><i id="jrBar"></i></div>
     </div>
   </section>
@@ -140,24 +134,11 @@
       <h2 class="display reveal">Inside Qamira</h2>
       <p class="sec-lead reveal">Drag the wheel to turn through the residences, the lobby and the club levels.</p>
     </div>
-    <div class="ring-stage" id="ringStage">
-      <div class="ring3d" id="ring3d">
-          <figure class="rp" data-k="At golden hour" data-n="The tower"><img src="img/tower-hero-m.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="The tower" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Blue hour" data-n="Above the marina"><img src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="Above the marina" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" aria-hidden="true" data-k="Level 54" data-n="The Sky Residence"><img src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living-l.webp 1200w, img/living.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="" data-x="The Sky Residence" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Arrival" data-n="The lobby"><img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby-l.webp 1200w, img/lobby.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="The lobby" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Level 54" data-n="The Sky Residence"><img src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living-l.webp 1200w, img/living.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="The Sky Residence" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" aria-hidden="true" data-k="Level 61" data-n="The infinity pool"><img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool-l.webp 1200w, img/pool.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="" data-x="The infinity pool" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Private" data-n="The master suite"><img src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite-l.webp 1200w, img/suite.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="The master suite" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Level 60" data-n="The sky lounge"><img src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="The sky lounge" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" aria-hidden="true" data-k="Arrival" data-n="The lobby"><img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby-l.webp 1200w, img/lobby.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="" data-x="The lobby" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Level 03" data-n="Hammam and spa"><img src="img/spa-m.webp" srcset="img/spa-m.webp 1000w, img/spa-l.webp 1200w, img/spa.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="Hammam and spa" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" data-k="Level 61" data-n="The infinity pool"><img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool-l.webp 1200w, img/pool.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="The infinity pool" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-          <figure class="rp" aria-hidden="true" data-k="Private" data-n="The master suite"><img src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite-l.webp 1200w, img/suite.webp 2000w" sizes="(max-width:640px) 420px, 820px" alt="" data-x="The master suite" loading="lazy" decoding="async" draggable="false"><span class="rp-shade"></span></figure>
-      </div>
+    <div class="ring-stage" id="ringStage" tabindex="0" role="button" aria-label="Photo wheel. Drag or use the arrow keys to turn it, press Enter to open the photo in front.">
+      <canvas class="ring-gl" id="ringGl" aria-hidden="true"></canvas>
+      <div class="ring-label" aria-live="polite"><span id="rlK">At golden hour</span><b id="rlN">The tower</b><small>Drag to turn, tap to open</small></div>
     </div>
-    <div class="ring-label" aria-live="polite"><span id="rlK">At golden hour</span><b id="rlN">The tower</b></div>
-    <p class="ring-hint" aria-hidden="true">Drag to turn</p>
+    <ul class="ring-data" hidden><li data-f="tower-hero" data-k="At golden hour" data-n="The tower">The tower</li><li data-f="lobby" data-k="Arrival" data-n="The lobby">The lobby</li><li data-f="living" data-k="Level 54" data-n="The Sky Residence">The Sky Residence</li><li data-f="suite" data-k="Private" data-n="The master suite">The master suite</li><li data-f="lounge" data-k="Level 60" data-n="The sky lounge">The sky lounge</li><li data-f="spa" data-k="Level 03" data-n="Hammam and spa">Hammam and spa</li><li data-f="pool" data-k="Level 61" data-n="The infinity pool">The infinity pool</li></ul>
   </section>
 
   <!-- ===== residences ===== -->
@@ -297,7 +278,7 @@
 
   <!-- ===== register (closing, no form) ===== -->
   <section class="reg" id="register">
-    <picture class="reg-pic"><source media="(max-width:760px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
+    <picture class="reg-pic"><source media="(max-width:760px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
     <div class="reg-shade" aria-hidden="true"></div>
     <div class="wrap reg-inner">
       <svg class="reg-mark reveal" viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
@@ -309,10 +290,38 @@
         <div><span>II</span>Plan and finish selection</div>
         <div><span>III</span>A dedicated residence advisor</div>
       </div>
-      <a class="btn btn-line reveal" href="#top">Return to the tower</a>
+      <div class="enq reveal">
+        <form class="enq-form" id="brochure" novalidate>
+          <p class="enq-t">Request the private brochure</p>
+          <div class="enq-row">
+            <label class="fld"><span>Full name</span><input name="name" type="text" autocomplete="name" required></label>
+            <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+          </div>
+          <div class="enq-row">
+            <label class="fld"><span>Residence of interest</span><select name="type"><option>Two Bedroom</option><option>Three Bedroom</option><option>Four Bedroom</option><option>Penthouse</option><option>Not yet decided</option></select></label>
+            <label class="fld"><span>Preferred contact</span><select name="via"><option>Email</option><option>Phone call</option><option>WhatsApp</option></select></label>
+          </div>
+          <div class="enq-actions">
+            <button class="btn btn-brass" type="submit">Request the brochure</button>
+            <a class="btn btn-line btn-wa" href="https://wa.me/" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+          </div>
+        </form>
+        <div class="enq-done" id="brochureDone" hidden aria-live="polite">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
+          <p class="enq-t" id="bdName">Thank you.</p>
+          <p>Your request for the private brochure has been noted. A residence advisor will follow up by your preferred contact.</p>
+        </div>
+      </div>
     </div>
   </section>
 </main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo view">
+  <figure class="lb-fig"><img id="lbImg" alt=""><figcaption><span id="lbK"></span><b id="lbN"></b></figcaption></figure>
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close photo view"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
 
 <footer class="foot">
   <div class="wrap foot-in">
@@ -325,6 +334,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=8" defer></script>
+<script src="main.js?v=9" defer></script>
 </body>
 </html>
