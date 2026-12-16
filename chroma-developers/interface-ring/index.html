@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/open-ring.webp">
 <link rel="stylesheet" href="style.css">
+<script>/* any tap, click or key skips the opening at once, even before the page scripts load */(function(){var d=document.documentElement;function s(){if(d.classList.contains("intro")){d.classList.add("intro-skip");d.classList.remove("intro");}}["pointerdown","keydown","touchstart"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
@@ -22,7 +23,7 @@
   <div class="op-line"><i id="introBar"></i></div>
   <p class="op-skip">Tap to skip</p>
 </div>
-<script>/* the opening is timed from its first painted frame, so slow phones see all of it, and it can never stay past 3.2 s */requestAnimationFrame(function(){window.__op0=performance.now();setTimeout(function(){document.documentElement.classList.remove("intro")},3200)});</script>
+<script>/* the opening is timed from its first painted frame, so slow phones see all of it, and it can never stay past 2.6 s */requestAnimationFrame(function(){window.__op0=performance.now();setTimeout(function(){document.documentElement.classList.remove("intro")},2600)});</script>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
 
 <header class="nav" id="nav">
@@ -59,7 +60,7 @@
 
   <section class="aperture" id="aperture">
     <div class="ap-pin">
-      <div class="ap-disc"><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/lifestyle-tall.webp"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></picture></div>
+      <div class="ap-disc"><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/lifestyle-sq.webp"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></picture></div>
       <div class="ap-text">
         <h2>It listens only when you ask.</h2>
         <p>Press and hold the button, speak, release. Nothing is recorded until you do, and a small light shows whenever it is.</p>
@@ -173,7 +174,7 @@
 
   <section class="aperture ap-two" id="aperture2">
     <div class="ap-pin">
-      <div class="ap-disc"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="Interface in brushed stainless steel, its button, microphone grille and light" decoding="async" loading="lazy"></div>
+      <div class="ap-disc"><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/product-sq.webp"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="Interface in brushed stainless steel, its button, microphone grille and light" decoding="async" loading="lazy"></picture></div>
       <div class="ap-text dark">
         <h2>Polished edges. A brushed band. Nothing more.</h2>
         <p>One button, a microphone grille and a small light. The rest is steel, 7.35 mm wide.</p>

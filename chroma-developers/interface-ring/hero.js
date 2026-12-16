@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // A ring of real Interface photographs that turns slowly, follows scroll and can be dragged.
 const PHOTOS = ['button', 'side', 'sensor', 'thumb', 'grille', 'dark', 'wear', 'engraved', 'press', 'coffee', 'street', 'notes'];
 
-export function start() {
+export function start(preloaded) {
   const root = document.documentElement;
   const canvas = document.getElementById('heroGL');
   const hero = document.getElementById('top');
@@ -55,7 +55,7 @@ export function start() {
     const backMat = new THREE.MeshBasicMaterial({ color: 0xc9cdd1, alphaMap: corner, alphaTest: 0.5, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false });
     const front = new THREE.Mesh(geo, mat), back = new THREE.Mesh(geo, backMat);
     for (const m of [front, back]) { m.rotation.y = th; m.position.set(Math.sin(th) * R, 0, Math.cos(th) * R); group.add(m); }
-    loader.load(`img/${name}-${size}.webp`, res => {
+    const apply = res => {
       const t = bitmaps ? new THREE.Texture(res) : res;
       if (bitmaps) { t.flipY = false; t.needsUpdate = true; }
       t.colorSpace = THREE.SRGBColorSpace;
@@ -63,8 +63,10 @@ export function start() {
       // cover-fit the photo into the portrait panel
       const ia = (t.image.width || 4) / (t.image.height || 3), pa = PW / PH;
       if (ia > pa) { t.repeat.set(pa / ia, 1); t.offset.set((1 - pa / ia) / 2, 0); } else { t.repeat.set(1, ia / pa); t.offset.set(0, (1 - ia / pa) / 2); }
-      mat.map = t; mat.needsUpdate = true; backMat.map = t; backMat.needsUpdate = true; dirty = true;
-    });
+      mat.map = t; mat.needsUpdate = true; backMat.map = t; backMat.needsUpdate = true;
+    };
+    const ready = preloaded && preloaded[i];
+    if (ready) apply(ready); else loader.load(`img/${name}-${size}.webp`, apply);
     return { mat, th };
   });
 
@@ -139,7 +141,7 @@ export function start() {
       p.mat.color.setScalar(0.62 + 0.38 * Math.max(0, f));
     }
     renderer.render(scene, camera);
-    if (!canvas.classList.contains('on')) canvas.classList.add('on');
+    if (!canvas.classList.contains('on')) { canvas.classList.add('on'); root.classList.add('hero3d-on'); }
   };
   function setRunning(on) {
     on = on && inView && !document.hidden && !lost;

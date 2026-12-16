@@ -49,13 +49,13 @@ const afterIntro = [], onReveal = [];
   const reveal = () => { onReveal.splice(0).forEach(f => f()); startReveals(); };
   if (!intro || !root.classList.contains('intro')) { if (intro) intro.remove(); reveal(); end(); return; }
   const bar = $('#introBar');
-  const DUR = reduce ? 1000 : 2200;
+  const DUR = reduce ? 900 : 1900;
   let done = false;
   const finish = instant => {
     if (done) return; done = true;
     root.classList.add(instant ? 'intro-skip' : 'intro-out');
     reveal();
-    setTimeout(() => { root.classList.remove('intro', 'intro-out', 'intro-skip'); intro.remove(); end(); }, instant ? 0 : 680);
+    setTimeout(() => { root.classList.remove('intro', 'intro-out', 'intro-skip'); intro.remove(); end(); }, instant ? 0 : 500);
   };
   intro.addEventListener('pointerdown', () => finish(true));
   addEventListener('keydown', () => finish(true), { once: true });
@@ -72,7 +72,13 @@ const afterIntro = [], onReveal = [];
 })();
 
 /* hero ring of photographs: set up the moment the opening has cleared, never during it */
-if (!reduce) afterIntro.push(() => import('./hero.js').then(m => m.start()).catch(() => root.classList.add('no-hero3d')));
+// photos are fetched and decoded off the main thread while the opening plays; the 3D ring is built once it clears
+const HERO_PHOTOS = ['button', 'side', 'sensor', 'thumb', 'grille', 'dark', 'wear', 'engraved', 'press', 'coffee', 'street', 'notes'];
+const heroSize = !matchMedia('(pointer: coarse)').matches && devicePixelRatio > 1.2 ? 1280 : 720;
+const heroBitmaps = (!reduce && typeof createImageBitmap === 'function')
+  ? Promise.all(HERO_PHOTOS.map(n => fetch(`img/${n}-${heroSize}.webp`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none' })).catch(() => null)))
+  : Promise.resolve(null);
+if (!reduce) afterIntro.push(() => import('./hero.js').then(m => heroBitmaps.then(bm => m.start(bm))).catch(() => root.classList.add('no-hero3d')));
 else root.classList.add('no-hero3d');
 if (introDone) afterIntro.splice(0).forEach(f => f());
 
