@@ -15,6 +15,9 @@ const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t 
 if (FINE) document.documentElement.classList.add('fine');
 $('#yr').textContent = new Date().getFullYear();
 const ready = () => dispatchEvent(new Event('qamira-ready'));
+/* the opening lifts once the hero shader and the first rooms of the flight are on the GPU */
+const parts = { hero: false, flight: false };
+const part = k => { if (parts[k]) return; parts[k] = true; if (parts.hero && parts.flight) ready(); };
 let revealed = document.documentElement.classList.contains('revealed');
 let revealAt = revealed ? 0 : -1;
 addEventListener('qamira-reveal', () => { revealed = true; revealAt = performance.now(); });
@@ -217,16 +220,15 @@ if (!REDUCED) {
     gl.uniform1f(st.loc.uScroll, heroScroll);
     gl.uniform2f(st.loc.uMouse, mouse.x, mouse.y);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.tex[0]); gl.uniform1i(st.loc.uTex, 0);
-  }, { observe: $('#hero') });
-  readyWhenImg();
+  }, { observe: $('#hero'), onReady: () => part('hero'), onFail: () => part('hero') });
   /* compile the hero shader once the opening screen has gone, so the opening stays light */
-  if (revealed) heroStage.boot(); else addEventListener('qamira-reveal', () => setTimeout(() => heroStage.boot(), 60), { once: true });
+  heroStage.boot();
 
   document.addEventListener('visibilitychange', () => {
     document.hidden ? heroStage.stop() : heroStage.start();
   });
 } else {
-  readyWhenImg();
+  heroImgEl.complete ? part('hero') : heroImgEl.addEventListener('load', () => part('hero'), { once: true });
 }
 /* =================================================================
    Shared WebGL helpers for the flight and the ring
@@ -257,99 +259,100 @@ function glTex(gl, bm, mip) {
 const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60));
 
 /* =================================================================
-   INTO QAMIRA: a camera flight through depth mapped photographs.
-   Each still has a depth map, so near and far move apart as the camera
-   pushes. Each push ends on an opening (door, lift, window) and the next
-   room is revealed through it, then the camera carries on.
+   INTO QAMIRA: a camera flight through the building.
+   Plain optical zoom only (no depth displacement), so straight lines stay straight.
+   Each step ends on a real opening in the photograph: the camera flies
+   through the doorway, the opening lift doors or the open terrace doors,
+   and the next room is already there behind it. Where a photograph has
+   no opening, the camera drifts and dips through dark instead.
    ================================================================= */
 {
   const sec = $('#journey'), canvas = $('#jrGl'), fb = $('#jrFallback'), caps = $$('.jcap'), steps = $$('.jr-steps li'), bar = $('#jrBar');
-  /* t: push target (image uv, y down). e: entry point aligned to the opening. pa: aspect of the opening that leads on. */
   const PORTRAIT = innerHeight > innerWidth * 1.15;
-  /* w and p: wide and portrait files (portrait used on phones held upright).
-     t: push target, the opening the camera flies into (image uv, y down), tp for the portrait file.
-     pa: shape of that opening (width over height). arch: rounded top. */
+  /* rects are the real openings (x0, y0, x1, y1 in image uv, y down); w and p are wide and portrait files */
   const STILLS = [
-    { n: 'aerial', w: 'j-aerial-w', p: 'j-aerial-p', t: [0.66, 0.64], tp: [0.5, 0.68], pa: 0.62, arch: 0 },
-    { n: 'entrance', w: 'j-entrance-w', p: 'j-entrance-p', t: [0.5, 0.58], tp: [0.5, 0.6], pa: 0.62, arch: 0 },
-    { n: 'lobby', w: 'lobby', d: 'lobby', t: [0.465, 0.585], pa: 0.5, arch: 0 },
-    { n: 'liftlobby', w: 'j-liftlobby-w', p: 'j-liftlobby-p', t: [0.5, 0.53], tp: [0.5, 0.48], pa: 0.42, arch: 0 },
-    { n: 'lift', w: 'j-lift-w', p: 'j-lift-p', t: [0.55, 0.5], tp: [0.5, 0.45], pa: 0.62, arch: 0 },
-    { n: 'gallery', w: 'j-gallery-w', p: 'j-gallery-p', t: [0.48, 0.47], tp: [0.48, 0.42], pa: 0.75, arch: 0 },
-    { n: 'living', w: 'living', d: 'living', t: [0.235, 0.53], pa: 0.56, arch: 0 },
-    { n: 'suite2', w: 'j-suite2-w', p: 'j-suite2-p', t: [0.72, 0.45], tp: [0.4, 0.38], pa: 1.0, arch: 0 },
-    { n: 'threshold', w: 'j-threshold-w', p: 'j-threshold-p', t: [0.5, 0.42], tp: [0.5, 0.42], pa: 1.35, arch: 0 },
-    { n: 'pool', w: 'pool', d: 'pool', t: [0.79, 0.52], pa: 1, arch: 0 }
+    { w: 'j-aerial-w', p: 'j-aerial-p', kind: 'portal', t: [0.66, 0.64], tp: [0.5, 0.68], pa: 0.62 },
+    { w: 'j-entrance-w', p: 'j-entrance-p', kind: 'portal', t: [0.5, 0.58], tp: [0.5, 0.6], pa: 0.62 },
+    { w: 'lobby', kind: 'portal', t: [0.465, 0.585], pa: 0.5, e: [0.5, 0.6] },
+    { w: 'j-liftlobby-w', p: 'j-liftlobby-p', kind: 'lift', r: [0.4, 0.26, 0.6, 0.82], rp: [0.31, 0.32, 0.69, 0.68] },
+    { w: 'j-lift-w', p: 'j-lift-p', kind: 'rect', r: [0.305, 0.1, 0.785, 0.93], rp: [0.22, 0.17, 0.8, 0.82] },
+    { w: 'living', kind: 'dip', t: [0.6, 0.5], pan: 0.06, e: [0.55, 0.55] },
+    { w: 'j-suite2-w', p: 'j-suite2-p', kind: 'dip', t: [0.62, 0.45], tp: [0.45, 0.4], pan: 0.05 },
+    { w: 'j-threshold-w', p: 'j-threshold-p', kind: 'rect', r: [0.21, 0.17, 0.79, 0.62], rp: [0.12, 0.27, 0.93, 0.6] },
+    { w: 'pool', kind: 'end', t: [0.79, 0.52], e: [0.5, 0.45] }
   ];
   STILLS.forEach(s => {
     const port = PORTRAIT && s.p;
     s.file = `img/${port ? s.p : s.w}.webp`;
-    s.dep = `depth/${port ? s.p : (s.d || s.w)}.webp`;
-    if (port) s.t = s.tp;
-    s.e = s.t;
+    if (port && s.tp) s.t = s.tp;
+    if (port && s.rp) s.r = s.rp;
+    if (s.r) s.t = [(s.r[0] + s.r[2]) / 2, (s.r[1] + s.r[3]) / 2];
+    if (!s.e) s.e = s.t;
   });
-  STILLS[2].e = [0.5, 0.6]; STILLS[6].e = [0.55, 0.55]; STILLS[9].e = [0.5, 0.45];
-  const N = STILLS.length, TAIL = 0.55, SPAN = N - 1 + TAIL;
+  const N = STILLS.length, TAIL = 0.5, SPAN = N - 1 + TAIL;
+  const KIND = { portal: 0, rect: 1, lift: 2, dip: 3, end: 4 };
   const FS = `precision highp float;varying vec2 vUv;
-uniform vec2 uRes;uniform float uAA;uniform float uAB;uniform float uAmp;uniform vec2 uMouse;
-uniform ${S2D} uA;uniform ${S2D} uAD;uniform ${S2D} uB;uniform ${S2D} uBD;
-uniform vec2 uTA;uniform vec2 uEA;uniform float uZA;uniform float uPA;
-uniform vec2 uTB;uniform vec2 uEB;uniform float uZB;uniform float uPB;
-uniform float uRev;uniform vec2 uPortC;uniform float uPortA;uniform float uArch;uniform float uHasB;
+uniform vec2 uRes;uniform float uAA;uniform float uAB;uniform ${S2D} uA;uniform ${S2D} uB;
+uniform vec2 uFA;uniform float uZA;uniform vec2 uPan;uniform vec2 uFB;uniform float uZB;
+uniform float uKind;uniform vec4 uRect;uniform float uGap;uniform float uMix;uniform float uDip;
+uniform float uRev;uniform float uPortA;
 vec2 coverS(float ia){float ca=uRes.x/uRes.y;return ca>ia?vec2(1.0,ia/ca):vec2(ca/ia,1.0);}
-/* screen uv -> image uv, cropped around focus f, zoomed about f, depth parallax */
-vec3 still(${S2D} col,${S2D} dep,vec2 uv,vec2 f,float z,float push,float ia){
-  vec2 s=coverS(ia);vec2 o=(1.0-s)*f;vec2 b=uv*s+o;
-  vec2 p=f+(b-f)/z;
-  float d=texture2D(dep,p).r;float k=1.0+push*uAmp*(d-0.4);
-  p=f+(b-f)/(z*k)+uMouse*(d-0.45)*0.004;
-  return texture2D(col,clamp(p,0.001,0.999)).rgb;
-}
+vec2 img(vec2 uv,vec2 f,float z,float ia){vec2 s=coverS(ia);vec2 o=(1.0-s)*f;vec2 b=uv*s+o;return f+(b-f)/z;}
 float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}
+vec3 tA(vec2 p){return texture2D(uA,clamp(p,0.001,0.999)).rgb;}
 void main(){
   vec2 uv=vUv;float ca=uRes.x/uRes.y;
-  vec2 tA=vec2(uTA.x,1.0-uTA.y);
-  vec3 a=still(uA,uAD,uv,tA,uZA,uPA,uAA);
+  vec2 pA=img(uv,uFA,uZA,uAA)+uPan;
+  vec3 a=tA(pA);
+  vec3 b=texture2D(uB,clamp(img(uv,uFB,uZB,uAB),0.001,0.999)).rgb;
   vec3 col=a;
-  if(uHasB>0.5&&uRev>0.0){
-    /* the opening: centred on the push target, grows until it is the whole screen */
-    vec2 c=mix(tA,uPortC,smoothstep(0.0,1.0,uRev));
-    float h=mix(0.07,1.75,uRev*uRev);
-    vec2 q=(uv-c)*vec2(ca,1.0);
-    vec2 hb=vec2(h*uPortA*0.5,h*0.5);
-    float rr=uArch>0.5?hb.x:0.012*h;
-    q.y-=uArch>0.5?0.0:0.0;
-    float d=sdBox(q,hb,min(rr,hb.y));
-    if(uArch>0.5){vec2 qa=q-vec2(0.0,hb.y-hb.x);float da=length(qa)-hb.x;d=qa.y>0.0?max(da,abs(q.x)-hb.x):d;}
-    float fe=0.004+0.01*uRev;
-    float inside=1.0-smoothstep(-fe,fe,d);
-    /* the next room, its entry point aligned to the opening, settles as the opening fills the screen */
-    vec2 eB=vec2(uEB.x,1.0-uEB.y);
-    vec2 sh=(c-eB)*(1.0-smoothstep(0.0,1.0,uRev));
-    vec3 b=still(uB,uBD,uv-sh*0.6,eB,uZB,uPB,uAB);
-    float glow=exp(-pow(max(d,0.0)/(0.012+0.03*uRev),2.0));
-    inside*=smoothstep(0.0,0.14,uRev);
-    a*=1.0-0.3*smoothstep(0.2,0.9,uRev);
-    col=mix(a,b,inside);
-    col+=vec3(1.0,0.8,0.52)*glow*0.42*smoothstep(0.0,0.1,uRev)*(1.0-smoothstep(0.75,1.0,uRev));
+  if(uKind<0.5){
+    /* portal: an opening grows from the doorway the camera is heading into */
+    if(uRev>0.0){
+      vec2 c=mix(uFA,vec2(0.5),smoothstep(0.0,1.0,uRev));
+      float h=mix(0.07,1.75,uRev*uRev);
+      vec2 q=(uv-c)*vec2(ca,1.0);vec2 hb=vec2(h*uPortA*0.5,h*0.5);
+      float d=sdBox(q,hb,0.01*h);
+      float inside=(1.0-smoothstep(-0.004,0.004+0.01*uRev,d))*smoothstep(0.0,0.14,uRev);
+      vec3 bb=b*(1.0-0.4*exp(-pow(max(-d,0.0)/(0.02+0.05*uRev),2.0))*(1.0-uRev));
+      col=mix(a*(1.0-0.25*smoothstep(0.2,0.9,uRev)),bb,inside);
+    }
+  } else if(uKind<2.5){
+    /* rect or lift: the real opening in the photograph, B seen through it */
+    vec4 r=uRect;
+    float inR=step(r.x,pA.x)*step(pA.x,r.z)*step(r.y,pA.y)*step(pA.y,r.w);
+    float x0=r.x,x1=r.z;
+    if(uKind>1.5){
+      float xm=(r.x+r.z)*0.5,hw=(r.z-r.x)*0.5*uGap;
+      if(inR>0.5){
+        if(pA.x<xm-hw)a=tA(pA+vec2(hw,0.0));
+        else if(pA.x>xm+hw)a=tA(pA-vec2(hw,0.0));
+      }
+      x0=xm-hw;x1=xm+hw;
+    }
+    vec2 e=min(pA-vec2(x0,r.y),vec2(x1,r.w)-pA);
+    float de=min(e.x,e.y);
+    float fe=0.0015/uZA;
+    float inside=smoothstep(-fe,fe,de)*uMix;
+    vec3 bb=b*(1.0-0.42*exp(-de*uZA/0.035));
+    col=mix(a,bb,inside);
+  } else if(uKind<3.5){
+    /* dip: the camera drifts, the room falls into shadow, the next one rises out of it */
+    col=a*(1.0-uDip)*(1.0-uMix)+b*uMix;
   }
   float vig=length((uv-0.5)*vec2(1.0,0.85));
-  col*=1.0-0.3*smoothstep(0.35,0.95,vig);
+  col*=1.0-0.28*smoothstep(0.35,0.95,vig);
   gl_FragColor=vec4(col,1.0);
 }`;
-  let gl = null, prog = null, loc = {}, tex = [], dtex = [], asp = [], ok = false, lost = false;
+  let gl = null, prog = null, loc = {}, tex = [], asp = [], bms = [], ok = false, lost = false;
   let target = 0, cur = 0, raf = 0, inView = false, capK = -1, q = 0, W = 0, H = 0;
   const levels = (SOFT ? [0.6, 0.45, 0.34] : [1, 0.85, 0.72, 0.6].map(k => Math.max(0.55, Math.min(devicePixelRatio || 1, DPR_CAP) * k)));
   let acc = 0, nfr = 0, tPrev = 0;
   const read = () => { const r = sec.getBoundingClientRect(); target = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1) * SPAN; };
-  const state = f => {
-    let i = Math.floor(f), u = f - i;
-    if (i >= N - 1) { i = N - 1; u = (f - (N - 1)); }
-    return { i, u };
-  };
-  const easeIn = x => x * x;
+  const state = f => { let i = Math.floor(f), u = f - i; if (i >= N - 1) { i = N - 1; u = f - (N - 1); } return { i, u }; };
+  const sm = (a, b, x) => sstep(a, b, x);
   const setCaps = f => {
-    const s = state(f), k = clamp(s.i + (s.i < N - 1 && s.u > 0.78 ? 1 : 0), 0, N - 1);
+    const s = state(f), k = clamp(s.i + (s.i < N - 1 && s.u > 0.8 ? 1 : 0), 0, N - 1);
     if (k === capK) return; capK = k;
     caps.forEach((c, i) => c.classList.toggle('on', i === k)); steps.forEach((c, i) => c.classList.toggle('on', i === k));
     if (!ok) fb.src = STILLS[k].file;
@@ -360,36 +363,51 @@ void main(){
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     W = cw; H = ch;
   }
+  /* zoom at which an opening (image rect) covers the whole screen */
+  function coverZoom(s, ia) {
+    const ca = W / H, sx = ca > ia ? 1 : ca / ia, sy = ca > ia ? ia / ca : 1;
+    const fx = (s.r[0] + s.r[2]) / 2, fy = 1 - (s.r[1] + s.r[3]) / 2;
+    const ws = (s.r[2] - s.r[0]) / sx, hs = (s.r[3] - s.r[1]) / sy;
+    return 1.04 * Math.max(2 * Math.max(fx, 1 - fx) / ws, 2 * Math.max(fy, 1 - fy) / hs, 1);
+  }
   function draw(f) {
     if (!ok || lost) return;
+    const s = state(f), A = STILLS[s.i], bi = Math.min(s.i + 1, N - 1), B = STILLS[bi];
+    if (!tex[s.i] || !tex[bi]) return;
     size();
-    const s = state(f), A = STILLS[s.i], B = STILLS[Math.min(s.i + 1, N - 1)];
-    const last = s.i === N - 1;
-    /* camera push: steady at first, accelerating into the opening */
-    const u = s.u;
-    const zMax = PHONE_W ? 1.55 : 1.8;
-    const zA = last ? 1 + 0.35 * clamp(u / TAIL, 0, 1) : 1 + (zMax - 1) * (0.45 * u + 0.55 * u * u);
-    const rev = last ? 0 : easeIn(clamp((u - 0.5) / 0.5, 0, 1));
+    const u = s.u, kind = s.i === N - 1 ? 'end' : A.kind;
+    let zA = 1, pan = 0, gap = 0, mix = 0, dip = 0, rev = 0;
+    const zMax = PHONE_W ? 1.5 : 1.7;
+    if (kind === 'portal') { zA = 1 + (zMax - 1) * (0.45 * u + 0.55 * u * u); rev = Math.pow(clamp((u - 0.5) / 0.5, 0, 1), 2); }
+    else if (kind === 'rect') { const zE = coverZoom(A, asp[s.i]); zA = Math.pow(zE, Math.pow(u, 1.35)); mix = sm(0.02, 0.25, u); }
+    else if (kind === 'lift') {
+      const zE = coverZoom(A, asp[s.i]);
+      gap = sm(0.15, 0.48, u); mix = sm(0.15, 0.25, u);
+      const z1 = 1.12; zA = u < 0.5 ? 1 + (z1 - 1) * (u / 0.5) : z1 * Math.pow(zE / z1, Math.pow((u - 0.5) / 0.5, 1.35));
+    }
+    else if (kind === 'dip') { zA = 1 + 0.14 * u; pan = (A.pan || 0) * sm(0, 1, u); dip = sm(0.42, 0.72, u) * 0.96; mix = sm(0.7, 0.98, u); }
+    else { zA = 1 + 0.25 * clamp(u / TAIL, 0, 1); }
+    const fA = [A.t[0], 1 - A.t[1]], fB = [B.e[0], 1 - B.e[1]];
     gl.viewport(0, 0, W, H);
-    gl.uniform2f(loc.uRes, W, H); gl.uniform1f(loc.uAA, asp[s.i]); gl.uniform1f(loc.uAB, asp[Math.min(s.i + 1, N - 1)]); gl.uniform1f(loc.uAmp, 0.12);
-    gl.uniform2f(loc.uMouse, mouse.x, mouse.y);
-    gl.uniform2f(loc.uTA, A.t[0], A.t[1]); gl.uniform2f(loc.uEA, A.e[0], A.e[1]); gl.uniform1f(loc.uZA, zA); gl.uniform1f(loc.uPA, last ? clamp(u / TAIL, 0, 1) : u);
-    gl.uniform2f(loc.uTB, B.t[0], B.t[1]); gl.uniform2f(loc.uEB, B.e[0], B.e[1]); gl.uniform1f(loc.uZB, 1.0); gl.uniform1f(loc.uPB, 0.0);
-    gl.uniform1f(loc.uRev, rev); gl.uniform2f(loc.uPortC, 0.5, 0.5); gl.uniform1f(loc.uPortA, A.pa); gl.uniform1f(loc.uArch, A.arch); gl.uniform1f(loc.uHasB, last ? 0 : 1);
-    const bind = (unit, t, l) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(l, unit); };
-    bind(0, tex[s.i], loc.uA); bind(1, dtex[s.i], loc.uAD); bind(2, tex[Math.min(s.i + 1, N - 1)], loc.uB); bind(3, dtex[Math.min(s.i + 1, N - 1)], loc.uBD);
+    gl.uniform2f(loc.uRes, W, H); gl.uniform1f(loc.uAA, asp[s.i]); gl.uniform1f(loc.uAB, asp[bi]);
+    gl.uniform2f(loc.uFA, fA[0], fA[1]); gl.uniform1f(loc.uZA, zA); gl.uniform2f(loc.uPan, pan, 0);
+    gl.uniform2f(loc.uFB, fB[0], fB[1]); gl.uniform1f(loc.uZB, 1);
+    gl.uniform1f(loc.uKind, KIND[kind]);
+    if (A.r) gl.uniform4f(loc.uRect, A.r[0], 1 - A.r[3], A.r[2], 1 - A.r[1]);
+    gl.uniform1f(loc.uGap, gap); gl.uniform1f(loc.uMix, mix); gl.uniform1f(loc.uDip, dip);
+    gl.uniform1f(loc.uRev, rev); gl.uniform1f(loc.uPortA, A.pa || 0.6);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[s.i]); gl.uniform1i(loc.uA, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[bi]); gl.uniform1i(loc.uB, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   const tick = now => {
     raf = 0;
     const dt = Math.min(0.05, tPrev ? (now - tPrev) / 1000 : 0.016); tPrev = now;
-    mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
     cur = REDUCED ? target : cur + (target - cur) * (1 - Math.exp(-dt * 9));
     if (Math.abs(target - cur) < 0.0005) cur = target;
     draw(cur); setCaps(cur); bar.style.transform = `scaleX(${(cur / SPAN).toFixed(4)})`;
     acc += dt; nfr++; if (nfr >= 12) { if (acc / nfr > 0.022 && q < levels.length - 1) q++; acc = 0; nfr = 0; }
-    const moving = cur !== target || (FINE && (Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > 0.002));
-    if (inView && (moving || !ok)) raf = requestAnimationFrame(tick); else tPrev = 0;
+    if (inView && cur !== target) raf = requestAnimationFrame(tick); else tPrev = 0;
   };
   const kick = () => { if (inView && !raf) raf = requestAnimationFrame(tick); };
   function init() {
@@ -399,32 +417,31 @@ void main(){
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    loc = {}; ['uRes', 'uAA', 'uAB', 'uAmp', 'uMouse', 'uA', 'uAD', 'uB', 'uBD', 'uTA', 'uEA', 'uZA', 'uPA', 'uTB', 'uEB', 'uZB', 'uPB', 'uRev', 'uPortC', 'uPortA', 'uArch', 'uHasB'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
+    loc = {}; ['uRes', 'uAA', 'uAB', 'uA', 'uB', 'uFA', 'uZA', 'uPan', 'uFB', 'uZB', 'uKind', 'uRect', 'uGap', 'uMix', 'uDip', 'uRev', 'uPortA'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
+    /* draw once so the driver finishes compiling now, not on the first scroll */
+    canvas.width = 2; canvas.height = 2; gl.viewport(0, 0, 2, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  let bms = null, booting = false;
+  const up = i => { tex[i] = glTex(gl, bms[i], false); asp[i] = bms[i].src.width / bms[i].src.height; if (bms[i].src.close) bms[i].src.close(); bms[i] = null; };
   async function boot() {
-    if (booting || REDUCED) return; booting = true;
+    if (REDUCED) { part('flight'); return; }
     try {
-      /* fetch and decode everything well before the section arrives, then upload one texture per idle slot */
-      bms = await Promise.all(STILLS.map(async s => [await fetchBitmap(s.file), await fetchBitmap(s.dep)]));
-      bms.forEach((b, i) => { asp[i] = b[0].src.width / b[0].src.height; });
       init();
-      for (let i = 0; i < N; i++) {
-        await new Promise(r => idle(r));
-        tex[i] = glTex(gl, bms[i][0], false); dtex[i] = glTex(gl, bms[i][1], false);
-      }
-      ok = true; canvas.classList.add('on'); read(); cur = target; draw(cur); kick();
-    } catch (e) { ok = false; canvas.classList.remove('on'); }
+      /* the first two rooms are ready before the opening lifts */
+      const first = await Promise.all([0, 1].map(i => fetchBitmap(STILLS[i].file)));
+      bms[0] = first[0]; bms[1] = first[1]; up(0); up(1);
+      ok = true; canvas.classList.add('on'); read(); cur = target; draw(cur);
+      part('flight');
+      /* the rest upload one per idle slot, well before the flight reaches them */
+      for (let i = 2; i < N; i++) { bms[i] = await fetchBitmap(STILLS[i].file); await new Promise(r => idle(r)); up(i); }
+      dispatchEvent(new Event('qamira-flight-done'));
+    } catch (e) { ok = false; canvas.classList.remove('on'); part('flight'); dispatchEvent(new Event('qamira-flight-done')); }
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; ok = false; canvas.classList.remove('on'); }, false);
-  canvas.addEventListener('webglcontextrestored', () => {
-    try { lost = false; init(); for (let i = 0; i < N; i++) { tex[i] = glTex(gl, bms[i][0], false); dtex[i] = glTex(gl, bms[i][1], false); } ok = true; canvas.classList.add('on'); draw(cur); } catch (e) {}
-  }, false);
+  canvas.addEventListener('webglcontextrestored', () => { location.reload(); }, false);
   scrollHooks.push(() => { if (!inView) return; read(); kick(); });
-  if (FINE) addEventListener('pointermove', () => kick(), { passive: true });
-  new IntersectionObserver(es => { if (es[0].isIntersecting) boot(); }, { rootMargin: '250% 0px' }).observe(sec);
   new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) { read(); kick(); } }, { rootMargin: '60px 0px' }).observe(sec);
   read(); setCaps(target);
+  boot();
 }
 
 /* =================================================================
@@ -434,7 +451,7 @@ void main(){
   const sec = $('#gallery'), canvas = $('#ringGl'), stage = $('#ringStage'), labN = $('#rlN'), labK = $('#rlK');
   const PANELS = $$('.ring-data li').map(li => ({ src: li.dataset.src, big: li.dataset.big, k: li.dataset.k, n: li.dataset.n }));
   const N = PANELS.length, TAU = Math.PI * 2;
-  const PW = 1.3, PH = 1.72, GAP = 0.2, R = N * (PW + GAP) / TAU, ARC = PW / R, SEG = 32;
+  const PW = 1.0, PH = 1.32, GAP = 0.82, R = N * (PW + GAP) / TAU, ARC = PW / R, SEG = 32;
   const VSR = `attribute vec2 aL;uniform float uTh;uniform float uRot;uniform float uR;uniform float uArc;uniform float uPH;uniform float uTilt;uniform float uCam;uniform float uY;uniform vec2 uProj;
 varying vec2 vUv;varying float vFace;
 void main(){vUv=aL+0.5;float an=uTh-uRot+aL.x*uArc;vec3 p=vec3(sin(an)*uR,aL.y*uPH,cos(an)*uR);vFace=cos(an);
@@ -456,8 +473,8 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight; W = Math.round(w * dpr); H = Math.round(h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    const a = w / h, fov = (a < 0.8 ? 60 : a < 1.3 ? 46 : 38) * Math.PI / 180, f = 1 / Math.tan(fov / 2);
-    proj = [f / a, f]; cam = R + (a < 0.8 ? 3.5 : a < 1.3 ? 4.6 : 5.4); tilt = 0.2; yOff = a < 0.8 ? 0.5 : 0.62;
+    const a = w / h, fov = (a < 0.8 ? 60 : a < 1.3 ? 44 : 34) * Math.PI / 180, f = 1 / Math.tan(fov / 2);
+    proj = [f / a, f]; cam = a < 0.8 ? R + 2.5 : a < 1.3 ? R + 3.5 : R + 3.6; tilt = 0.24; yOff = a < 0.8 ? 0.6 : 0.72;
   }
   /* project a point on the wheel to screen pixels (same maths as the shader) */
   function toScreen(an, y) {
@@ -548,7 +565,8 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(front); } if (e.key === 'ArrowLeft') va -= 1.2; if (e.key === 'ArrowRight') va += 1.2; });
   scrollHooks.push(() => { const d = scrollY - lastY; lastY = scrollY; if (inView && !drag && !REDUCED) va = clamp(va + d * 0.0011, -2.2, 2.2); });
   addEventListener('resize', () => { if (ok) draw(); });
-  new IntersectionObserver(es => { if (es[0].isIntersecting) boot(); }, { rootMargin: '350% 0px' }).observe(sec);
+  addEventListener('qamira-flight-done', () => idle(boot), { once: true });
+  new IntersectionObserver(es => { if (es[0].isIntersecting) boot(); }, { rootMargin: '60% 0px' }).observe(sec);
   new IntersectionObserver(es => { inView = es[0].isIntersecting; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '40px 0px' }).observe(sec);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { inView = false; } else { const r = sec.getBoundingClientRect(); inView = r.bottom > 0 && r.top < innerHeight; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); } });
 

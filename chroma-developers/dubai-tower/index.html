@@ -19,7 +19,7 @@
     r.classList.add('intro-out','revealed');r.classList.remove('intro-on');
     window.dispatchEvent(new Event('qamira-reveal'));
     setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},1300);}
-  setTimeout(finish,Math.max(300,1900-(window.performance&&performance.now?performance.now():0)));
+  setTimeout(finish,Math.max(300,2500-(window.performance&&performance.now?performance.now():0)));
   var iv=setInterval(function(){if(ready&&Date.now()-t0>1200)finish();},100);
   window.addEventListener('qamira-ready',function(){ready=true;});
   d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#intro'))finish();});
@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -102,14 +102,13 @@
         <div class="jcap"><h2>The entrance</h2><p>Bronze framed doors under a travertine canopy, glowing at dusk.</p></div>
         <div class="jcap"><h2>The lobby</h2><p>A double height hall under a sculpted bronze chandelier.</p></div>
         <div class="jcap"><h2>The private lifts</h2><p>Brushed bronze doors in a quiet travertine lobby.</p></div>
-        <div class="jcap"><h2>Level fifty four</h2><p>The lift doors open straight onto the residence and the setting sun.</p></div>
-        <div class="jcap"><h2>The entry gallery</h2><p>Travertine and walnut lead the eye to the water.</p></div>
+        <div class="jcap"><h2>Level fifty four</h2><p>The lift opens straight onto the residence and the setting sun.</p></div>
         <div class="jcap"><h2>The Sky Residence</h2><p>Seven metres of glass and the whole Gulf at sunset.</p></div>
         <div class="jcap"><h2>The master suite</h2><p>A corner of glass over the marina and the coast.</p></div>
         <div class="jcap"><h2>The terrace doors</h2><p>Glass walls slide away to the pool.</p></div>
         <div class="jcap"><h2>The pool terrace</h2><p>The water runs to the edge of the sky.</p></div>
       </div>
-      <ol class="jr-steps" aria-hidden="true"><li>Marina</li><li>Entrance</li><li>Lobby</li><li>Lifts</li><li>Arrival</li><li>Gallery</li><li>Living</li><li>Master suite</li><li>Terrace</li><li>Pool</li></ol>
+      <ol class="jr-steps" aria-hidden="true"><li>Marina</li><li>Entrance</li><li>Lobby</li><li>Lifts</li><li>Arrival</li><li>Living</li><li>Master suite</li><li>Terrace</li><li>Pool</li></ol>
       <div class="jr-bar" aria-hidden="true"><i id="jrBar"></i></div>
     </div>
   </section>
@@ -144,7 +143,7 @@
       <canvas class="ring-gl" id="ringGl" aria-hidden="true"></canvas>
       <div class="ring-label" aria-live="polite"><span id="rlK">At golden hour</span><b id="rlN">The tower</b><small>Drag to turn, tap to open</small></div>
     </div>
-    <ul class="ring-data" hidden><li data-src="img/rg-tower-hero.webp" data-big="img/tower-hero.webp" data-k="At golden hour" data-n="The tower">The tower</li><li data-src="img/rg-facade.webp" data-big="img/r-facade.webp" data-k="The facade" data-n="Bronze ribs at dusk">Bronze ribs at dusk</li><li data-src="img/rg-lobby.webp" data-big="img/lobby.webp" data-k="Arrival" data-n="The lobby">The lobby</li><li data-src="img/rg-living.webp" data-big="img/living.webp" data-k="Level 54" data-n="The Sky Residence">The Sky Residence</li><li data-src="img/rg-kitchen.webp" data-big="img/r-kitchen.webp" data-k="Level 54" data-n="The kitchen">The kitchen</li><li data-src="img/rg-dining.webp" data-big="img/r-dining.webp" data-k="Evening" data-n="Private dining">Private dining</li><li data-src="img/rg-suite2.webp" data-big="img/suite2.webp" data-k="Private" data-n="The master suite">The master suite</li><li data-src="img/rg-library.webp" data-big="img/r-library.webp" data-k="Level 58" data-n="The library">The library</li><li data-src="img/rg-lounge.webp" data-big="img/lounge.webp" data-k="Level 60" data-n="The sky lounge">The sky lounge</li><li data-src="img/rg-fitness.webp" data-big="img/r-fitness.webp" data-k="Level 03" data-n="The fitness studio">The fitness studio</li><li data-src="img/rg-spa.webp" data-big="img/spa.webp" data-k="Level 03" data-n="Hammam and spa">Hammam and spa</li><li data-src="img/rg-pool.webp" data-big="img/pool.webp" data-k="Level 61" data-n="The infinity pool">The infinity pool</li></ul>
+    <ul class="ring-data" hidden><li data-src="img/rg-tower-hero.webp" data-big="img/tower-hero.webp" data-k="At golden hour" data-n="The tower">The tower</li><li data-src="img/rg-lobby.webp" data-big="img/lobby.webp" data-k="Arrival" data-n="The lobby">The lobby</li><li data-src="img/rg-living.webp" data-big="img/living.webp" data-k="Level 54" data-n="The Sky Residence">The Sky Residence</li><li data-src="img/rg-kitchen.webp" data-big="img/r-kitchen.webp" data-k="Level 54" data-n="The kitchen">The kitchen</li><li data-src="img/rg-dining.webp" data-big="img/r-dining.webp" data-k="Evening" data-n="Private dining">Private dining</li><li data-src="img/rg-suite2.webp" data-big="img/suite2.webp" data-k="Private" data-n="The master suite">The master suite</li><li data-src="img/rg-facade.webp" data-big="img/r-facade.webp" data-k="The facade" data-n="Bronze ribs at dusk">Bronze ribs at dusk</li><li data-src="img/rg-library.webp" data-big="img/r-library.webp" data-k="Level 58" data-n="The library">The library</li><li data-src="img/rg-lounge.webp" data-big="img/lounge.webp" data-k="Level 60" data-n="The sky lounge">The sky lounge</li><li data-src="img/rg-fitness.webp" data-big="img/r-fitness.webp" data-k="Level 03" data-n="The fitness studio">The fitness studio</li><li data-src="img/rg-spa.webp" data-big="img/spa.webp" data-k="Level 03" data-n="Hammam and spa">Hammam and spa</li><li data-src="img/rg-pool.webp" data-big="img/pool.webp" data-k="Level 61" data-n="The infinity pool">The infinity pool</li></ul>
   </section>
 
   <!-- ===== residences ===== -->
@@ -339,6 +338,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=11" defer></script>
+<script src="main.js?v=12" defer></script>
 </body>
 </html>
