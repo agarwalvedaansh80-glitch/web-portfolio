@@ -49,7 +49,7 @@ const afterIntro = [], onReveal = [];
   const reveal = () => { onReveal.splice(0).forEach(f => f()); startReveals(); };
   if (!intro || !root.classList.contains('intro')) { if (intro) intro.remove(); reveal(); end(); return; }
   const bar = $('#introBar');
-  const DUR = reduce ? 900 : 1900;
+  const DUR = reduce ? 900 : 1700;
   let done = false;
   const finish = instant => {
     if (done) return; done = true;
