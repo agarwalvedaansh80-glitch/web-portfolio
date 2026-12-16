@@ -273,12 +273,12 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
   const STILLS = [
     { w: 'j-aerial-w', p: 'j-aerial-p', kind: 'portal', t: [0.66, 0.64], tp: [0.5, 0.68], pa: 0.62 },
     { w: 'j-entrance-w', p: 'j-entrance-p', kind: 'portal', t: [0.5, 0.58], tp: [0.5, 0.6], pa: 0.62 },
-    { w: 'lobby', kind: 'portal', t: [0.465, 0.585], pa: 0.5, e: [0.5, 0.6] },
+    { w: 'lobby', kind: 'drift', t: [0.5, 0.55], pan: 0.035, e: [0.5, 0.6] },
     { w: 'j-liftlobby-w', p: 'j-liftlobby-p', kind: 'lift', r: [0.4, 0.26, 0.6, 0.82], rp: [0.31, 0.32, 0.69, 0.68] },
-    { w: 'j-lift-w', p: 'j-lift-p', kind: 'rect', r: [0.305, 0.1, 0.785, 0.93], rp: [0.22, 0.17, 0.8, 0.82] },
-    { w: 'living', kind: 'dip', t: [0.6, 0.5], pan: 0.06, e: [0.55, 0.55] },
-    { w: 'j-suite2-w', p: 'j-suite2-p', kind: 'dip', t: [0.62, 0.45], tp: [0.45, 0.4], pan: 0.05 },
-    { w: 'j-threshold-w', p: 'j-threshold-p', kind: 'rect', r: [0.21, 0.17, 0.79, 0.62], rp: [0.12, 0.27, 0.93, 0.6] },
+    { w: 'j-lift-w', p: 'j-lift-p', kind: 'through', r: [0.305, 0.1, 0.785, 0.93], rp: [0.22, 0.17, 0.8, 0.82] },
+    { w: 'living', kind: 'drift', t: [0.6, 0.5], pan: 0.04, e: [0.55, 0.55] },
+    { w: 'j-suite2-w', p: 'j-suite2-p', kind: 'drift', t: [0.62, 0.45], tp: [0.45, 0.4], pan: 0.04 },
+    { w: 'j-threshold-w', p: 'j-threshold-p', kind: 'through', r: [0.245, 0.18, 0.755, 0.62], rp: [0.15, 0.28, 0.9, 0.6] },
     { w: 'pool', kind: 'end', t: [0.79, 0.52], e: [0.5, 0.45] }
   ];
   STILLS.forEach(s => {
@@ -290,12 +290,12 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
     if (!s.e) s.e = s.t;
   });
   const N = STILLS.length, TAIL = 0.5, SPAN = N - 1 + TAIL;
-  const KIND = { portal: 0, rect: 1, lift: 2, dip: 3, end: 4 };
+  const KIND = { portal: 0, rect: 1, lift: 2, drift: 3, through: 3, end: 4 };
   const FS = `precision highp float;varying vec2 vUv;
 uniform vec2 uRes;uniform float uAA;uniform float uAB;uniform ${S2D} uA;uniform ${S2D} uB;
 uniform vec2 uFA;uniform float uZA;uniform vec2 uPan;uniform vec2 uFB;uniform float uZB;
 uniform float uKind;uniform vec4 uRect;uniform float uGap;uniform float uMix;uniform float uDip;
-uniform float uRev;uniform float uPortA;
+uniform float uRev;uniform float uPortA;uniform vec2 uPanB;uniform float uBrA;uniform float uBrB;
 vec2 coverS(float ia){float ca=uRes.x/uRes.y;return ca>ia?vec2(1.0,ia/ca):vec2(ca/ia,1.0);}
 vec2 img(vec2 uv,vec2 f,float z,float ia){vec2 s=coverS(ia);vec2 o=(1.0-s)*f;vec2 b=uv*s+o;return f+(b-f)/z;}
 float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}
@@ -304,7 +304,7 @@ void main(){
   vec2 uv=vUv;float ca=uRes.x/uRes.y;
   vec2 pA=img(uv,uFA,uZA,uAA)+uPan;
   vec3 a=tA(pA);
-  vec3 b=texture2D(uB,clamp(img(uv,uFB,uZB,uAB),0.001,0.999)).rgb;
+  vec3 b=texture2D(uB,clamp(img(uv,uFB,uZB,uAB)+uPanB,0.001,0.999)).rgb;
   vec3 col=a;
   if(uKind<0.5){
     /* portal: an opening grows from the doorway the camera is heading into */
@@ -338,7 +338,7 @@ void main(){
     col=mix(a,bb,inside);
   } else if(uKind<3.5){
     /* dip: the camera drifts, the room falls into shadow, the next one rises out of it */
-    col=a*(1.0-uDip)*(1.0-uMix)+b*uMix;
+    col=uMix>0.5?b*uBrB:a*uBrA;
   }
   float vig=length((uv-0.5)*vec2(1.0,0.85));
   col*=1.0-0.28*smoothstep(0.35,0.95,vig);
@@ -352,7 +352,7 @@ void main(){
   const state = f => { let i = Math.floor(f), u = f - i; if (i >= N - 1) { i = N - 1; u = f - (N - 1); } return { i, u }; };
   const sm = (a, b, x) => sstep(a, b, x);
   const setCaps = f => {
-    const s = state(f), k = clamp(s.i + (s.i < N - 1 && s.u > 0.8 ? 1 : 0), 0, N - 1);
+    const s = state(f), th = { drift: 0.6, through: 0.84 }[STILLS[s.i].kind] || 0.8, k = clamp(s.i + (s.i < N - 1 && s.u > th ? 1 : 0), 0, N - 1);
     if (k === capK) return; capK = k;
     caps.forEach((c, i) => c.classList.toggle('on', i === k)); steps.forEach((c, i) => c.classList.toggle('on', i === k));
     if (!ok) fb.src = STILLS[k].file;
@@ -376,7 +376,7 @@ void main(){
     if (!tex[s.i] || !tex[bi]) return;
     size();
     const u = s.u, kind = s.i === N - 1 ? 'end' : A.kind;
-    let zA = 1, pan = 0, gap = 0, mix = 0, dip = 0, rev = 0;
+    let zA = 1, pan = 0, gap = 0, mix = 0, dip = 0, rev = 0, panB = 0, brA = 1, brB = 1;
     const zMax = PHONE_W ? 1.5 : 1.7;
     if (kind === 'portal') { zA = 1 + (zMax - 1) * (0.45 * u + 0.55 * u * u); rev = Math.pow(clamp((u - 0.5) / 0.5, 0, 1), 2); }
     else if (kind === 'rect') { const zE = coverZoom(A, asp[s.i]); zA = Math.pow(zE, Math.pow(u, 1.35)); mix = sm(0.02, 0.25, u); }
@@ -385,17 +385,27 @@ void main(){
       gap = sm(0.15, 0.48, u); mix = sm(0.15, 0.25, u);
       const z1 = 1.12; zA = u < 0.5 ? 1 + (z1 - 1) * (u / 0.5) : z1 * Math.pow(zE / z1, Math.pow((u - 0.5) / 0.5, 1.35));
     }
-    else if (kind === 'dip') { zA = 1 + 0.14 * u; pan = (A.pan || 0) * sm(0, 1, u); dip = sm(0.42, 0.72, u) * 0.96; mix = sm(0.7, 0.98, u); }
+    else if (kind === 'drift') {
+      /* a sideways drift along the glass, a brief low light moment (never black), the next room drifts in */
+      zA = 1.04 + 0.08 * u; pan = (A.pan || 0) * sm(0, 0.62, u);
+      brA = 1 - 0.62 * sm(0.38, 0.6, u); mix = u >= 0.6 ? 1 : 0;
+      brB = 0.38 + 0.62 * sm(0.6, 0.84, u); panB = -(A.pan || 0) * 0.8 * (1 - sm(0.6, 1, u));
+    }
+    else if (kind === 'through') {
+      /* fly all the way through the real opening until its own view fills the frame, then a short soft dip */
+      const zE = coverZoom(A, asp[s.i]); zA = Math.pow(zE, Math.pow(Math.min(u / 0.72, 1), 1.3));
+      brA = 1 - 0.6 * sm(0.72, 0.84, u); mix = u >= 0.84 ? 1 : 0; brB = 0.4 + 0.6 * sm(0.84, 1, u);
+    }
     else { zA = 1 + 0.25 * clamp(u / TAIL, 0, 1); }
     const fA = [A.t[0], 1 - A.t[1]], fB = [B.e[0], 1 - B.e[1]];
     gl.viewport(0, 0, W, H);
     gl.uniform2f(loc.uRes, W, H); gl.uniform1f(loc.uAA, asp[s.i]); gl.uniform1f(loc.uAB, asp[bi]);
     gl.uniform2f(loc.uFA, fA[0], fA[1]); gl.uniform1f(loc.uZA, zA); gl.uniform2f(loc.uPan, pan, 0);
-    gl.uniform2f(loc.uFB, fB[0], fB[1]); gl.uniform1f(loc.uZB, 1);
+    gl.uniform2f(loc.uFB, fB[0], fB[1]); gl.uniform1f(loc.uZB, kind === 'drift' ? 1.04 : 1);
     gl.uniform1f(loc.uKind, KIND[kind]);
     if (A.r) gl.uniform4f(loc.uRect, A.r[0], 1 - A.r[3], A.r[2], 1 - A.r[1]);
     gl.uniform1f(loc.uGap, gap); gl.uniform1f(loc.uMix, mix); gl.uniform1f(loc.uDip, dip);
-    gl.uniform1f(loc.uRev, rev); gl.uniform1f(loc.uPortA, A.pa || 0.6);
+    gl.uniform1f(loc.uRev, rev); gl.uniform1f(loc.uPortA, A.pa || 0.6); gl.uniform2f(loc.uPanB, panB, 0); gl.uniform1f(loc.uBrA, brA); gl.uniform1f(loc.uBrB, brB);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[s.i]); gl.uniform1i(loc.uA, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[bi]); gl.uniform1i(loc.uB, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -417,7 +427,7 @@ void main(){
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    loc = {}; ['uRes', 'uAA', 'uAB', 'uA', 'uB', 'uFA', 'uZA', 'uPan', 'uFB', 'uZB', 'uKind', 'uRect', 'uGap', 'uMix', 'uDip', 'uRev', 'uPortA'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
+    loc = {}; ['uRes', 'uAA', 'uAB', 'uA', 'uB', 'uFA', 'uZA', 'uPan', 'uFB', 'uZB', 'uKind', 'uRect', 'uGap', 'uMix', 'uDip', 'uRev', 'uPortA', 'uPanB', 'uBrA', 'uBrB'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
     /* draw once so the driver finishes compiling now, not on the first scroll */
     canvas.width = 2; canvas.height = 2; gl.viewport(0, 0, 2, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -427,12 +437,14 @@ void main(){
     try {
       init();
       /* the first two rooms are ready before the opening lifts */
-      const first = await Promise.all([0, 1].map(i => fetchBitmap(STILLS[i].file)));
-      bms[0] = first[0]; bms[1] = first[1]; up(0); up(1);
-      ok = true; canvas.classList.add('on'); read(); cur = target; draw(cur);
+      /* every room is decoded and on the GPU while the opening is still up */
+      const all = STILLS.map(s => fetchBitmap(s.file));
+      for (let i = 0; i < N; i++) {
+        bms[i] = await all[i]; up(i);
+        if (i === 1) { ok = true; canvas.classList.add('on'); read(); cur = target; draw(cur); }
+        if (performance.now() > 2300) { part('flight'); await new Promise(r => idle(r)); }
+      }
       part('flight');
-      /* the rest upload one per idle slot, well before the flight reaches them */
-      for (let i = 2; i < N; i++) { bms[i] = await fetchBitmap(STILLS[i].file); await new Promise(r => idle(r)); up(i); }
       dispatchEvent(new Event('qamira-flight-done'));
     } catch (e) { ok = false; canvas.classList.remove('on'); part('flight'); dispatchEvent(new Event('qamira-flight-done')); }
   }
@@ -577,7 +589,7 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
     lbI = (i + N) % N; const p = PANELS[lbI]; resetZoom();
     lbImg.classList.remove('in');
     lbImg.onload = () => lbImg.classList.add('in');
-    lbImg.src = PHONE_W && !(devicePixelRatio >= 2.5) ? p.src : p.big; lbImg.alt = p.n;
+    lbImg.src = innerHeight > innerWidth && PHONE_W && !(devicePixelRatio >= 2.5) ? p.src : p.big; lbImg.alt = p.n;
     lbK.textContent = p.k; lbN.textContent = p.n;
   }
   function openView(i) {

@@ -19,7 +19,7 @@
     r.classList.add('intro-out','revealed');r.classList.remove('intro-on');
     window.dispatchEvent(new Event('qamira-reveal'));
     setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},1300);}
-  setTimeout(finish,Math.max(300,2500-(window.performance&&performance.now?performance.now():0)));
+  setTimeout(finish,Math.max(300,(Math.min(innerWidth,innerHeight)<=640?2750:2500)-(window.performance&&performance.now?performance.now():0)));
   var iv=setInterval(function(){if(ready&&Date.now()-t0>1200)finish();},100);
   window.addEventListener('qamira-ready',function(){ready=true;});
   d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#intro'))finish();});
@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -338,6 +338,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=12" defer></script>
+<script src="main.js?v=13" defer></script>
 </body>
 </html>
