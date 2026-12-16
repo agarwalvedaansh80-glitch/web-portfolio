@@ -5,15 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Qamira Residences | Sky Residences on the Dubai Waterfront</title>
-<meta name="description" content="Qamira Residences: a slender tower of turning floor plates, brass fins and sky residences on the Dubai waterfront, facing the Arabian Gulf.">
-<meta name="theme-color" content="#0c1322">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c1322'/%3E%3Cpath d='M40 14a19 19 0 1 0 10 32A16 16 0 1 1 40 14Z' fill='%23c9a46a'/%3E%3C/svg%3E">
+<meta name="description" content="Qamira Residences: a tower of private residences on the Dubai waterfront, with sky residences, an infinity pool above the Gulf and a hammam spa.">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090c'/%3E%3Cpath d='M40 14a19 19 0 1 0 10 32A16 16 0 1 1 40 14Z' fill='none' stroke='%23c9a46a' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero.webp 2000w" imagesizes="100vw">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-in">
+    <svg class="intro-mark" viewBox="0 0 40 40"><path pathLength="1" d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
+    <p class="intro-word"><span>Qamira</span><small>Residences</small></p>
+    <div class="intro-load"><span class="intro-bar"><i id="introBar"></i></span><span class="intro-pct"><b id="introPct">0</b>%</span></div>
+  </div>
+  <p class="intro-skip">Tap to enter</p>
+</div>
+<script>
+(function(){
+  var d=document,el=d.getElementById('intro'),seen=false;
+  try{seen=sessionStorage.getItem('qamira-intro')==='1';}catch(e){}
+  if(seen){el.parentNode.removeChild(el);d.documentElement.classList.add('revealed');return;}
+  d.documentElement.classList.add('intro-on');
+  var t0=performance.now(),ready=false,done=false,pct=d.getElementById('introPct'),bar=d.getElementById('introBar'),shown=0;
+  function finish(){if(done)return;done=true;
+    try{sessionStorage.setItem('qamira-intro','1');}catch(e){}
+    pct.textContent='100';bar.style.transform='scaleX(1)';
+    el.classList.add('out');d.documentElement.classList.remove('intro-on');d.documentElement.classList.add('revealed');
+    window.dispatchEvent(new Event('qamira-reveal'));
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},1100);}
+  function tick(now){if(done)return;var t=(now-t0)/1000;
+    var target=ready?100:Math.min(90,100*(1-Math.exp(-t*1.3)));
+    shown+=(target-shown)*0.16;var v=Math.round(shown);
+    pct.textContent=v;bar.style.transform='scaleX('+(shown/100).toFixed(3)+')';
+    if((ready&&t>1.6&&v>=99)||t>2.7){finish();return;}
+    requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+  window.addEventListener('qamira-ready',function(){ready=true;});
+  el.addEventListener('click',finish);
+  d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')finish();});
+  setTimeout(finish,2900);
+})();
+</script>
+
 <div id="cursor" aria-hidden="true"><span class="c-ring"></span><span class="c-dot"></span></div>
 
 <header class="nav" id="nav">
@@ -22,7 +58,7 @@
     <span class="brand-word">Qamira<small>Residences</small></span>
   </a>
   <nav class="nav-links" aria-label="Main">
-    <a href="#sky">Sky Residence</a><a href="#residences">Residences</a><a href="#amenities">Amenities</a><a href="#location">Location</a>
+    <a href="#tower">The Tower</a><a href="#sky">Sky Residence</a><a href="#residences">Residences</a><a href="#amenities">Amenities</a><a href="#location">Location</a>
   </nav>
   <a class="nav-cta" href="#register">Enquire</a>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
@@ -30,166 +66,168 @@
 
 <div class="menu" id="menu" aria-hidden="true">
   <nav aria-label="Mobile">
-    <a href="#sky"><i>01</i>Sky Residence</a>
-    <a href="#residences"><i>02</i>Residences</a>
-    <a href="#amenities"><i>03</i>Amenities</a>
-    <a href="#location"><i>04</i>Location</a>
-    <a href="#register"><i>05</i>Register interest</a>
+    <a href="#tower"><i>01</i>The Tower</a>
+    <a href="#sky"><i>02</i>Sky Residence</a>
+    <a href="#residences"><i>03</i>Residences</a>
+    <a href="#amenities"><i>04</i>Amenities</a>
+    <a href="#location"><i>05</i>Location</a>
+    <a href="#register"><i>06</i>Register interest</a>
   </nav>
 </div>
 
 <main id="top">
-  <!-- ===== the rise: sticky WebGL stage driven by scroll ===== -->
-  <section class="journey" id="journey" aria-label="Qamira Residences tower">
-    <div class="stage" id="stage">
-      <canvas id="gl" aria-hidden="true"></canvas>
-      <div class="fallback-art" aria-hidden="true"><span class="fb-sun"></span><span class="fb-tower"></span><span class="fb-sea"></span></div>
-      <div class="scrim" aria-hidden="true"></div>
+  <!-- ===== hero ===== -->
+  <section class="hero" id="hero" aria-label="Qamira Residences">
+    <div class="hero-media">
+      <img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero.webp 2000w" sizes="100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high">
+      <canvas class="gl" id="heroGl" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="ln"></span>Dubai waterfront</p>
+      <h1 class="hero-h"><span class="hl"><span>Qamira</span></span><span class="hl hl-2"><em>Residences</em></span></h1>
+      <p class="hero-p">Sixty two levels of private residences, turned toward the sunset over the Arabian Gulf.</p>
+      <div class="hero-cta">
+        <a class="btn btn-brass" href="#register">Enquire</a>
+        <a class="btn btn-line" href="#sky">Discover the Sky Residence</a>
+      </div>
+    </div>
+    <div class="hero-foot" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </section>
 
-      <div class="cap cap-hero" data-in="0" data-out=".1">
-        <p class="eyebrow">Dubai waterfront</p>
-        <h1><span class="h1-a">Qamira</span><em class="h1-b">Residences</em></h1>
-        <p class="lead">A slender tower that turns gently toward the light. Sixty two levels of private residences above the Arabian Gulf.</p>
-        <div class="cta-row">
-          <a class="btn btn-brass" href="#register">Enquire</a>
-          <a class="btn btn-line" href="#residences">View residences</a>
+  <!-- ===== tower statement ===== -->
+  <section class="sec intro-sec" id="tower">
+    <div class="wrap st-grid">
+      <div class="st-txt">
+        <p class="eyebrow reveal"><span class="ln"></span>The Tower</p>
+        <p class="st-big reveal">A slender silhouette of <em>brushed bronze</em> and pale travertine, rising from a palm lined promenade where the city meets the water.</p>
+        <div class="st-meta reveal">
+          <div><b>62</b><span>Levels above the Gulf</span></div>
+          <div><b>04</b><span>Residence collections</span></div>
+          <div><b>360</b><span>Degrees of horizon</span></div>
         </div>
       </div>
-
-      <div class="cap cap-side" data-in=".15" data-out=".32">
-        <p class="eyebrow">01 / Form</p>
-        <h2>Turned toward the sun</h2>
-        <p>Every floor plate rotates a fraction of a degree from the one below, so each residence meets the Gulf at its own angle.</p>
-      </div>
-      <div class="cap cap-side" data-in=".35" data-out=".5">
-        <p class="eyebrow">02 / Material</p>
-        <h2>Brass, stone and glass</h2>
-        <p>Brushed brass fins shade the glass through the afternoon and catch the last of the light at dusk.</p>
-      </div>
-      <div class="cap cap-side" data-in=".53" data-out=".67">
-        <p class="eyebrow">03 / Height</p>
-        <h2>Rising with the evening</h2>
-        <p>From the waterfront podium to the crown, the city lights come on beneath you one floor at a time.</p>
-      </div>
-      <div class="cap cap-side cap-end" data-in=".86" data-out="1.2">
-        <p class="eyebrow">Level 54 / 55</p>
-        <h2>The Sky Residence</h2>
-        <p>A double height living room, a private plunge pool and the whole horizon drawn across one wall of glass.</p>
-      </div>
-
-      <div class="tags" id="tags" aria-hidden="true">
-        <span class="tag" data-k="living"><i></i>Living</span>
-        <span class="tag" data-k="dining"><i></i>Dining</span>
-        <span class="tag" data-k="kitchen"><i></i>Kitchen</span>
-        <span class="tag" data-k="pool"><i></i>Plunge pool</span>
-      </div>
-
-      <div class="hud" aria-hidden="true">
-        <div class="hud-level"><span class="hud-k">Level</span><span class="hud-v" id="lvl">00</span></div>
-        <div class="hud-rail"><span id="rail"></span></div>
-      </div>
-      <div class="scroll-hint" aria-hidden="true"><span></span>Scroll to rise</div>
+      <figure class="st-fig reveal-img">
+        <img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby.webp 2000w" sizes="(max-width:900px) 100vw, 50vw" alt="Double height lobby with bronze chandelier and travertine walls" loading="lazy" decoding="async">
+        <figcaption>The arrival lobby</figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- ===== sky residence ===== -->
-  <section class="sec sky" id="sky">
-    <div class="wrap sky-grid">
-      <div class="sky-head reveal">
-        <p class="eyebrow">The Sky Residence</p>
-        <h2 class="display">Two floors of sky,<br><em>one private address.</em></h2>
+  <!-- ===== sky residence story (WebGL liquid transitions) ===== -->
+  <section class="story" id="sky" aria-label="The Sky Residence">
+    <div class="story-stage" id="storyStage">
+      <div class="story-fallback" aria-hidden="true">
+        <img data-i="0" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="1" src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="2" src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async">
       </div>
-      <div class="sky-body reveal">
-        <p>Set across levels fifty four and fifty five, the Sky Residence opens a double height living room to the Gulf. A sculpted stair rises to a gallery library, the kitchen island is cut from a single block of stone, and a plunge pool runs the length of the terrace so the water meets the horizon.</p>
-        <ul class="facts">
-          <li><span>Volume</span>Double height living and dining</li>
-          <li><span>Outdoor</span>Terrace with private plunge pool</li>
-          <li><span>Arrival</span>Private lift lobby</li>
-          <li><span>Finishes</span>Travertine, brushed brass, smoked oak</li>
-        </ul>
+      <canvas class="gl" id="storyGl" aria-hidden="true"></canvas>
+      <div class="story-shade" aria-hidden="true"></div>
+      <div class="story-caps">
+        <div class="scap" data-i="0">
+          <p class="eyebrow"><span class="ln"></span>01 / Blue hour</p>
+          <h2>Above the marina</h2>
+          <p>Terraces wrap every level, opening the residences to the yacht harbour, the beach and the lights of the skyline.</p>
+        </div>
+        <div class="scap" data-i="1">
+          <p class="eyebrow"><span class="ln"></span>02 / The Sky Residence</p>
+          <h2>Double height living</h2>
+          <p>Seven metres of glass frame the sunset. Travertine, bouclé and bronze, with a gallery library above.</p>
+        </div>
+        <div class="scap" data-i="2">
+          <p class="eyebrow"><span class="ln"></span>03 / The master suite</p>
+          <h2>Waking to the Gulf</h2>
+          <p>A private suite set on the corner of the floor plate, with a dressing room in walnut and a bath facing the sea.</p>
+        </div>
       </div>
+      <div class="story-count" aria-hidden="true"><span id="storyN">01</span><i></i><span>03</span></div>
     </div>
   </section>
 
   <!-- ===== residences ===== -->
   <section class="sec res" id="residences">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="eyebrow">Residences</p>
-        <h2 class="display">Plans drawn around the view</h2>
-        <p class="sec-lead">Every layout places the living room on the corner of the floor plate, where the turning facade opens the widest arc of water.</p>
+      <div class="sec-head">
+        <p class="eyebrow reveal"><span class="ln"></span>Residences</p>
+        <h2 class="display reveal">Four collections, <em>drawn around the view</em></h2>
+        <p class="sec-lead reveal">Every plan places the living room on a corner of the floor plate, where the facade opens the widest arc of water.</p>
       </div>
       <div class="plans">
         <article class="plan reveal">
           <div class="plan-art">
             <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="10"/>
+              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
               <path class="w" d="M120 10v70M10 80h150M160 80v90M70 80v-70"/>
               <path class="d" d="M120 50h-18M70 50h18M160 120h-18"/>
-              <rect class="f" x="22" y="22" width="36" height="46" rx="3"/>
-              <rect class="f" x="132" y="22" width="44" height="36" rx="3"/>
-              <rect class="f" x="30" y="110" width="70" height="26" rx="6"/>
-              <rect class="f" x="176" y="96" width="40" height="40" rx="20"/>
+              <rect class="f" x="22" y="22" width="36" height="46"/>
+              <rect class="f" x="132" y="22" width="44" height="36"/>
+              <rect class="f" x="30" y="110" width="70" height="26" rx="4"/>
+              <circle class="f" cx="196" cy="116" r="20"/>
+              <path class="g" d="M10 176h220"/>
             </svg>
           </div>
           <div class="plan-meta">
-            <p class="plan-k">Type A</p>
+            <p class="plan-k">Collection A</p>
             <h3>Two Bedroom</h3>
-            <ul><li>2 bedrooms, 3 bathrooms</li><li>Corner living and dining</li><li>Gulf facing balcony</li></ul>
+            <ul><li>Two bedrooms, three bathrooms</li><li>Corner living and dining</li><li>Gulf facing terrace</li></ul>
           </div>
         </article>
         <article class="plan reveal">
           <div class="plan-art">
             <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="10"/>
+              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
               <path class="w" d="M80 10v60M150 10v60M10 70h220M150 70v40M150 110h80"/>
               <path class="d" d="M45 70h16M115 70h16M185 70h16"/>
-              <rect class="f" x="20" y="20" width="40" height="38" rx="3"/>
-              <rect class="f" x="92" y="20" width="44" height="38" rx="3"/>
-              <rect class="f" x="162" y="20" width="44" height="38" rx="3"/>
-              <rect class="f" x="26" y="104" width="86" height="28" rx="6"/>
-              <rect class="f" x="164" y="126" width="54" height="30" rx="4"/>
+              <rect class="f" x="20" y="20" width="40" height="38"/>
+              <rect class="f" x="92" y="20" width="44" height="38"/>
+              <rect class="f" x="162" y="20" width="44" height="38"/>
+              <rect class="f" x="26" y="104" width="86" height="28" rx="4"/>
+              <rect class="f" x="164" y="126" width="54" height="30"/>
+              <path class="g" d="M10 176h220"/>
             </svg>
           </div>
           <div class="plan-meta">
-            <p class="plan-k">Type B</p>
+            <p class="plan-k">Collection B</p>
             <h3>Three Bedroom</h3>
-            <ul><li>3 en suite bedrooms</li><li>Family room and study</li><li>Wraparound terrace</li></ul>
+            <ul><li>Three en suite bedrooms</li><li>Family room and study</li><li>Wraparound terrace</li></ul>
           </div>
         </article>
         <article class="plan reveal">
           <div class="plan-art">
             <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="10"/>
+              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
               <path class="w" d="M10 64h220M66 10v54M122 10v54M176 10v54M90 64v106M90 120h-80M176 64v50"/>
-              <rect class="f" x="18" y="18" width="38" height="36" rx="3"/>
-              <rect class="f" x="74" y="18" width="38" height="36" rx="3"/>
-              <rect class="f" x="130" y="18" width="38" height="36" rx="3"/>
-              <rect class="f" x="184" y="18" width="38" height="36" rx="3"/>
-              <rect class="f" x="104" y="128" width="96" height="28" rx="6"/>
-              <rect class="f" x="22" y="78" width="56" height="30" rx="4"/>
+              <rect class="f" x="18" y="18" width="38" height="36"/>
+              <rect class="f" x="74" y="18" width="38" height="36"/>
+              <rect class="f" x="130" y="18" width="38" height="36"/>
+              <rect class="f" x="184" y="18" width="38" height="36"/>
+              <rect class="f" x="104" y="128" width="96" height="28" rx="4"/>
+              <rect class="f" x="22" y="78" width="56" height="30"/>
+              <path class="g" d="M10 176h220"/>
             </svg>
           </div>
           <div class="plan-meta">
-            <p class="plan-k">Type C</p>
+            <p class="plan-k">Collection C</p>
             <h3>Four Bedroom</h3>
-            <ul><li>4 en suite bedrooms</li><li>Separate formal dining</li><li>Staff suite and service entry</li></ul>
+            <ul><li>Four en suite bedrooms</li><li>Formal dining room</li><li>Staff suite and service entry</li></ul>
           </div>
         </article>
         <article class="plan plan-ph reveal">
           <div class="plan-art">
             <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="10"/>
+              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
               <path class="w" d="M10 60h80M90 10v80M150 10v50M150 60h80M90 90h-80"/>
-              <rect class="f" x="20" y="20" width="52" height="30" rx="3"/>
-              <rect class="f" x="162" y="20" width="52" height="30" rx="3"/>
-              <rect class="f p" x="104" y="138" width="116" height="20" rx="3"/>
-              <rect class="f" x="104" y="76" width="80" height="34" rx="8"/>
+              <rect class="f" x="20" y="20" width="52" height="30"/>
+              <rect class="f" x="162" y="20" width="52" height="30"/>
+              <rect class="f p" x="104" y="138" width="116" height="20"/>
+              <rect class="f" x="104" y="76" width="80" height="34" rx="4"/>
               <circle class="f" cx="50" cy="128" r="22"/>
+              <path class="g" d="M10 176h220"/>
             </svg>
           </div>
           <div class="plan-meta">
-            <p class="plan-k">Crown</p>
+            <p class="plan-k">The Crown</p>
             <h3>Penthouse</h3>
             <ul><li>Full floor residence</li><li>Sky terrace with plunge pool</li><li>Private lift and cinema</li></ul>
           </div>
@@ -199,86 +237,43 @@
   </section>
 
   <!-- ===== amenities ===== -->
-  <section class="sec amen" id="amenities">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="eyebrow">Amenities</p>
-        <h2 class="display">Three places to slow the evening</h2>
+  <section class="amen" id="amenities">
+    <figure class="am-full reveal-img">
+      <img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool.webp 2000w" sizes="100vw" alt="Infinity pool facing the sunset over the Gulf" loading="lazy" decoding="async" data-par>
+      <div class="am-full-txt">
+        <p class="eyebrow"><span class="ln"></span>Amenities / Level 61</p>
+        <h2 class="display">The infinity pool</h2>
+        <p>A long edge of water set at the height of the crown, its far rim lost in the line of the Gulf.</p>
       </div>
-      <div class="amen-list">
-        <article class="am reveal">
-          <div class="am-art am-pool" aria-hidden="true">
-            <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="gSky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2440"/><stop offset=".55" stop-color="#b9735a"/><stop offset="1" stop-color="#f0b77c"/></linearGradient>
-                <linearGradient id="gWat1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e8c98"/><stop offset="1" stop-color="#0e2a3a"/></linearGradient>
-              </defs>
-              <rect width="400" height="150" fill="url(#gSky1)"/>
-              <circle cx="300" cy="140" r="22" fill="#ffd39a" opacity=".9"/>
-              <rect y="150" width="400" height="110" fill="url(#gWat1)"/>
-              <g class="ripples" stroke="#ffd7a6" stroke-linecap="round" opacity=".7"><path d="M262 166h76M276 180h48M252 196h96M284 212h32M270 230h60"/></g>
-              <rect y="148" width="400" height="3" fill="#e7c48e"/>
-            </svg>
-          </div>
-          <div class="am-txt">
-            <p class="plan-k">Level 61</p>
-            <h3>Infinity pool</h3>
-            <p>A long edge pool set at the height of the crown, its far rim lost in the line of the Gulf.</p>
-          </div>
-        </article>
-        <article class="am reveal">
-          <div class="am-art am-lounge" aria-hidden="true">
-            <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="gSky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1730"/><stop offset=".7" stop-color="#6f4a5c"/><stop offset="1" stop-color="#e09a6a"/></linearGradient>
-              </defs>
-              <rect width="400" height="260" fill="#151b2c"/>
-              <path d="M120 230V110a80 80 0 0 1 160 0v120Z" fill="url(#gSky2)"/>
-              <g fill="#f6c98d" opacity=".85"><circle cx="150" cy="200" r="1.6"/><circle cx="170" cy="196" r="1.4"/><circle cx="196" cy="202" r="1.8"/><circle cx="222" cy="194" r="1.3"/><circle cx="248" cy="199" r="1.6"/><circle cx="262" cy="205" r="1.2"/><circle cx="140" cy="208" r="1.2"/></g>
-              <path d="M120 230V110a80 80 0 0 1 160 0v120" fill="none" stroke="#c9a46a" stroke-width="3"/>
-              <rect x="60" y="230" width="280" height="30" fill="#0b101d"/>
-              <rect x="150" y="208" width="100" height="22" rx="11" fill="#c8b79a"/>
-              <g class="pend" fill="#ffd9a0"><circle cx="90" cy="70" r="5"/><circle cx="310" cy="80" r="5"/></g>
-              <path d="M90 0v65M310 0v75" stroke="#c9a46a"/>
-            </svg>
-          </div>
-          <div class="am-txt">
-            <p class="plan-k">Level 60</p>
-            <h3>Sky lounge</h3>
-            <p>A residents' lounge under an arched ceiling, with a quiet bar and long views over the coastline.</p>
-          </div>
-        </article>
-        <article class="am reveal">
-          <div class="am-art am-spa" aria-hidden="true">
-            <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <radialGradient id="gSpa" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#e8d6b8"/><stop offset="1" stop-color="#8f7a5e"/></radialGradient>
-              </defs>
-              <rect width="400" height="260" fill="url(#gSpa)"/>
-              <g fill="none" stroke="#fff6e6" opacity=".55"><circle class="ring1" cx="200" cy="140" r="40"/><circle class="ring2" cx="200" cy="140" r="70"/><circle class="ring3" cx="200" cy="140" r="100"/></g>
-              <ellipse cx="200" cy="140" rx="30" ry="30" fill="#5b8f93" opacity=".75"/>
-              <rect x="0" y="220" width="400" height="40" fill="#6d5a43"/>
-              <g fill="#3d3226"><rect x="40" y="0" width="10" height="220"/><rect x="350" y="0" width="10" height="220"/></g>
-            </svg>
-          </div>
-          <div class="am-txt">
-            <p class="plan-k">Level 03</p>
-            <h3>Spa and hammam</h3>
-            <p>Warm stone, still water and treatment suites lit by daylight filtered through a carved screen.</p>
-          </div>
-        </article>
-      </div>
+    </figure>
+    <div class="wrap am-pair">
+      <article class="am-card">
+        <figure class="am-img reveal-img"><img src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge.webp 2000w" sizes="(max-width:900px) 100vw, 50vw" alt="Sky lounge at night with velvet seating and city views" loading="lazy" decoding="async"></figure>
+        <div class="am-txt reveal">
+          <p class="plan-k">Level 60</p>
+          <h3>The sky lounge</h3>
+          <p>A residents' lounge in deep velvet and bronze, with a quiet bar and the whole skyline laid out below.</p>
+        </div>
+      </article>
+      <article class="am-card am-card-2">
+        <figure class="am-img reveal-img"><img src="img/spa-m.webp" srcset="img/spa-m.webp 1000w, img/spa.webp 2000w" sizes="(max-width:900px) 100vw, 50vw" alt="Hammam spa in warm travertine with carved screens" loading="lazy" decoding="async"></figure>
+        <div class="am-txt reveal">
+          <p class="plan-k">Level 03</p>
+          <h3>Hammam and spa</h3>
+          <p>Warm stone, steam and still water, lit through carved screens in the tradition of the hammam.</p>
+        </div>
+      </article>
     </div>
   </section>
 
   <!-- ===== location ===== -->
   <section class="sec loc" id="location">
     <div class="wrap loc-grid">
-      <div class="loc-txt reveal">
-        <p class="eyebrow">Location</p>
-        <h2 class="display">On the edge of<br><em>the Gulf</em></h2>
-        <p>Qamira stands where the promenade meets open water, with the beach, the marina and the business district all within easy reach of the lobby.</p>
-        <ul class="legend">
+      <div class="loc-txt">
+        <p class="eyebrow reveal"><span class="ln"></span>Location</p>
+        <h2 class="display reveal">On the edge of <em>the Gulf</em></h2>
+        <p class="reveal">Qamira stands where the promenade meets open water, with the beach, the marina and the business district all within easy reach of the lobby.</p>
+        <ul class="legend reveal">
           <li><i class="lg-t"></i>Qamira Residences</li>
           <li><i class="lg-p"></i>Waterfront promenade</li>
           <li><i class="lg-m"></i>Marina and yacht berths</li>
@@ -288,52 +283,52 @@
       <div class="map reveal" aria-label="Stylised map of the waterfront around Qamira Residences" role="img">
         <svg viewBox="0 0 520 420" preserveAspectRatio="xMidYMid meet">
           <defs>
-            <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#c9a46a" stroke-opacity=".12"/></pattern>
-            <linearGradient id="gSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14203a"/><stop offset="1" stop-color="#0b1324"/></linearGradient>
+            <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#8a7350" stroke-opacity=".16"/></pattern>
           </defs>
-          <rect width="520" height="420" fill="url(#gSea)"/>
-          <g class="sea-lines" stroke="#3b5578" stroke-opacity=".45" fill="none"><path d="M20 60c40-8 80 8 120 0s80-8 120 0"/><path d="M10 120c40-8 80 8 120 0s80-8 120 0"/><path d="M30 300c40-8 80 8 120 0"/><path d="M20 360c40-8 80 8 120 0s80-8 120 0"/></g>
-          <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="#d9c7a6"/>
+          <rect width="520" height="420" fill="#0d0f14"/>
+          <g stroke="#2a3140" fill="none"><path d="M20 60c40-8 80 8 120 0s80-8 120 0"/><path d="M10 120c40-8 80 8 120 0s80-8 120 0"/><path d="M30 300c40-8 80 8 120 0"/><path d="M20 360c40-8 80 8 120 0s80-8 120 0"/></g>
+          <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="#1a1712"/>
           <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="url(#grid)"/>
-          <path class="coast" d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146" fill="none" stroke="#c9a46a" stroke-width="2.5"/>
-          <g fill="none" stroke="#b99a6c" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"><path d="M520 120c-90 10-150 40-190 80"/><path d="M520 300c-80-4-150 10-230 0"/></g>
-          <path d="M246 240c30-10 46-34 60-30" stroke="#c9a46a" stroke-width="2" stroke-dasharray="3 6" fill="none"/>
-          <g class="marina" fill="none" stroke="#e8dcc4" stroke-width="2"><path d="M230 330h-46M230 346h-40M230 362h-34"/></g>
-          <ellipse cx="350" cy="72" rx="30" ry="12" fill="#efe2c7" stroke="#c9a46a"/>
-          <g class="pin" transform="translate(236 226)">
-            <circle class="pulse" r="26" fill="#c9a46a" opacity=".25"/>
-            <circle r="11" fill="#0c1322" stroke="#c9a46a" stroke-width="2.5"/>
-            <circle r="4" fill="#c9a46a"/>
+          <path class="coast" d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146" fill="none" stroke="#c9a46a" stroke-width="1.6"/>
+          <g fill="none" stroke="#6b5a3e" stroke-width="3" stroke-linecap="round"><path d="M520 120c-90 10-150 40-190 80"/><path d="M520 300c-80-4-150 10-230 0"/></g>
+          <path d="M246 240c30-10 46-34 60-30" stroke="#c9a46a" stroke-width="1.4" stroke-dasharray="3 6" fill="none"/>
+          <g fill="none" stroke="#a89a82" stroke-width="1.4"><path d="M230 330h-46M230 346h-40M230 362h-34"/></g>
+          <ellipse cx="350" cy="72" rx="30" ry="12" fill="none" stroke="#c9a46a"/>
+          <g transform="translate(236 226)">
+            <circle class="pulse" r="26" fill="#c9a46a" opacity=".22"/>
+            <circle r="9" fill="#0d0f14" stroke="#c9a46a" stroke-width="2"/>
+            <circle r="3.5" fill="#c9a46a"/>
           </g>
-          <g class="lbl" font-family="Manrope, sans-serif" font-size="13" letter-spacing="1.4">
-            <text x="262" y="222" fill="#0c1322" font-weight="600">QAMIRA</text>
-            <text x="62" y="200" fill="#9fb3cf">ARABIAN GULF</text>
-            <text x="380" y="77" fill="#6b5534">BEACH CLUB</text>
-            <text x="98" y="380" fill="#9fb3cf">MARINA</text>
-            <text x="366" y="196" fill="#6b5534">TO DOWNTOWN</text>
-            <text x="352" y="320" fill="#6b5534">TO THE AIRPORT</text>
+          <g font-family="Manrope, sans-serif" font-size="12" letter-spacing="2">
+            <text x="258" y="222" fill="#efe4d0" font-weight="600">QAMIRA</text>
+            <text x="62" y="200" fill="#6f7a8c">ARABIAN GULF</text>
+            <text x="388" y="77" fill="#a8916b">BEACH CLUB</text>
+            <text x="98" y="380" fill="#6f7a8c">MARINA</text>
+            <text x="366" y="196" fill="#a8916b">TO DOWNTOWN</text>
+            <text x="352" y="320" fill="#a8916b">TO THE AIRPORT</text>
           </g>
-          <g fill="none" stroke="#6b5534" stroke-width="1.5"><path d="M494 191l8 -5l-8 -5"/><path d="M494 315l8 -5l-8 -5"/></g>
-          <g transform="translate(44 44)"><circle r="18" fill="none" stroke="#c9a46a" stroke-opacity=".6"/><path d="M0-13l4 13h-8Z" fill="#c9a46a"/><text y="34" text-anchor="middle" font-family="Manrope, sans-serif" font-size="11" fill="#c9a46a">N</text></g>
+          <g fill="none" stroke="#a8916b" stroke-width="1.2"><path d="M494 191l8 -5l-8 -5"/><path d="M494 315l8 -5l-8 -5"/></g>
+          <g transform="translate(44 44)"><circle r="17" fill="none" stroke="#c9a46a" stroke-opacity=".5"/><path d="M0-12l3.5 12h-7Z" fill="#c9a46a"/><text y="32" text-anchor="middle" font-family="Manrope, sans-serif" font-size="10" fill="#c9a46a">N</text></g>
         </svg>
       </div>
     </div>
   </section>
 
   <!-- ===== register (closing, no form) ===== -->
-  <section class="sec reg" id="register">
-    <div class="reg-glow" aria-hidden="true"></div>
-    <div class="wrap reg-inner reveal">
-      <svg class="reg-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
-      <p class="eyebrow">Register interest</p>
-      <h2 class="display reg-h">An evening at<br><em>level fifty four</em></h2>
-      <p class="reg-p">Private viewings of the Sky Residence are hosted at dusk, by appointment, at the Qamira sales gallery on the waterfront. Our residence advisors will walk you through every plan, finish and view.</p>
-      <div class="reg-points">
-        <div><span>01</span>Private viewing at dusk</div>
-        <div><span>02</span>Plan and finish selection</div>
-        <div><span>03</span>Personal residence advisor</div>
+  <section class="reg" id="register">
+    <img class="reg-bg" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async" data-par>
+    <div class="reg-shade" aria-hidden="true"></div>
+    <div class="wrap reg-inner">
+      <svg class="reg-mark reveal" viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
+      <p class="eyebrow reveal">Register interest</p>
+      <h2 class="display reg-h reveal">An evening at<br><em>level fifty four</em></h2>
+      <p class="reg-p reveal">Private viewings of the Sky Residence are hosted at dusk, by appointment, at the Qamira sales gallery on the waterfront. A residence advisor will guide you through every plan, finish and view.</p>
+      <div class="reg-points reveal">
+        <div><span>I</span>Private viewing at dusk</div>
+        <div><span>II</span>Plan and finish selection</div>
+        <div><span>III</span>A dedicated residence advisor</div>
       </div>
-      <a class="btn btn-line" href="#top">Return to the tower</a>
+      <a class="btn btn-line reveal" href="#top">Return to the tower</a>
     </div>
   </section>
 </main>
@@ -345,10 +340,10 @@
       <span class="brand-word">Qamira<small>Residences</small></span>
     </a>
     <p>Dubai waterfront. Visualisations are artistic impressions.</p>
-    <p class="yr">&copy; <span id="yr"></span> Qamira Residences</p>
+    <p>&copy; <span id="yr"></span> Qamira Residences</p>
   </div>
 </footer>
 
-<script type="module" src="main.js?v=1"></script>
+<script src="main.js?v=4" defer></script>
 </body>
 </html>
