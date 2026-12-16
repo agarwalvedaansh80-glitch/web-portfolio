@@ -152,12 +152,13 @@ void main(){
 function loadImg(src) {
   return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
-const texSrc = n => `img/${n}${SMALL_TEX ? '-m' : ''}.webp`;
+const PHONE_W = Math.min(innerWidth, innerHeight) <= 640;
+const texSrc = n => `img/${n}${PHONE_W ? '-l' : SMALL_TEX ? '-m' : ''}.webp`;
 
 function makeStage(canvas, fs, texNames, setUniforms, opts) {
   const st = { canvas, gl: null, prog: null, tex: [], imgs: [], loc: {}, running: false, visible: false, lost: false, raf: 0,
     dpr: Math.min(devicePixelRatio || 1, DPR_CAP), q: 0, acc: 0, n: 0, warm: 0, last: 0, t: 0, ok: false };
-  const levels = [st.dpr, st.dpr * 0.8, Math.min(st.dpr, 1), 0.75];
+  const levels = [1, 0.85, 0.72, 0.6].map(k => Math.max(0.6, st.dpr * k)).filter((v, i, a) => i === 0 || v < a[i - 1] - 0.01);
   function init() {
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     if (!gl) throw new Error('no gl');
@@ -246,8 +247,10 @@ if (!REDUCED) {
     gl.uniform1f(st.loc.uScroll, heroScroll);
     gl.uniform2f(st.loc.uMouse, mouse.x, mouse.y);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.tex[0]); gl.uniform1i(st.loc.uTex, 0);
-  }, { observe: $('#hero'), onReady: ready, onFail: readyWhenImg });
-  heroStage.boot();
+  }, { observe: $('#hero') });
+  readyWhenImg();
+  /* compile the hero shader once the opening screen has gone, so the opening stays light */
+  if (revealed) heroStage.boot(); else addEventListener('qamira-reveal', () => setTimeout(() => heroStage.boot(), 60), { once: true });
 
   const sCanvas = $('#storyGl');
   storyStageGL = makeStage(sCanvas, STORY_FS, ['tower-aerial', 'living', 'suite'], (gl, st) => {
@@ -277,7 +280,7 @@ if (!REDUCED) {
   const loadVid = () => {
     if (loaded) return; loaded = true;
     vid.preload = SCRUB ? 'auto' : 'metadata';
-    vid.src = (SCRUB || innerWidth > 900) ? vid.dataset.hd : vid.dataset.sd;
+    vid.src = SCRUB ? vid.dataset.hd : vid.dataset.sd;
     vid.load();
   };
   const setCaps = t => {
@@ -307,7 +310,7 @@ if (!REDUCED) {
   new IntersectionObserver(es => {
     inView = es[0].isIntersecting;
     if (SCRUB) { if (inView && !raf) raf = requestAnimationFrame(tick); }
-    else if (!REDUCED) { if (inView && vid.readyState >= 2 && !document.hidden) vid.play().catch(() => {}); else vid.pause(); }
+    else if (!REDUCED) { if (inView && !document.hidden) { loadVid(); const pr = vid.play(); if (pr) pr.catch(() => {}); } else vid.pause(); }
   }, { threshold: 0.15 }).observe(walk);
   document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (inView && !SCRUB && !REDUCED && vid.readyState >= 2) vid.play().catch(() => {}); });
 }

@@ -8,47 +8,39 @@
 <meta name="description" content="Qamira Residences: a tower of private residences on the Dubai waterfront, with sky residences, an infinity pool above the Gulf and a hammam spa.">
 <meta name="theme-color" content="#08090c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090c'/%3E%3Cpath d='M40 14a19 19 0 1 0 10 32A16 16 0 1 1 40 14Z' fill='none' stroke='%23c9a46a' stroke-width='2.4'/%3E%3C/svg%3E">
+<script>
+(function(){
+  var d=document,r=d.documentElement,seen=false,done=false,ready=false,t0=Date.now();
+  try{seen=sessionStorage.getItem('qamira-intro')==='1';}catch(e){}
+  if(seen){r.className+=' revealed no-intro';return;}
+  r.className+=' intro-on';
+  function finish(){if(done)return;done=true;clearInterval(iv);window.__introAt=Math.round(performance.now());
+    try{sessionStorage.setItem('qamira-intro','1');}catch(e){}
+    r.classList.add('intro-out','revealed');r.classList.remove('intro-on');
+    window.dispatchEvent(new Event('qamira-reveal'));
+    setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},900);}
+  setTimeout(finish,Math.max(300,1900-(window.performance&&performance.now?performance.now():0)));
+  var iv=setInterval(function(){if(ready&&Date.now()-t0>1200)finish();},100);
+  window.addEventListener('qamira-ready',function(){ready=true;});
+  d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#intro'))finish();});
+  d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')finish();});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero.webp 2000w" imagesizes="100vw">
-<link rel="stylesheet" href="style.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) 400px, 100vw">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro-in">
     <svg class="intro-mark" viewBox="0 0 40 40"><path pathLength="1" d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
     <p class="intro-word"><span>Qamira</span><small>Residences</small></p>
-    <div class="intro-load"><span class="intro-bar"><i id="introBar"></i></span><span class="intro-pct"><b id="introPct">0</b>%</span></div>
   </div>
-  <p class="intro-skip">Tap to enter</p>
 </div>
-<script>
-(function(){
-  var d=document,el=d.getElementById('intro'),seen=false;
-  try{seen=sessionStorage.getItem('qamira-intro')==='1';}catch(e){}
-  if(seen){el.parentNode.removeChild(el);d.documentElement.classList.add('revealed');return;}
-  d.documentElement.classList.add('intro-on');
-  var t0=performance.now(),ready=false,done=false,pct=d.getElementById('introPct'),bar=d.getElementById('introBar'),shown=0;
-  function finish(){if(done)return;done=true;
-    try{sessionStorage.setItem('qamira-intro','1');}catch(e){}
-    pct.textContent='100';bar.style.transform='scaleX(1)';
-    el.classList.add('out');d.documentElement.classList.remove('intro-on');d.documentElement.classList.add('revealed');
-    window.dispatchEvent(new Event('qamira-reveal'));
-    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},1100);}
-  function tick(now){if(done)return;var t=(now-t0)/1000;
-    var target=ready?100:Math.min(90,100*(1-Math.exp(-t*1.3)));
-    shown+=(target-shown)*0.16;var v=Math.round(shown);
-    pct.textContent=v;bar.style.transform='scaleX('+(shown/100).toFixed(3)+')';
-    if((ready&&t>1.6&&v>=99)||t>2.7){finish();return;}
-    requestAnimationFrame(tick);}
-  requestAnimationFrame(tick);
-  window.addEventListener('qamira-ready',function(){ready=true;});
-  el.addEventListener('click',finish);
-  d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')finish();});
-  setTimeout(finish,2900);
-})();
-</script>
+
 
 <div id="cursor" aria-hidden="true"><span class="c-ring"></span><span class="c-dot"></span></div>
 
@@ -79,7 +71,7 @@
   <!-- ===== hero ===== -->
   <section class="hero" id="hero" aria-label="Qamira Residences">
     <div class="hero-media">
-      <img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero.webp 2000w" sizes="100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high">
+      <img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high">
       <canvas class="gl" id="heroGl" aria-hidden="true"></canvas>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
@@ -103,14 +95,14 @@
         <source media="(max-width:900px)" srcset="vid/walk-poster-m.webp">
         <img src="vid/walk-poster.webp" alt="The waterfront entrance of Qamira Residences at sunset" loading="lazy" decoding="async">
       </picture>
-      <video id="walkVid" muted playsinline preload="none" aria-label="Walkthrough from the waterfront promenade through the lobby to the Sky Residence, the master suite and the infinity pool" data-hd="vid/walk-1280.mp4" data-sd="vid/walk-640.mp4"></video>
+      <video id="walkVid" muted playsinline preload="none" aria-label="Walkthrough from the waterfront promenade through the lobby to the Sky Residence, the master suite and the infinity pool" data-hd="vid/walk-1280.mp4" data-sd="vid/walk-1280p.mp4"></video>
       <div class="walk-shade" aria-hidden="true"></div>
       <div class="walk-head">
         <p class="eyebrow"><span class="ln"></span>Step inside</p>
       </div>
       <div class="walk-caps">
-        <div class="wcap" data-a="0" data-b="3"><h2>The entrance</h2><p>A palm lined promenade on the water leads to a bronze and travertine porte cochère.</p></div>
-        <div class="wcap" data-a="3" data-b="8.6"><h2>The lobby</h2><p>A double height arrival hall under a sculpted bronze chandelier, with a private lift to every residence.</p></div>
+        <div class="wcap" data-a="0" data-b="4"><h2>The entrance</h2><p>A palm lined promenade on the water leads to a bronze and travertine porte cochère.</p></div>
+        <div class="wcap" data-a="4" data-b="8.6"><h2>The lobby</h2><p>A double height arrival hall under a sculpted bronze chandelier, with a private lift to every residence.</p></div>
         <div class="wcap" data-a="8.6" data-b="12.6"><h2>The Sky Residence</h2><p>The lift opens straight into seven metres of glass and the sun setting over the Gulf.</p></div>
         <div class="wcap" data-a="12.6" data-b="16.8"><h2>The master suite</h2><p>Walnut, linen and a corner of glass, with the coastline lit up below.</p></div>
         <div class="wcap" data-a="16.8" data-b="99"><h2>The infinity pool</h2><p>Out onto the terrace, where the water runs to the edge and meets the horizon.</p></div>
@@ -135,7 +127,7 @@
         </div>
       </div>
       <figure class="st-fig reveal-img">
-        <img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby.webp 2000w" sizes="(max-width:900px) 100vw, 50vw" alt="Double height lobby with bronze chandelier and travertine walls" loading="lazy" decoding="async">
+        <img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby-l.webp 1200w, img/lobby.webp 2000w" sizes="(max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Double height lobby with bronze chandelier and travertine walls" loading="lazy" decoding="async">
         <figcaption>The arrival lobby</figcaption>
       </figure>
     </div>
@@ -145,9 +137,9 @@
   <section class="story" id="sky" aria-label="The Sky Residence">
     <div class="story-stage" id="storyStage">
       <div class="story-fallback" aria-hidden="true">
-        <img data-i="0" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async">
-        <img data-i="1" src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async">
-        <img data-i="2" src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="0" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="1" src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living-l.webp 1200w, img/living.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="2" src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite-l.webp 1200w, img/suite.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
       </div>
       <canvas class="gl" id="storyGl" aria-hidden="true"></canvas>
       <div class="story-shade" aria-hidden="true"></div>
@@ -182,18 +174,7 @@
       </div>
       <div class="plans">
         <article class="plan reveal">
-          <div class="plan-art">
-            <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
-              <path class="w" d="M120 10v70M10 80h150M160 80v90M70 80v-70"/>
-              <path class="d" d="M120 50h-18M70 50h18M160 120h-18"/>
-              <rect class="f" x="22" y="22" width="36" height="46"/>
-              <rect class="f" x="132" y="22" width="44" height="36"/>
-              <rect class="f" x="30" y="110" width="70" height="26" rx="4"/>
-              <circle class="f" cx="196" cy="116" r="20"/>
-              <path class="g" d="M10 176h220"/>
-            </svg>
-          </div>
+          <div class="plan-art"><svg viewBox="0 0 240 176" aria-hidden="true"><rect class="ter" x="14" y="149" width="212" height="22"/><g class="fu"><rect x="36" y="52" width="32" height="26" rx="1.5"/><line x1="38" y1="59" x2="66" y2="59"/></g><g class="fu"><rect x="160" y="50" width="38" height="28" rx="1.5"/><line x1="162" y1="57" x2="196" y2="57"/></g><g class="fu"><rect x="100" y="58" width="24" height="12" rx="3"/></g><g class="fu"><rect x="40" y="134" width="60" height="9" rx="2"/><line x1="42" y1="137" x2="98" y2="137"/></g><g class="fu"><circle cx="132" cy="104" r="8"/></g><g class="fu"><rect x="168" y="89" width="52" height="6"/><circle cx="176" cy="92" r="1.6"/></g><line class="wi" x1="14" y1="84" x2="226" y2="84"/><line class="wi" x1="96" y1="12" x2="96" y2="84"/><line class="wi" x1="130" y1="12" x2="130" y2="84"/><line class="wi" x1="160" y1="84" x2="160" y2="104"/><line class="wi" x1="160" y1="128" x2="160" y2="146"/><rect class="we" x="14" y="12" width="212" height="134"/><rect class="gap" x="26" y="9.5" width="58" height="5.0"/><line class="gl" x1="26" y1="10.9" x2="84" y2="10.9"/><line class="gl" x1="26" y1="13.1" x2="84" y2="13.1"/><rect class="gap" x="146" y="9.5" width="68" height="5.0"/><line class="gl" x1="146" y1="10.9" x2="214" y2="10.9"/><line class="gl" x1="146" y1="13.1" x2="214" y2="13.1"/><rect class="gap" x="28" y="143.5" width="118" height="5.0"/><line class="gl" x1="28" y1="144.9" x2="146" y2="144.9"/><line class="gl" x1="28" y1="147.1" x2="146" y2="147.1"/><rect class="gap" x="223.5" y="96" width="5.0" height="40"/><line class="gl" x1="224.9" y1="96" x2="224.9" y2="136"/><line class="gl" x1="227.1" y1="96" x2="227.1" y2="136"/><rect class="gap" x="11.5" y="26" width="5.0" height="44"/><line class="gl" x1="12.9" y1="26" x2="12.9" y2="70"/><line class="gl" x1="15.1" y1="26" x2="15.1" y2="70"/><rect class="gap" x="70" y="82.4" width="12" height="3.2"/><path class="dr" d="M70 84v-12A12 12 0 0 1 82 84"/><rect class="gap" x="104" y="82.4" width="12" height="3.2"/><path class="dr" d="M104 84v-12A12 12 0 0 1 116 84"/><rect class="gap" x="140" y="82.4" width="12" height="3.2"/><path class="dr" d="M140 84v-12A12 12 0 0 1 152 84"/><rect class="gap" x="198" y="143.3" width="14" height="5.4"/><path class="dr" d="M198 146v-14A14 14 0 0 1 212 146"/><text class="lb" x="55" y="44" text-anchor="middle">BEDROOM</text><text class="lb" x="113" y="40" text-anchor="middle">BATH</text><text class="lb" x="178" y="44" text-anchor="middle">MASTER</text><text class="lb" x="76" y="118" text-anchor="middle">LIVING AND DINING</text><text class="lb" x="193" y="122" text-anchor="middle">KITCHEN</text><text class="lb lb-t" x="120.0" y="163" text-anchor="middle">TERRACE</text></svg></div>
           <div class="plan-meta">
             <p class="plan-k">Collection A</p>
             <h3>Two Bedroom</h3>
@@ -201,19 +182,7 @@
           </div>
         </article>
         <article class="plan reveal">
-          <div class="plan-art">
-            <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
-              <path class="w" d="M80 10v60M150 10v60M10 70h220M150 70v40M150 110h80"/>
-              <path class="d" d="M45 70h16M115 70h16M185 70h16"/>
-              <rect class="f" x="20" y="20" width="40" height="38"/>
-              <rect class="f" x="92" y="20" width="44" height="38"/>
-              <rect class="f" x="162" y="20" width="44" height="38"/>
-              <rect class="f" x="26" y="104" width="86" height="28" rx="4"/>
-              <rect class="f" x="164" y="126" width="54" height="30"/>
-              <path class="g" d="M10 176h220"/>
-            </svg>
-          </div>
+          <div class="plan-art"><svg viewBox="0 0 240 176" aria-hidden="true"><rect class="ter" x="14" y="149" width="212" height="22"/><g class="fu"><rect x="30" y="48" width="30" height="24" rx="1.5"/><line x1="32" y1="55" x2="58" y2="55"/></g><g class="fu"><rect x="130" y="48" width="30" height="24" rx="1.5"/><line x1="132" y1="55" x2="158" y2="55"/></g><g class="fu"><rect x="184" y="120" width="30" height="20" rx="1.5"/><line x1="186" y1="127" x2="212" y2="127"/></g><g class="fu"><rect x="32" y="134" width="64" height="9" rx="2"/><line x1="34" y1="137" x2="94" y2="137"/></g><g class="fu"><rect x="126" y="83" width="30" height="6"/><circle cx="134" cy="86" r="1.6"/></g><g class="fu"><rect x="186" y="20" width="28" height="10" rx="1"/></g><line class="wi" x1="14" y1="78" x2="226" y2="78"/><line class="wi" x1="80" y1="12" x2="80" y2="78"/><line class="wi" x1="112" y1="12" x2="112" y2="78"/><line class="wi" x1="178" y1="12" x2="178" y2="78"/><line class="wi" x1="162" y1="78" x2="162" y2="146"/><line class="wi" x1="120" y1="78" x2="120" y2="96"/><rect class="we" x="14" y="12" width="212" height="134"/><rect class="gap" x="24" y="9.5" width="48" height="5.0"/><line class="gl" x1="24" y1="10.9" x2="72" y2="10.9"/><line class="gl" x1="24" y1="13.1" x2="72" y2="13.1"/><rect class="gap" x="122" y="9.5" width="48" height="5.0"/><line class="gl" x1="122" y1="10.9" x2="170" y2="10.9"/><line class="gl" x1="122" y1="13.1" x2="170" y2="13.1"/><rect class="gap" x="186" y="9.5" width="34" height="5.0"/><line class="gl" x1="186" y1="10.9" x2="220" y2="10.9"/><line class="gl" x1="186" y1="13.1" x2="220" y2="13.1"/><rect class="gap" x="24" y="143.5" width="86" height="5.0"/><line class="gl" x1="24" y1="144.9" x2="110" y2="144.9"/><line class="gl" x1="24" y1="147.1" x2="110" y2="147.1"/><rect class="gap" x="172" y="143.5" width="44" height="5.0"/><line class="gl" x1="172" y1="144.9" x2="216" y2="144.9"/><line class="gl" x1="172" y1="147.1" x2="216" y2="147.1"/><rect class="gap" x="223.5" y="90" width="5.0" height="46"/><line class="gl" x1="224.9" y1="90" x2="224.9" y2="136"/><line class="gl" x1="227.1" y1="90" x2="227.1" y2="136"/><rect class="gap" x="11.5" y="24" width="5.0" height="42"/><line class="gl" x1="12.9" y1="24" x2="12.9" y2="66"/><line class="gl" x1="15.1" y1="24" x2="15.1" y2="66"/><rect class="gap" x="56" y="76.4" width="12" height="3.2"/><path class="dr" d="M56 78v-12A12 12 0 0 1 68 78"/><rect class="gap" x="86" y="76.4" width="12" height="3.2"/><path class="dr" d="M86 78v-12A12 12 0 0 1 98 78"/><rect class="gap" x="150" y="76.4" width="12" height="3.2"/><path class="dr" d="M150 78v-12A12 12 0 0 1 162 78"/><rect class="gap" x="194" y="76.4" width="12" height="3.2"/><path class="dr" d="M194 78v-12A12 12 0 0 1 206 78"/><rect class="gap" x="160.4" y="98" width="3.2" height="12"/><path class="dr" d="M162 98h12A12 12 0 0 1 162 110"/><text class="lb" x="47" y="40" text-anchor="middle">BEDROOM</text><text class="lb" x="96" y="36" text-anchor="middle">BATH</text><text class="lb" x="145" y="40" text-anchor="middle">BEDROOM</text><text class="lb" x="202" y="40" text-anchor="middle">STUDY</text><text class="lb" x="70" y="118" text-anchor="middle">LIVING</text><text class="lb" x="141" y="118" text-anchor="middle">KITCHEN</text><text class="lb" x="194" y="110" text-anchor="middle">MASTER</text><text class="lb lb-t" x="120.0" y="163" text-anchor="middle">WRAPAROUND TERRACE</text></svg></div>
           <div class="plan-meta">
             <p class="plan-k">Collection B</p>
             <h3>Three Bedroom</h3>
@@ -221,19 +190,7 @@
           </div>
         </article>
         <article class="plan reveal">
-          <div class="plan-art">
-            <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
-              <path class="w" d="M10 64h220M66 10v54M122 10v54M176 10v54M90 64v106M90 120h-80M176 64v50"/>
-              <rect class="f" x="18" y="18" width="38" height="36"/>
-              <rect class="f" x="74" y="18" width="38" height="36"/>
-              <rect class="f" x="130" y="18" width="38" height="36"/>
-              <rect class="f" x="184" y="18" width="38" height="36"/>
-              <rect class="f" x="104" y="128" width="96" height="28" rx="4"/>
-              <rect class="f" x="22" y="78" width="56" height="30"/>
-              <path class="g" d="M10 176h220"/>
-            </svg>
-          </div>
+          <div class="plan-art"><svg viewBox="0 0 240 176" aria-hidden="true"><rect class="ter" x="14" y="149" width="212" height="22"/><g class="fu"><rect x="26" y="46" width="28" height="20" rx="1.5"/><line x1="28" y1="53" x2="52" y2="53"/></g><g class="fu"><rect x="78" y="46" width="28" height="20" rx="1.5"/><line x1="80" y1="53" x2="104" y2="53"/></g><g class="fu"><rect x="130" y="46" width="28" height="20" rx="1.5"/><line x1="132" y1="53" x2="156" y2="53"/></g><g class="fu"><rect x="182" y="44" width="32" height="22" rx="1.5"/><line x1="184" y1="51" x2="212" y2="51"/></g><g class="fu"><rect x="30" y="134" width="60" height="9" rx="2"/><line x1="32" y1="137" x2="88" y2="137"/></g><g class="fu"><rect x="114" y="104" width="26" height="14" rx="1"/></g><g class="fu"><rect x="156" y="79" width="40" height="6"/><circle cx="164" cy="82" r="1.6"/></g><line class="wi" x1="14" y1="72" x2="226" y2="72"/><line class="wi" x1="66" y1="12" x2="66" y2="72"/><line class="wi" x1="118" y1="12" x2="118" y2="72"/><line class="wi" x1="170" y1="12" x2="170" y2="72"/><line class="wi" x1="104" y1="72" x2="104" y2="146"/><line class="wi" x1="150" y1="72" x2="150" y2="146"/><line class="wi" x1="202" y1="72" x2="202" y2="146"/><rect class="we" x="14" y="12" width="212" height="134"/><rect class="gap" x="22" y="9.5" width="36" height="5.0"/><line class="gl" x1="22" y1="10.9" x2="58" y2="10.9"/><line class="gl" x1="22" y1="13.1" x2="58" y2="13.1"/><rect class="gap" x="74" y="9.5" width="36" height="5.0"/><line class="gl" x1="74" y1="10.9" x2="110" y2="10.9"/><line class="gl" x1="74" y1="13.1" x2="110" y2="13.1"/><rect class="gap" x="126" y="9.5" width="36" height="5.0"/><line class="gl" x1="126" y1="10.9" x2="162" y2="10.9"/><line class="gl" x1="126" y1="13.1" x2="162" y2="13.1"/><rect class="gap" x="178" y="9.5" width="42" height="5.0"/><line class="gl" x1="178" y1="10.9" x2="220" y2="10.9"/><line class="gl" x1="178" y1="13.1" x2="220" y2="13.1"/><rect class="gap" x="24" y="143.5" width="78" height="5.0"/><line class="gl" x1="24" y1="144.9" x2="102" y2="144.9"/><line class="gl" x1="24" y1="147.1" x2="102" y2="147.1"/><rect class="gap" x="118" y="143.5" width="36" height="5.0"/><line class="gl" x1="118" y1="144.9" x2="154" y2="144.9"/><line class="gl" x1="118" y1="147.1" x2="154" y2="147.1"/><rect class="gap" x="11.5" y="22" width="5.0" height="40"/><line class="gl" x1="12.9" y1="22" x2="12.9" y2="62"/><line class="gl" x1="15.1" y1="22" x2="15.1" y2="62"/><rect class="gap" x="223.5" y="82" width="5.0" height="58"/><line class="gl" x1="224.9" y1="82" x2="224.9" y2="140"/><line class="gl" x1="227.1" y1="82" x2="227.1" y2="140"/><rect class="gap" x="44" y="70.4" width="12" height="3.2"/><path class="dr" d="M44 72v-12A12 12 0 0 1 56 72"/><rect class="gap" x="92" y="70.4" width="12" height="3.2"/><path class="dr" d="M92 72v-12A12 12 0 0 1 104 72"/><rect class="gap" x="140" y="70.4" width="12" height="3.2"/><path class="dr" d="M140 72v-12A12 12 0 0 1 152 72"/><rect class="gap" x="178" y="70.4" width="12" height="3.2"/><path class="dr" d="M178 72v-12A12 12 0 0 1 190 72"/><rect class="gap" x="148.4" y="96" width="3.2" height="12"/><path class="dr" d="M150 96h12A12 12 0 0 1 150 108"/><rect class="gap" x="200.4" y="112" width="3.2" height="12"/><path class="dr" d="M202 112h12A12 12 0 0 1 202 124"/><text class="lb" x="40" y="38" text-anchor="middle">BEDROOM</text><text class="lb" x="92" y="38" text-anchor="middle">BEDROOM</text><text class="lb" x="144" y="38" text-anchor="middle">BEDROOM</text><text class="lb" x="198" y="38" text-anchor="middle">MASTER</text><text class="lb" x="59" y="112" text-anchor="middle">LIVING</text><text class="lb" x="127" y="96" text-anchor="middle">DINING</text><text class="lb" x="176" y="112" text-anchor="middle">KITCHEN</text><text class="lb" x="216" y="109" text-anchor="middle" transform="rotate(-90 216 109)">STAFF</text><text class="lb lb-t" x="120.0" y="163" text-anchor="middle">TERRACE</text></svg></div>
           <div class="plan-meta">
             <p class="plan-k">Collection C</p>
             <h3>Four Bedroom</h3>
@@ -241,18 +198,7 @@
           </div>
         </article>
         <article class="plan plan-ph reveal">
-          <div class="plan-art">
-            <svg viewBox="0 0 240 180" aria-hidden="true">
-              <rect class="w" x="10" y="10" width="220" height="160" rx="2"/>
-              <path class="w" d="M10 60h80M90 10v80M150 10v50M150 60h80M90 90h-80"/>
-              <rect class="f" x="20" y="20" width="52" height="30"/>
-              <rect class="f" x="162" y="20" width="52" height="30"/>
-              <rect class="f p" x="104" y="138" width="116" height="20"/>
-              <rect class="f" x="104" y="76" width="80" height="34" rx="4"/>
-              <circle class="f" cx="50" cy="128" r="22"/>
-              <path class="g" d="M10 176h220"/>
-            </svg>
-          </div>
+          <div class="plan-art"><svg viewBox="0 0 240 176" aria-hidden="true"><rect class="ter" x="14" y="149" width="212" height="22"/><g class="fu"><rect x="30" y="48" width="40" height="30" rx="1.5"/><line x1="32" y1="55" x2="68" y2="55"/></g><g class="fu"><rect x="104" y="118" width="58" height="9" rx="2"/><line x1="106" y1="121" x2="160" y2="121"/></g><g class="fu"><circle cx="133" cy="52" r="12"/></g><g class="fu"><rect x="190" y="58" width="26" height="12" rx="1"/></g><g class="fu"><rect x="188" y="95" width="30" height="6"/><circle cx="196" cy="98" r="1.6"/></g><rect class="pl" x="110" y="152" width="70" height="12" rx="1"/><line class="wi" x1="86" y1="12" x2="86" y2="146"/><line class="wi" x1="14" y1="86" x2="86" y2="86"/><line class="wi" x1="180" y1="12" x2="180" y2="146"/><line class="wi" x1="180" y1="86" x2="226" y2="86"/><rect class="we" x="14" y="12" width="212" height="134"/><rect class="gap" x="22" y="9.5" width="56" height="5.0"/><line class="gl" x1="22" y1="10.9" x2="78" y2="10.9"/><line class="gl" x1="22" y1="13.1" x2="78" y2="13.1"/><rect class="gap" x="96" y="9.5" width="74" height="5.0"/><line class="gl" x1="96" y1="10.9" x2="170" y2="10.9"/><line class="gl" x1="96" y1="13.1" x2="170" y2="13.1"/><rect class="gap" x="188" y="9.5" width="32" height="5.0"/><line class="gl" x1="188" y1="10.9" x2="220" y2="10.9"/><line class="gl" x1="188" y1="13.1" x2="220" y2="13.1"/><rect class="gap" x="96" y="143.5" width="74" height="5.0"/><line class="gl" x1="96" y1="144.9" x2="170" y2="144.9"/><line class="gl" x1="96" y1="147.1" x2="170" y2="147.1"/><rect class="gap" x="11.5" y="22" width="5.0" height="56"/><line class="gl" x1="12.9" y1="22" x2="12.9" y2="78"/><line class="gl" x1="15.1" y1="22" x2="15.1" y2="78"/><rect class="gap" x="223.5" y="96" width="5.0" height="40"/><line class="gl" x1="224.9" y1="96" x2="224.9" y2="136"/><line class="gl" x1="227.1" y1="96" x2="227.1" y2="136"/><rect class="gap" x="84.4" y="60" width="3.2" height="12"/><path class="dr" d="M86 60h-12A12 12 0 0 0 86 72"/><rect class="gap" x="50" y="84.4" width="12" height="3.2"/><path class="dr" d="M50 86v12A12 12 0 0 0 62 86"/><rect class="gap" x="178.4" y="60" width="3.2" height="12"/><path class="dr" d="M180 60h12A12 12 0 0 1 180 72"/><rect class="gap" x="178.4" y="112" width="3.2" height="12"/><path class="dr" d="M180 112h12A12 12 0 0 1 180 124"/><text class="lb" x="50" y="40" text-anchor="middle">MASTER SUITE</text><text class="lb" x="50" y="124" text-anchor="middle">DRESSING</text><text class="lb" x="133" y="90" text-anchor="middle">LIVING</text><text class="lb" x="203" y="48" text-anchor="middle">DINING</text><text class="lb" x="203" y="124" text-anchor="middle">KITCHEN</text><text class="lb lb-t" x="58" y="163" text-anchor="middle">SKY TERRACE</text></svg></div>
           <div class="plan-meta">
             <p class="plan-k">The Crown</p>
             <h3>Penthouse</h3>
@@ -266,7 +212,7 @@
   <!-- ===== amenities ===== -->
   <section class="amen" id="amenities">
     <figure class="am-full reveal-img">
-      <img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool.webp 2000w" sizes="100vw" alt="Infinity pool facing the sunset over the Gulf" loading="lazy" decoding="async" data-par>
+      <img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool-l.webp 1200w, img/pool.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="Infinity pool facing the sunset over the Gulf" loading="lazy" decoding="async" data-par>
       <div class="am-full-txt">
         <p class="eyebrow"><span class="ln"></span>Amenities / Level 61</p>
         <h2 class="display">The infinity pool</h2>
@@ -275,7 +221,7 @@
     </figure>
     <div class="wrap am-pair">
       <article class="am-card">
-        <figure class="am-img reveal-img"><img src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge.webp 2000w" sizes="(max-width:900px) 100vw, 50vw" alt="Sky lounge at night with velvet seating and city views" loading="lazy" decoding="async"></figure>
+        <figure class="am-img reveal-img"><img src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2000w" sizes="(max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Sky lounge at night with velvet seating and city views" loading="lazy" decoding="async"></figure>
         <div class="am-txt reveal">
           <p class="plan-k">Level 60</p>
           <h3>The sky lounge</h3>
@@ -283,7 +229,7 @@
         </div>
       </article>
       <article class="am-card am-card-2">
-        <figure class="am-img reveal-img"><img src="img/spa-m.webp" srcset="img/spa-m.webp 1000w, img/spa.webp 2000w" sizes="(max-width:900px) 100vw, 50vw" alt="Hammam spa in warm travertine with carved screens" loading="lazy" decoding="async"></figure>
+        <figure class="am-img reveal-img"><img src="img/spa-m.webp" srcset="img/spa-m.webp 1000w, img/spa-l.webp 1200w, img/spa.webp 2000w" sizes="(max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Hammam spa in warm travertine with carved screens" loading="lazy" decoding="async"></figure>
         <div class="am-txt reveal">
           <p class="plan-k">Level 03</p>
           <h3>Hammam and spa</h3>
@@ -310,32 +256,36 @@
       <div class="map reveal" aria-label="Stylised map of the waterfront around Qamira Residences" role="img">
         <svg viewBox="0 0 520 420" preserveAspectRatio="xMidYMid meet">
           <defs>
-            <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#8a7350" stroke-opacity=".16"/></pattern>
+            <pattern id="mWater" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#1c2230" stroke-width=".6"/></pattern>
+            <pattern id="mGrid" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M18 0H0V18" fill="none" stroke="#1f2028" stroke-width=".7"/></pattern>
+            <radialGradient id="mGlow" cx="236" cy="226" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9a46a" stop-opacity=".16"/><stop offset="1" stop-color="#c9a46a" stop-opacity="0"/></radialGradient>
           </defs>
-          <rect width="520" height="420" fill="#0d0f14"/>
-          <g stroke="#2a3140" fill="none"><path d="M20 60c40-8 80 8 120 0s80-8 120 0"/><path d="M10 120c40-8 80 8 120 0s80-8 120 0"/><path d="M30 300c40-8 80 8 120 0"/><path d="M20 360c40-8 80 8 120 0s80-8 120 0"/></g>
-          <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="#1a1712"/>
-          <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="url(#grid)"/>
-          <path class="coast" d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146" fill="none" stroke="#c9a46a" stroke-width="1.6"/>
-          <g fill="none" stroke="#6b5a3e" stroke-width="3" stroke-linecap="round"><path d="M520 120c-90 10-150 40-190 80"/><path d="M520 300c-80-4-150 10-230 0"/></g>
-          <path d="M246 240c30-10 46-34 60-30" stroke="#c9a46a" stroke-width="1.4" stroke-dasharray="3 6" fill="none"/>
-          <g fill="none" stroke="#a89a82" stroke-width="1.4"><path d="M230 330h-46M230 346h-40M230 362h-34"/></g>
-          <ellipse cx="350" cy="72" rx="30" ry="12" fill="none" stroke="#c9a46a"/>
+          <rect width="520" height="420" fill="#0b0c10"/>
+          <rect width="520" height="420" fill="url(#mWater)"/>
+          <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="#111216"/>
+          <path d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146h268V0Z" fill="url(#mGrid)"/>
+          <circle cx="236" cy="226" r="120" fill="url(#mGlow)"/>
+          <g fill="none" stroke="#4a4234" stroke-width="1.1" stroke-linecap="round"><path d="M520 108c-80 8-140 34-196 92"/><path d="M520 292c-80-6-160 8-252 2"/><path d="M430 0c-10 120 6 300-24 420"/></g>
+          <g fill="none" stroke="#2c2a26" stroke-width=".7"><path d="M372 0c-6 90 20 160-8 250"/><path d="M300 360c60-10 140 0 220-14"/><path d="M330 220c50 4 120-8 190 0"/></g>
+          <path class="coast" d="M300 0C282 70 330 110 296 170c-26 46-92 56-96 104-4 44 46 70 52 146" fill="none" stroke="#c9a46a" stroke-width="1.1"/>
+          <path d="M312 0c-18 70 30 110-4 172-28 48-92 58-96 102-4 40 44 66 50 146" fill="none" stroke="#c9a46a" stroke-opacity=".35" stroke-width=".6" stroke-dasharray="2 5"/>
+          <g fill="none" stroke="#8d8270" stroke-width=".9"><path d="M206 330h-44M206 344h-38M210 358h-32M214 372h-26"/></g>
+          <circle cx="320" cy="70" r="6" fill="none" stroke="#c9a46a" stroke-width=".9"/>
           <g transform="translate(236 226)">
-            <circle class="pulse" r="26" fill="#c9a46a" opacity=".22"/>
-            <circle r="9" fill="#0d0f14" stroke="#c9a46a" stroke-width="2"/>
-            <circle r="3.5" fill="#c9a46a"/>
+            <circle class="pulse" r="24" fill="none" stroke="#c9a46a" stroke-width=".8"/>
+            <circle r="7.5" fill="#0b0c10" stroke="#c9a46a" stroke-width="1.2"/>
+            <circle r="2.8" fill="#c9a46a"/>
           </g>
-          <g font-family="Manrope, sans-serif" font-size="12" letter-spacing="2">
-            <text x="258" y="222" fill="#efe4d0" font-weight="600">QAMIRA</text>
-            <text x="62" y="200" fill="#6f7a8c">ARABIAN GULF</text>
-            <text x="388" y="77" fill="#a8916b">BEACH CLUB</text>
-            <text x="98" y="380" fill="#6f7a8c">MARINA</text>
-            <text x="366" y="196" fill="#a8916b">TO DOWNTOWN</text>
-            <text x="352" y="320" fill="#a8916b">TO THE AIRPORT</text>
+          <g class="mlbl">
+            <text class="m-q" x="252" y="222">QAMIRA</text>
+            <text class="m-s" x="40" y="196">ARABIAN GULF</text>
+            <text class="m-l" x="334" y="74">BEACH CLUB</text>
+            <text class="m-s" x="154" y="352" text-anchor="end">MARINA</text>
+            <text class="m-l" x="492" y="136" text-anchor="end">DOWNTOWN</text>
+            <text class="m-l" x="492" y="280" text-anchor="end">AIRPORT</text>
           </g>
-          <g fill="none" stroke="#a8916b" stroke-width="1.2"><path d="M494 191l8 -5l-8 -5"/><path d="M494 315l8 -5l-8 -5"/></g>
-          <g transform="translate(44 44)"><circle r="17" fill="none" stroke="#c9a46a" stroke-opacity=".5"/><path d="M0-12l3.5 12h-7Z" fill="#c9a46a"/><text y="32" text-anchor="middle" font-family="Manrope, sans-serif" font-size="10" fill="#c9a46a">N</text></g>
+          <g fill="none" stroke="#a8916b" stroke-width="1"><path d="M498 126l6 5l-6 5"/><path d="M498 270l6 5l-6 5"/></g>
+          <g transform="translate(40 40)"><circle r="15" fill="none" stroke="#c9a46a" stroke-opacity=".45" stroke-width=".8"/><path d="M0-10l3 10h-6Z" fill="#c9a46a"/><text y="30" text-anchor="middle" class="m-n">N</text></g>
         </svg>
       </div>
     </div>
@@ -343,7 +293,7 @@
 
   <!-- ===== register (closing, no form) ===== -->
   <section class="reg" id="register">
-    <img class="reg-bg" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async" data-par>
+    <picture class="reg-pic"><source media="(max-width:760px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
     <div class="reg-shade" aria-hidden="true"></div>
     <div class="wrap reg-inner">
       <svg class="reg-mark reveal" viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
@@ -371,6 +321,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=5" defer></script>
+<script src="main.js?v=6" defer></script>
 </body>
 </html>
