@@ -20,7 +20,7 @@ if (FINE && !REDUCED && window.Lenis) {
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
     const id = a.getAttribute('href'); const t = id === '#top' ? 0 : $(id); if (t === null) return;
-    e.preventDefault(); lenis.scrollTo(t, { duration: 1.4 });
+    e.preventDefault(); lenis.scrollTo(t, { duration: 1.2, onComplete: () => { const y = t === 0 ? 0 : t.getBoundingClientRect().top; if (Math.abs(y) > 2) lenis.scrollTo(t, { immediate: true }); } });
   });
 }
 let vel = 0;
@@ -93,12 +93,26 @@ const onNav = () => { const s = scrollY > 30; if (s !== navSolid) { navSolid = s
 const tio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) nav.classList.toggle('light', e.target.dataset.tone === 'light'); }), { rootMargin: '0px 0px -96% 0px' });
 $$('[data-tone]').forEach(s => tio.observe(s));
 
+/* ---------- phone menu ---------- */
+{
+  const btn = $('#menuBtn'), menu = $('#menu');
+  const set = open => {
+    menu.classList.toggle('open', open); root.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Close' : 'Menu';
+    menu.setAttribute('aria-hidden', !open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  btn.addEventListener('click', () => set(!menu.classList.contains('open')));
+  $$('a', menu).forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+}
+
 /* ---------- hero ring of real photographs ---------- */
 const PHOTOS = [
-  ['s-robot', 'Driving a robotic claw', 0], ['s-side', 'On its dock, from the side', 1], ['s-ir', 'Infrared remote', 0],
-  ['s-motors', 'Stepper motor control', 0], ['s-mesh-back', 'Mesh Module on the back', 1],
-  ['s-phone', 'Controlled from a phone', 0], ['s-radio', 'Radio module on the back', 1], ['s-games', 'Games from the community', 0],
-  ['s-dock-back', 'Charge and Program Dock', 1], ['s-scan', 'Reading a code', 0], ['s-share', 'Sharing apps between devices', 0],
+  ['s-robot', 'Robotic claw', 0], ['s-side', 'On its dock', 1], ['s-ir', 'Infrared remote', 0],
+  ['s-motors', 'Stepper motor', 0], ['s-mesh-back', 'Mesh Module', 1],
+  ['s-phone', 'Phone control', 0], ['s-radio', 'Radio module', 1], ['s-games', 'Community games', 0],
+  ['s-dock-back', 'The dock', 1], ['s-scan', 'Reading a code', 0], ['s-share', 'Sharing apps', 0],
 ];
 const N = PHOTOS.length, STEP = Math.PI * 2 / N;
 const ringEl = $('#ring'), stageEl = $('#ringStage'), capEl = $('#ringCap'), heroEl = $('#hero');
@@ -111,7 +125,7 @@ const panels = PHOTOS.map(([f, t, pr]) => {
 let R = 400, PW = 220, PH = 275;
 function ringSize() {
   const w = innerWidth, h = innerHeight, short = h < 520 && w > h;
-  PW = short ? clamp(h * .4, 120, 190) : w < 560 ? clamp(Math.min(w * .52, h * .26), 150, 220) : clamp(Math.min(w * .21, h * .4), 200, 360);
+  PW = short ? clamp(h * .4, 120, 190) : (w < 1100 && h > w && w >= 560) ? clamp(w * .32, 200, 330) : w < 560 ? clamp(Math.min(w * .52, h * .26), 150, 220) : clamp(Math.min(w * .21, h * .4), 200, 360);
   PH = PW * 1.25;
   const GAP = PW * .12;
   R = N * (PW + GAP) / (Math.PI * 2);
@@ -144,7 +158,7 @@ function drawRing(dt, now) {
     const ang = ((i * STEP - rot.a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
     const f = (Math.cos(ang) + 1) / 2;
     const reveal = clamp(ringIn * 1.7 - i / N * .7);
-    const s = Math.round((1 - lerp(.25, 1, Math.pow(f, 1.2)) * reveal) * 100) / 100;
+    const s = Math.round((1 - lerp(.5, 1, Math.pow(f, 2.2)) * reveal) * 100) / 100;
     if (s !== lastShade[i]) { panels[i].sh.style.opacity = s; lastShade[i] = s; }
   }
   const idx = ((Math.round(rot.a / STEP) % N) + N) % N;
