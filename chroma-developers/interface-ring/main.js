@@ -4,6 +4,7 @@ const root = document.documentElement;
 const sticky = document.getElementById('sticky');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
 
 /* layout vars for the ring stage and its still image */
 const setVars = () => applyLayoutVars(root, innerWidth, sticky.clientHeight || innerHeight);
@@ -55,45 +56,44 @@ function startReveals() {
   els.forEach(el => io.observe(el));
 }
 
-/* opening: a ring of light draws in while the hero photo loads, under 3 s, once per visit */
+/* opening: the lit ring emerges from darkness, about 2 s, once per visit, any tap skips at once */
+let introDone = false;
+const afterIntro = [];
 function runIntro() {
   const intro = document.getElementById('intro');
-  if (!root.classList.contains('intro') || !intro) { startReveals(); return; }
+  const end = () => { introDone = true; afterIntro.splice(0).forEach(f => f()); };
+  if (!root.classList.contains('intro') || !intro) { if (intro) intro.remove(); startReveals(); end(); return; }
   try { sessionStorage.setItem('ir-intro', '1'); } catch (e) {}
-  const arc = document.getElementById('introArc');
-  const glint = document.getElementById('introGlint');
+  const bar = document.getElementById('introBar');
   const pct = document.getElementById('introPct');
-  const hero = document.getElementById('heroImg');
-  const C = 314.16, t0 = performance.now();
-  let goal = 10, shown = 0, done = false, fonts = false, photo = false;
-  const bump = () => { goal = Math.max(goal, (fonts ? 45 : 0) + (photo ? 55 : 0), 10); };
-  if (document.fonts) document.fonts.ready.then(() => { fonts = true; bump(); }); else fonts = true;
-  const photoDone = () => { photo = true; bump(); };
-  if (hero.complete) photoDone(); else { hero.addEventListener('load', photoDone, { once: true }); hero.addEventListener('error', photoDone, { once: true }); }
-  const finish = () => {
+  const DUR = 1900; // measured from navigation start, so a slow load never stretches it
+  let done = false;
+  const finish = instant => {
     if (done) return; done = true;
-    root.classList.add('intro-out');
+    root.classList.add(instant ? 'intro-skip' : 'intro-out');
     startReveals();
-    setTimeout(() => { root.classList.remove('intro', 'intro-out'); intro.remove(); }, 750);
+    setTimeout(() => { root.classList.remove('intro', 'intro-out', 'intro-skip'); intro.remove(); end(); }, instant ? 0 : 460);
   };
-  intro.addEventListener('pointerdown', finish);
-  addEventListener('keydown', finish, { once: true });
+  intro.addEventListener('pointerdown', () => finish(true));
+  addEventListener('keydown', () => finish(true), { once: true });
+  // purely time based, so it can never stall while anything else loads
   const tick = now => {
     if (done) return;
-    const t = now - t0;
-    if (t > 2200) goal = 100; // never hold anyone longer than this
-    shown = Math.min(goal, shown + Math.max(0.4, (goal - shown) * 0.08), (t / 1100) * 100);
-    const k = shown / 100;
-    arc.style.strokeDashoffset = (C * (1 - k)).toFixed(2);
-    const a = k * Math.PI * 2 - Math.PI / 2;
-    glint.style.transform = `translate3d(${(Math.cos(a) * 55).toFixed(2)}px,${(Math.sin(a) * 55).toFixed(2)}px,0)`;
-    pct.textContent = Math.round(shown);
-    if (shown >= 99.9) { setTimeout(finish, 240); return; }
+    const k = Math.min(1, now / DUR);
+    const e = 1 - Math.pow(1 - k, 3);
+    bar.style.transform = `scaleX(${e.toFixed(4)})`;
+    pct.textContent = Math.round(e * 100);
+    if (k >= 1) { setTimeout(() => finish(false), 120); return; }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
 runIntro();
+
+/* marquee only moves while on screen */
+const mq = document.querySelector('.marquee');
+if (mq && 'IntersectionObserver' in window) new IntersectionObserver(es => mq.classList.toggle('live', es[0].isIntersecting)).observe(mq);
+else if (mq) mq.classList.add('live');
 
 /* scroll: nav, hero depth, statement highlight. One rAF per scroll burst, transforms only. */
 const nav = document.getElementById('nav');
@@ -103,7 +103,7 @@ function onScroll() {
   tick = false;
   const y = scrollY, vh = innerHeight;
   nav.classList.toggle('solid', y > 40);
-  if (!reduce && y < vh * 1.2) heroMedia.style.transform = `translate3d(0,${(y * 0.28).toFixed(1)}px,0) scale(${(1.06 + (y / vh) * 0.05).toFixed(4)})`;
+  if (!reduce && !coarse && y < vh * 1.2) heroMedia.style.transform = `translate3d(0,${(y * 0.22).toFixed(1)}px,0) scale(${(1.04 + (y / vh) * 0.04).toFixed(4)})`;
   if (say && sayWords.length) {
     const r = say.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) {
@@ -142,7 +142,24 @@ if (finePointer) {
   document.addEventListener('pointerout', e => { if (e.target.closest(hot)) ring.classList.remove('hover'); });
 }
 
-/* 3D ring for the inside story: skipped for reduced motion, the still image stays */
+if (reduce) root.classList.add('no3d');
+
+/* 3D ring for the inside story: loaded only after the opening, once its section is near.
+   Reduced motion keeps the still image. */
 if (!reduce) {
-  import('./ring.js').then(m => m.start()).catch(() => {});
+  const stage = document.getElementById('stage');
+  let started = false;
+  const load = () => {
+    if (started) return; started = true;
+    import('./ring.js').then(m => m.start()).catch(() => {});
+  };
+  const arm = () => {
+    if (!('IntersectionObserver' in window)) { load(); return; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '150% 0px' });
+    io.observe(stage);
+    // warm it up in idle time so the first scroll there is smooth
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 1500));
+    idle(() => load(), { timeout: 4000 });
+  };
+  if (introDone) arm(); else afterIntro.push(arm);
 }

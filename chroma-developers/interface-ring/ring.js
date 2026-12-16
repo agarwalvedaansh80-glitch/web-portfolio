@@ -61,11 +61,21 @@ export function start() {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch || dpr < 1.5, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { return; }
+  } catch (e) { document.documentElement.classList.add('no3d'); return; }
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  // software rendering (no GPU): draw at reduced resolution and frame rate so the page stays responsive
+  let software = false;
+  try {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    software = /swiftshader|llvmpipe|software|basic render/i.test(name);
+  } catch (e) {}
+  // with no GPU every frame is drawn by the CPU: keep the still image instead, so scrolling never stalls
+  if (software && !/[?&]gl=force/.test(location.search)) { renderer.dispose(); document.documentElement.classList.add('no3d'); return; }
+  if (software) dpr = 0.5;
   renderer.setPixelRatio(dpr);
 
   const scene = new THREE.Scene();
@@ -77,7 +87,7 @@ export function start() {
     const domeGeo = new THREE.SphereGeometry(12, 24, 12);
     const cols = [];
     const pos = domeGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) { const t = clamp(pos.getY(i) / 12 * 0.5 + 0.5, 0, 1); const c = lerp(0.012, 0.07, t * t); cols.push(c, c * 1.03, c * 1.08); }
+    for (let i = 0; i < pos.count; i++) { const t = clamp(pos.getY(i) / 12 * 0.5 + 0.5, 0, 1); const c = lerp(0.06, 0.5, t * t); cols.push(c, c * 1.03, c * 1.08); }
     domeGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     room.add(new THREE.Mesh(domeGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
     const strip = (w, h, x, y, z, r, g, b) => {
@@ -95,6 +105,7 @@ export function start() {
     pmrem.dispose();
   }
   makeEnv();
+  scene.environmentIntensity = 1.0;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.set(0, 0, 9);
@@ -107,15 +118,26 @@ export function start() {
   scene.add(key, rim, glint);
 
   // ---------- materials: standard PBR, opaque by default ----------
-  const brushed = new THREE.MeshStandardMaterial({ color: 0xc6cacf, metalness: 1, roughness: 0.28 });
+  // brushed grain: fine streaks that run around the band, like the real finish
+  const grain = (() => {
+    const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+    const g = c.getContext('2d');
+    for (let y = 0; y < 256; y++) { const v = 150 + Math.round((Math.random() - 0.5) * 70 + Math.sin(y * 0.7) * 6); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, y, 8, 1); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 2); t.anisotropy = 4; return t;
+  })();
+  const brushed = new THREE.MeshStandardMaterial({ color: 0xdfe2e6, metalness: 1, roughness: 0.42, roughnessMap: grain, bumpMap: grain, bumpScale: 0.12 });
   const polished = new THREE.MeshStandardMaterial({ color: 0xe8eaec, metalness: 1, roughness: 0.07 });
-  const inner = new THREE.MeshStandardMaterial({ color: 0xa9aeb4, metalness: 1, roughness: 0.34 });
+  const inner = new THREE.MeshStandardMaterial({ color: 0xc4c8cd, metalness: 1, roughness: 0.45, roughnessMap: grain });
+  const module = new THREE.MeshStandardMaterial({ color: 0x0c0d10, metalness: 0.3, roughness: 0.25 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd9b25e, metalness: 1, roughness: 0.25 });
+  const grilleMat = new THREE.MeshStandardMaterial({ color: 0x55595e, metalness: 0.8, roughness: 0.6 });
+  const recess = new THREE.MeshStandardMaterial({ color: 0x6e7379, metalness: 1, roughness: 0.4 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x07090c, metalness: 0.6, roughness: 0.1 });
   const emitter = new THREE.MeshStandardMaterial({ color: 0x111316, emissive: 0x6b7680, emissiveIntensity: 0.55, roughness: 0.3 });
   const lightDot = new THREE.MeshStandardMaterial({ color: 0x220c04, emissive: 0xff7a45, emissiveIntensity: 1.4 });
   // see-through twins, used only while the steel goes translucent
   const ghost = m => { const g = m.clone(); g.transparent = true; g.opacity = 0.3; return g; };
-  const ghosts = new Map([brushed, polished, inner, glass, emitter, lightDot].map(m => [m, ghost(m)]));
+  const ghosts = new Map([brushed, polished, inner, glass, emitter, lightDot, module, gold, grilleMat, recess].map(m => [m, ghost(m)]));
 
   const battMat = new THREE.MeshStandardMaterial({ color: 0x5a6b80, metalness: 0.35, roughness: 0.4, emissive: 0x24384f, emissiveIntensity: 1 });
   const pcbMat = new THREE.MeshStandardMaterial({ color: 0x8a7442, metalness: 0.7, roughness: 0.4, emissive: 0x2a1f08, emissiveIntensity: 0.8 });
@@ -141,7 +163,7 @@ export function start() {
 
   // outer face, gently domed (profile runs upward so faces point out)
   const outerPts = [];
-  for (let i = 0; i <= 10; i++) { const y = lerp(-H + 0.05, H - 0.05, i / 10); outerPts.push([R1 - 0.024 * (y / H) ** 2, y]); }
+  for (let i = 0; i <= 10; i++) { const y = lerp(-H + 0.05, H - 0.05, i / 10); outerPts.push([R1 - 0.01 * (y / H) ** 2, y]); }
   shell(lathe(outerPts, SEG), brushed);
 
   // polished edges and side walls
@@ -158,18 +180,20 @@ export function start() {
   for (let i = 0; i <= 10; i++) { const y = lerp(H - 0.06, -H + 0.06, i / 10); innerPts.push([R0 - 0.004 - 0.018 * (1 - (y / H) ** 2), y]); }
   shell(lathe(innerPts, SEG), inner);
 
-  // sensor window on the inner face (phi = 0)
-  const winPts = [];
-  for (let i = 0; i <= 6; i++) { const y = lerp(0.17, -0.17, i / 6); winPts.push([R0 - 0.026 - 0.004 * (1 - (y / 0.17) ** 2), y]); }
-  shell(lathe(winPts, 24, -0.26, 0.52), glass);
-  const dotGeo = new THREE.CircleGeometry(0.026, 16);
-  [[-0.1, 0.06], [0.1, 0.06], [0, -0.07]].forEach(([phi, y]) => shell(dotGeo, emitter, d => { d.position.copy(polar(R0 - 0.034, phi, y)); d.lookAt(0, y, 0); }));
+  // sensor bump on the inner face (phi = 0): dark module, square lens, three gold charging contacts
+  shell(new THREE.BoxGeometry(0.34, 0.27, 0.06), module, m => placeOnRing(m, R0 - 0.028, 0, 0.02));
+  shell(new THREE.BoxGeometry(0.12, 0.12, 0.03), glass, m => placeOnRing(m, R0 - 0.06, 0, 0.06));
+  const pin = new THREE.BoxGeometry(0.035, 0.06, 0.02);
+  [-0.07, 0, 0.07].forEach(dx => shell(pin, gold, m => { placeOnRing(m, R0 - 0.06, dx / R0, -0.065); }));
   shell(new THREE.CircleGeometry(0.018, 14), emitter, d => { d.position.copy(polar(R0 - 0.022, 0.42, 0)); d.lookAt(0, 0, 0); });
 
   // button on the outer face, turned toward the thumb (phi = +90deg), and the recording light
   const BTN = Math.PI / 2;
-  shell(new THREE.CapsuleGeometry(0.045, 0.16, 4, 12), polished, b => { b.scale.set(1, 1, 0.45); placeOnRing(b, R1 - 0.004, BTN, 0); });
-  shell(new THREE.CircleGeometry(0.016, 14), lightDot, r => { r.position.copy(polar(R1 - 0.018, BTN + 0.5, 0.17)); r.lookAt(polar(4, BTN + 0.5, 0.17)); });
+  // pill button in a polished recess, then the microphone grille and the recording light, as on the real band
+  shell(new THREE.CapsuleGeometry(0.078, 0.15, 4, 16), recess, b => { b.scale.set(1, 1, 0.22); placeOnRing(b, R1 - 0.012, BTN, 0); });
+  shell(new THREE.CapsuleGeometry(0.064, 0.13, 4, 16), polished, b => { b.scale.set(1, 1, 0.34); placeOnRing(b, R1 - 0.006, BTN, 0); });
+  shell(new THREE.CircleGeometry(0.05, 20), grilleMat, g => { g.scale.set(1.45, 0.95, 1); g.position.copy(polar(R1 - 0.006, BTN + 0.3, 0)); g.lookAt(polar(4, BTN + 0.3, 0)); });
+  shell(new THREE.CircleGeometry(0.02, 14), lightDot, r => { r.position.copy(polar(R1 - 0.006, BTN + 0.42, 0)); r.lookAt(polar(4, BTN + 0.42, 0)); });
 
   // internals, seen when the steel goes translucent
   const internals = new THREE.Group();
@@ -179,8 +203,8 @@ export function start() {
   const sensorMod = placeOnRing(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.1), chipMat), 1.07, 0, 0);
   const tempMod = placeOnRing(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.06), chipMat), 1.06, 0.42, 0);
   const accel = placeOnRing(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.05), chipMat), 1.16, Math.PI + 0.62, 0.05);
-  const mic = placeOnRing(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 16), partMat), 1.17, BTN + 0.5, 0.1);
-  mic.rotation.set(Math.PI / 2, BTN + 0.5, 0, 'YXZ');
+  const mic = placeOnRing(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 16), partMat), 1.17, BTN + 0.3, 0);
+  mic.rotation.set(Math.PI / 2, BTN + 0.3, 0, 'YXZ');
   const btnMod = placeOnRing(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.06), chipMat), 1.18, BTN, 0);
   const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.16, 16), partMat);
   motor.position.copy(polar(1.12, -BTN, 0));
@@ -188,14 +212,19 @@ export function start() {
   internals.add(sensorMod, tempMod, accel, mic, btnMod, motor);
 
   // compile both looks up front so the first x-ray frame never stutters
-  function warmUp() { solid.visible = xray.visible = true; renderer.compile(scene, camera); xray.visible = false; }
+  // compile both looks up front (in parallel where the browser allows) so the first x-ray frame never stutters
+  function warmUp() {
+    solid.visible = xray.visible = true;
+    const done = () => { xray.visible = false; dirty = true; };
+    if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(done, done); else { renderer.compile(scene, camera); done(); }
+  }
 
   // ---------- callouts ----------
   const CALLS = [
-    { step: 1, n: 1, text: 'Optical sensor', at: polar(R0 - 0.03, 0, 0) },
+    { step: 1, n: 1, text: 'Optical sensor', at: polar(R0 - 0.075, 0, 0.06) },
     { step: 1, n: 2, text: 'Temperature sensor', at: polar(R0 - 0.02, 0.42, -0.02) },
     { step: 1, n: 3, text: 'Accelerometer', at: polar(R1, Math.PI + 0.62, 0.05) },
-    { step: 2, n: 1, text: 'Microphone and light', at: polar(R1, BTN + 0.5, 0.13) },
+    { step: 2, n: 1, text: 'Microphone and light', at: polar(R1 + 0.005, BTN + 0.36, 0) },
     { step: 2, n: 2, text: 'Button', at: polar(R1 + 0.01, BTN, -0.06) },
     { step: 2, n: 3, text: 'Battery, 18.5 mAh', at: polar(1.12, 3.15, 0) },
     { step: 2, n: 4, text: 'Vibration motor', at: polar(1.12, -BTN, 0) },
@@ -303,7 +332,7 @@ export function start() {
   if (!touch) addEventListener('pointermove', e => { px = (e.clientX / innerWidth - 0.5); py = (e.clientY / innerHeight - 0.5); dirty = true; }, { passive: true });
 
   // ---------- loop ----------
-  let running = false, raf = 0, last = 0, clock = 0, idleSpin = 0.6, spinBase = null, shown = false, lastDraw = 0;
+  let running = false, raf = 0, last = 0, clock = 0, idleSpin = -2.0, spinBase = null, shown = false, lastDraw = 0;
   let frames = 0, acc = 0, warm = 0, lost = false, inView = true;
   const v = new THREE.Vector3();
 
@@ -321,13 +350,14 @@ export function start() {
       if (!idle) return;
       if (now - lastDraw < 32) return;
     }
+    if (software && now - lastDraw < 66) return;
     const step = Math.min(0.05, lastDraw ? (now - lastDraw) / 1000 : dt);
     lastDraw = now; dirty = false; clock += step;
 
     prog = scrolling ? prog + (target - prog) * (1 - Math.exp(-step * 7)) : target;
     const P = poseAt(prog);
     const ww = smooth(0.0, 0.12, prog);
-    idleSpin += step * 0.32 * (1 - ww);
+    idleSpin += step * 0.2 * (1 - ww);
     if (ww > 0) { if (spinBase === null) spinBase = TAU * Math.round(idleSpin / TAU); } else spinBase = null;
     spin.rotation.y = lerp(idleSpin, (spinBase ?? 0) + P.s, ww);
 
@@ -365,7 +395,7 @@ export function start() {
     if (warm > 2) {
       acc += step; frames++;
       if (frames >= 60) {
-        if (acc / frames > 0.024 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
+        if (acc / frames > 0.024 && dpr > 1 && !software) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
         frames = 0; acc = 0;
       }
     }

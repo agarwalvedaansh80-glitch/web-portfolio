@@ -12,21 +12,15 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>try{if(!sessionStorage.getItem("ir-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},4500)}}catch(e){}</script>
+<script>try{if(!sessionStorage.getItem("ir-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},Math.max(0,2400-performance.now()))}}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
 <div class="opening" id="intro" role="presentation">
-  <div class="intro-core">
-    <svg class="intro-ring" viewBox="0 0 120 120" aria-hidden="true">
-      <defs><linearGradient id="igr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5f6"/><stop offset=".55" stop-color="#8d939a"/><stop offset="1" stop-color="#e9ebed"/></linearGradient></defs>
-      <circle class="intro-track" cx="60" cy="60" r="50"/>
-      <circle class="intro-arc" id="introArc" cx="60" cy="60" r="50"/>
-    </svg>
-    <span class="intro-glint" id="introGlint"></span>
-    <p class="intro-word">Interface</p>
-    <p class="intro-pct"><span id="introPct">0</span>%</p>
-  </div>
+  <div class="op-photo"><img src="img/open-ring.webp" width="520" height="390" alt="" decoding="async" fetchpriority="high"><i class="op-sweep"></i></div>
+  <p class="op-word">Interface</p>
+  <div class="op-bar"><i id="introBar"></i></div>
+  <p class="op-pct"><span id="introPct">0</span></p>
   <p class="intro-skip">Tap to skip</p>
 </div>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
@@ -67,7 +61,7 @@
   </section>
 
   <section class="panel">
-    <figure class="panel-media"><img src="img/button-1280.webp" srcset="img/button-720.webp 720w, img/button-1280.webp 1280w" sizes="100vw" alt="Close view of the pill shaped button on the brushed steel band" decoding="async" loading="lazy"></figure>
+    <figure class="panel-media"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="Interface in brushed stainless steel, its button, microphone grille and light on the outer band and its name engraved inside" decoding="async" loading="lazy"></figure>
     <div class="panel-cap">
       <h2 data-kin>One button.<br>Every request.</h2>
       <p class="rv">Press and hold, speak, release to send. Worn on the index finger with the button turned toward your thumb, so it works without looking.</p>
@@ -125,13 +119,13 @@
       <p class="kicker rv">04 <span>Health</span></p>
       <h2 data-kin>It notices what you never mention.</h2>
       <p class="rv">24/7 health and sleep tracking from a ring you forget you are wearing. No screen asking for attention. Just the numbers, waiting for when you want them.</p>
-      <ul class="chips">
+      <ul class="rows">
         <li class="rv"><b>Heart rate</b><span>Optical sensor</span></li>
-        <li class="rv" style="--d:.05s"><b>Heart rate variability</b><span>Optical sensor</span></li>
-        <li class="rv" style="--d:.1s"><b>Blood oxygen</b><span>Optical sensor</span></li>
-        <li class="rv" style="--d:.15s"><b>Skin temperature</b><span>Temperature sensor</span></li>
-        <li class="rv" style="--d:.2s"><b>Activity</b><span>Accelerometer</span></li>
-        <li class="rv" style="--d:.25s"><b>Sleep</b><span>All night</span></li>
+        <li class="rv"><b>Heart rate variability</b><span>Optical sensor</span></li>
+        <li class="rv"><b>Blood oxygen</b><span>Optical sensor</span></li>
+        <li class="rv"><b>Skin temperature</b><span>Temperature sensor</span></li>
+        <li class="rv"><b>Activity</b><span>Accelerometer</span></li>
+        <li class="rv"><b>Sleep</b><span>All night</span></li>
       </ul>
     </div>
   </section>
@@ -150,7 +144,7 @@
   </section>
 
   <section class="agents" id="agents">
-    <figure class="agents-media"><img src="img/street-1280.webp" srcset="img/street-720.webp 720w, img/street-1280.webp 1280w" sizes="100vw" alt="A woman on a sunlit street speaks to the ring on her hand" decoding="async" loading="lazy"></figure>
+    <figure class="agents-media"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></figure>
     <div class="agents-over">
       <p class="kicker">06 <span>AI agents</span></p>
       <h2 data-kin>Choose who answers. Decide what they touch.</h2>
@@ -165,17 +159,18 @@
     <p class="agents-note rv">Answers return through your earbuds, headphones, phone speaker or lock screen, with a touch of haptic feedback on the ring.</p>
   </section>
 
-  <section class="sec power" id="battery">
-    <div class="power-grid">
+  <section class="power" id="battery">
+    <div class="power-copy">
+      <p class="kicker rv">Battery <span>and build</span></p>
       <div class="power-big rv"><span class="pnum">7</span><span class="punit">days<br>per charge</span></div>
-      <div class="power-cells">
-        <div class="rv" style="--d:.06s"><b>13 h</b><span>continuous recording</span></div>
-        <div class="rv" style="--d:.12s"><b>10</b><span>extra full charges in the case</span></div>
-        <div class="rv" style="--d:.18s"><b>75 min</b><span>to 80 percent, about</span></div>
-        <div class="rv" style="--d:.24s"><b>IP68</b><span>rated, brushed stainless steel</span></div>
-      </div>
+      <dl class="stats">
+        <div class="rv"><dt>13 h</dt><dd>continuous recording</dd></div>
+        <div class="rv" style="--d:.06s"><dt>10</dt><dd>extra full charges in the case</dd></div>
+        <div class="rv" style="--d:.12s"><dt>75 min</dt><dd>to 80 percent, about</dd></div>
+        <div class="rv" style="--d:.18s"><dt>IP68</dt><dd>rated, brushed stainless steel</dd></div>
+      </dl>
     </div>
-    <figure class="wide rv"><img src="img/coffee-1280.webp" srcset="img/coffee-720.webp 720w, img/coffee-1280.webp 1280w" sizes="100vw" alt="Interface worn while pouring coffee at a cafe table" decoding="async" loading="lazy"></figure>
+    <figure class="power-media"><img src="img/coffee-1280.webp" srcset="img/coffee-720.webp 720w, img/coffee-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 50vw" width="1280" height="960" alt="Interface worn while pouring coffee at a cafe table" decoding="async" loading="lazy"></figure>
   </section>
 
   <section class="sec finishes" id="finishes">
@@ -191,10 +186,10 @@
   <section class="sec how" id="how">
     <p class="kicker rv">08 <span>How it works</span></p>
     <h2 data-kin>Three moves. No screen.</h2>
-    <ol class="how-list">
-      <li class="rv" style="--d:.06s"><figure><img src="img/wear-1280.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="Interface worn on the index finger" decoding="async" loading="lazy"></figure><span class="how-n">01</span><h3>Wear</h3><p>On your index finger, button turned toward your thumb.</p></li>
-      <li class="rv" style="--d:.12s"><figure><img src="img/press-1280.webp" srcset="img/press-720.webp 720w, img/press-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="A thumb pressing the button on the ring" decoding="async" loading="lazy"></figure><span class="how-n">02</span><h3>Hold and speak</h3><p>Press and hold, say what you need, release to send.</p></li>
-      <li class="rv" style="--d:.18s"><figure><img src="img/engraved-1280.webp" srcset="img/engraved-720.webp 720w, img/engraved-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="Interface ring with its name engraved inside the band" decoding="async" loading="lazy"></figure><span class="how-n">03</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></li>
+    <ol class="how-rows">
+      <li class="rv" style="--d:.06s"><figure><img src="img/wear-1280.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="Interface worn on the index finger" decoding="async" loading="lazy"></figure><div class="how-text"><span class="how-n">01</span><h3>Wear</h3><p>On your index finger, button turned toward your thumb.</p></div></li>
+      <li class="rv" style="--d:.12s"><figure><img src="img/press-1280.webp" srcset="img/press-720.webp 720w, img/press-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="A thumb pressing the button on the ring" decoding="async" loading="lazy"></figure><div class="how-text"><span class="how-n">02</span><h3>Hold and speak</h3><p>Press and hold, say what you need, release to send.</p></div></li>
+      <li class="rv" style="--d:.18s"><figure><img src="img/engraved-1280.webp" srcset="img/engraved-720.webp 720w, img/engraved-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="Interface ring with its name engraved inside the band" decoding="async" loading="lazy"></figure><div class="how-text"><span class="how-n">03</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></div></li>
     </ol>
   </section>
 
