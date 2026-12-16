@@ -201,12 +201,23 @@ h2.rv.in{transform:none}
 .chip[aria-pressed="true"] sup{opacity:1}
 .wbody{padding-top:clamp(24px,3vw,44px);transition:opacity .3s var(--ease)}
 .wbody.out{opacity:0}
-.wfeat{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,3.6vw,60px);margin-bottom:clamp(72px,8vw,128px)}
+.wfeat{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,3.6vw,60px);margin-bottom:clamp(40px,4vw,64px)}
 .wfeat[hidden]{display:none}
 .wcol{display:flex;flex-direction:column;gap:clamp(48px,5.4vw,88px)}
-.wcol.b{padding-top:clamp(64px,9vw,150px)}
+.wcol.b{padding-top:clamp(48px,6vw,100px)}
 .wlist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(44px,4vw,64px) clamp(22px,2.4vw,36px)}
 .wlist>.wc{grid-column:span 2}
+.wlist>.wc.lg h3{font-size:clamp(30px,2.8vw,42px)}
+.wlist>.wc.fw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,4vw,72px);padding:clamp(32px,3.4vw,52px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wc.fw .bd{gap:14px}
+.wc.fw .n{font-size:24px;color:var(--gold)}
+.wc.fw h3{font-size:clamp(40px,4.8vw,76px);line-height:.98;letter-spacing:-.01em}
+.wc.fw p{font-size:15.5px;max-width:40ch}
+@media(min-width:700px) and (max-width:1199px){
+  .filters{gap:0 26px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--pad)*-1);padding-right:var(--pad);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .chip{flex:none;white-space:nowrap}
+}
 .wsub{display:flex;align-items:center;gap:18px;margin-bottom:clamp(28px,3vw,40px);font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
 .wsub:after{content:"";flex:1;height:1px;background:var(--line)}
 .wsub[hidden]{display:none}
@@ -247,6 +258,8 @@ h2.rv.in{transform:none}
   .wcol{display:contents}
   .wcol.b{padding-top:0}
   .wlist{grid-template-columns:1fr;gap:48px}
+  .wlist>.wc.fw{display:flex;flex-direction:column;align-items:stretch;padding:28px 0}
+  .wc.fw h3{font-size:clamp(34px,10vw,44px)}
   .wstat{margin-bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){.wc{opacity:1;transition:none}.wc.f .ph img{animation:none}.wbody{transition:none}}
@@ -670,22 +683,30 @@ const cnt=k=>k==='all'?W.length:W.filter(w=>w[2]===k).length;
 fl.innerHTML=`<button class="chip" data-f="all" aria-pressed="true">All<sup>${cnt('all')}</sup></button>`+Object.keys(C).map(k=>`<button class="chip" data-f="${k}" aria-pressed="false">${C[k]}<sup>${cnt(k)}</sup></button>`).join('');
 // featured cards carry a three screen capture that glides down the page like a visitor scrolling
 const PHQ='(max-width:699px), (max-height:500px)',PH=matchMedia(PHQ);
-// phones always get the light files; wider screens pick by width and pixel density
+// images load early (about 1400px before they reach the screen) and decode off the scroll path.
+// portrait phones and 1x laptops get 700px featured captures, large 1x screens and landscape phones 1100px, 2x desktops and tablets 1600px
 const card=(w,n,f,hide,o)=>{const k='img/work/'+w[3],alt=`${esc(w[0])} website`;
-  const ph=f?`<picture class="ph"><source media="${PHQ}" srcset="${k}-live-m.webp"><img src="${k}-live-l.webp" srcset="${k}-live-m.webp 700w, ${k}-live-l.webp 1100w, ${k}-live.webp 1600w" sizes="(max-width:999px) 48vw, 46vw" alt="${alt}" loading="lazy" decoding="async" width="1600" height="3000"></picture>`
-    :`<picture class="ph"><source media="${PHQ}" srcset="${k}-s.webp"><img src="${k}.webp" srcset="${k}-s.webp 700w, ${k}.webp 1200w" sizes="(max-width:999px) 46vw, 30vw" alt="${alt}" loading="lazy" decoding="async" width="1200" height="750"></picture>`;
+  const ph=f?`<picture class="ph"><source media="(max-width:699px)" data-srcset="${k}-live-m.webp"><source media="(min-resolution:2dppx) and (min-width:700px) and (min-height:501px)" data-srcset="${k}-live.webp"><source media="(max-width:1500px) and (max-resolution:1.5dppx)" data-srcset="${k}-live-m.webp"><img data-src="${k}-live-l.webp" alt="${alt}" decoding="async" width="1600" height="3000"></picture>`
+    :`<picture class="ph"><source media="(max-width:699px)" data-srcset="${k}-s.webp"><img data-src="${k}.webp" data-srcset="${k}-xs.webp 480w, ${k}-s.webp 700w, ${k}.webp 1200w" data-sizes="(max-width:999px) 46vw, 30vw" alt="${alt}" decoding="async" width="1200" height="750"></picture>`;
   return `<a class="wc${f?' f':''}" href="${w[4]}" target="_blank" rel="noopener"${hide?' hidden':''}${o?` style="order:${o}"`:''}>${ph}<div class="bd"><span class="meta"><span class="n">${String(n).padStart(2,'0')}</span>${C[w[2]]}${f?'<span class="live" aria-hidden="true"><i></i>Live</span>':''}</span><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p><span class="go">Visit site <span class="ar" aria-hidden="true"></span></span></div></a>`};
+function load(pic){pic.querySelectorAll('source').forEach(s=>{s.srcset=s.dataset.srcset});const im=pic.querySelector('img');
+  if(im.dataset.srcset){im.sizes=im.dataset.sizes;im.srcset=im.dataset.srcset}im.src=im.dataset.src;if(im.decode)im.decode().catch(()=>{})}
+const lzo='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){lzo.unobserve(x.target);load(x.target)}}),{rootMargin:'1400px 0px'}):null;
 let cur='all',open=false,colB=null,total=0;
-const lim=()=>innerWidth<700?6:9;
+const lim=()=>innerWidth<700?6:innerWidth<1000?9:8;
 const rio=RM?null:new IntersectionObserver(es=>{let k=0;es.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;if(k&&!PH.matches)el.style.transitionDelay=(k*.08).toFixed(2)+'s';k++;el.classList.add('in');rio.unobserve(el)})},{threshold:.06,rootMargin:'0px 0px -5% 0px'});
 // live scroll: only the featured card most in view plays, so one moving layer at a time
 const ratio=new Map();
 const lio=RM?null:new IntersectionObserver(es=>{es.forEach(x=>ratio.set(x.target,x.isIntersecting?x.intersectionRatio:0));
   let best=null,bv=.35;ratio.forEach((v,c)=>{if(v>bv){bv=v;best=c}});ratio.forEach((v,c)=>c.classList.toggle('on',c===best))},{threshold:[0,.2,.35,.5,.7,.9,1]});
 function moreLabel(){wm.innerHTML=open?'Show fewer':`Show all ${total} sites <span class="ar" aria-hidden="true"></span>`;wm.setAttribute('aria-expanded',open)}
-// fill the last row on wide screens: a short final row widens to half width cards instead of leaving a gap
-function balance(){const v=[...wl.children].filter(c=>!c.hidden);v.forEach(c=>c.style.gridColumn='');if(innerWidth<1000)return;
-  const r=v.length%3;if(r===2)v.slice(-2).forEach(c=>c.style.gridColumn='span 3');if(r===1&&v.length>=4)v.slice(-4).forEach(c=>c.style.gridColumn='span 3')}
+// editorial rhythm: rows of three, a wide pair, one full width feature, the mirrored pair; short final rows widen so no slot is left empty
+function layout(){const v=[...wl.children].filter(c=>!c.hidden),cols=innerWidth>=1000?3:innerWidth>=700?2:1;
+  const RW=cols===3?[[2,2,2],[4,2],[6],[2,4]]:[[1,1],[1,1],[2]],sp=[];
+  if(cols>1){let i=0,ri=0;while(i<v.length){let row=RW[ri++%RW.length];const left=v.length-i;if(left<row.length)row=cols===3?(left===1?[6]:[4,2]):[2];sp.push(...row);i+=row.length}}
+  v.forEach((c,j)=>{const s=sp[j],full=cols===1?j%5===4:s===cols*(cols===3?2:1),lg=cols===3&&s===4;
+    c.style.gridColumn=cols===1?'':(full?'1 / -1':'span '+s);c.classList.toggle('fw',full);c.classList.toggle('lg',lg);
+    const im=c.querySelector('img');im.dataset.sizes=full?'(max-width:699px) 92vw, 58vw':lg?'(max-width:999px) 92vw, 62vw':'(max-width:999px) 46vw, 30vw';if(im.getAttribute('srcset'))im.sizes=im.dataset.sizes})}
 function render(){
   const all=cur==='all',items=W.filter(w=>all||w[2]===cur);
   const feat=all?items.slice(0,FN):[],rest=all?items.slice(FN):items,L=lim();total=items.length;
@@ -693,9 +714,9 @@ function render(){
   wf.innerHTML=all?`<div class="wcol a">${card(feat[0],1,1,0,1)}${card(feat[2],3,1,0,3)}</div><div class="wcol b">${card(feat[1],2,1,0,2)}${card(feat[3],4,1,0,4)}</div>`:'';
   colB=wf.querySelector('.wcol.b');
   wl.innerHTML=rest.map((w,j)=>card(w,(all?FN:0)+j+1,0,!open&&j>=L)).join('');
-  wmb.hidden=rest.length<=L;moreLabel();balance();
+  wmb.hidden=rest.length<=L;moreLabel();layout();
   wn.textContent=items.length;wcap.innerHTML=CAP[cur];
-  wb.querySelectorAll('.wc').forEach(c=>{if(RM)c.classList.add('in');else rio.observe(c)});
+  wb.querySelectorAll('.wc').forEach(c=>{if(RM)c.classList.add('in');else rio.observe(c);const pic=c.querySelector('.ph');if(lzo)lzo.observe(pic);else load(pic)});
   if(lio)wf.querySelectorAll('.wc.f').forEach(c=>lio.observe(c));
   par();
 }
@@ -709,12 +730,12 @@ wm.addEventListener('click',()=>{open=!open;
     // land the filters fully below the fixed nav (ignoring any reveal offset still in flight)
     fl.classList.add('in');const nb=document.getElementById('nav'),nh=nb?nb.getBoundingClientRect().bottom:0,ty=new DOMMatrix(getComputedStyle(fl).transform).m42;
     scrollBy({top:fl.getBoundingClientRect().top-ty-nh-16,behavior:'instant'})}
-  moreLabel();balance()});
-let rT2=0;addEventListener('resize',()=>{clearTimeout(rT2);rT2=setTimeout(balance,150)});
+  moreLabel();layout()});
+let rT2=0;addEventListener('resize',()=>{clearTimeout(rT2);rT2=setTimeout(layout,150)});
 // gentle parallax: the right column of featured work drifts against the scroll (transform only, wide screens)
 let pq=false,pOn=false;
 function par(){pq=false;if(!colB)return;if(RM||innerWidth<1000){colB.style.transform='';return}
-  const r=wf.getBoundingClientRect();const p=(r.top+r.height/2-innerHeight/2)/innerHeight;colB.style.transform=`translate3d(0,${Math.max(-90,Math.min(90,p*80)).toFixed(1)}px,0)`}
+  const r=wf.getBoundingClientRect();const p=(r.top+r.height/2-innerHeight/2)/innerHeight;colB.style.transform=`translate3d(0,${Math.max(-50,Math.min(50,p*50)).toFixed(1)}px,0)`}
 if(!RM){new IntersectionObserver(es=>{pOn=es[0].isIntersecting},{rootMargin:'120px 0px'}).observe(wf);
   addEventListener('scroll',()=>{if(pOn&&!pq&&innerWidth>=1000){pq=true;requestAnimationFrame(par)}},{passive:true});addEventListener('resize',par)}
 // soft tilt toward the pointer on mouse devices only (nothing is set up on touch)
@@ -724,6 +745,10 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){let tp=null,tx=0
     if(!tq){tq=true;requestAnimationFrame(()=>{tq=false;if(tp)tp.style.transform=`rotateX(${(-ty*4).toFixed(2)}deg) rotateY(${(tx*5).toFixed(2)}deg) scale(1.012)`})}});
   wb.addEventListener('pointerout',e=>{if(tp&&!tp.closest('.wc').contains(e.relatedTarget)){tp.style.transform='';tp=null}})}
 render();
+// once the page is idle, fetch and decode the cards on show in order, so the first scroll into the work does not wait on images
+addEventListener('load',()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,600));idle(()=>{
+  const q=[...wb.querySelectorAll('.wc:not([hidden]) .ph')].filter(p=>!p.querySelector('img').getAttribute('src'));
+  (function next(){const p=q.shift();if(!p)return;if(lzo)lzo.unobserve(p);load(p);const im=p.querySelector('img');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>idle(next,{timeout:800}))})()},{timeout:2500})});
 
 // marquee: drifts on its own and speeds up with scroll velocity, only while on screen
 const R=["United States","United Kingdom","UAE","Europe","India","Australia","Canada","Singapore","Saudi Arabia","New Zealand"];
