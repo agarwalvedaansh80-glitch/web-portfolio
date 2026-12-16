@@ -154,6 +154,11 @@
       "source": "/ams-interiors",
       "destination": "/ams-interiors/",
       "permanent": false
+    },
+    {
+      "source": "/make-studio",
+      "destination": "/make-studio/",
+      "permanent": false
     }
   ]
 }
