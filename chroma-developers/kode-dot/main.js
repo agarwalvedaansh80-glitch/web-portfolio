@@ -166,11 +166,11 @@ function drawRing(dt, now) {
     lastCap = idx; capEl.classList.add('swap'); capDirty = true;
     setTimeout(() => { $('#ringN').textContent = String(idx + 1).padStart(2, '0'); $('#ringT').textContent = PHOTOS[idx][1]; capEl.classList.remove('swap'); }, 200);
   }
-  // caption sits on the real top edge of the front panel, clear of the headline
+  // caption sits under the front panel on desktop, above it on phones where the headline is close
   if (capDirty && now - capT > 250) {
     capT = now; capDirty = ringIn < 1;
     const fr = panels[idx].d.getBoundingClientRect(), hr = heroEl.getBoundingClientRect();
-    capEl.style.top = Math.max(nav.offsetHeight + 6, fr.top - hr.top - 34).toFixed(0) + 'px';
+    capEl.style.top = (innerWidth > 860 ? fr.bottom - hr.top + 16 : Math.max(nav.offsetHeight + 6, fr.top - hr.top - 34)).toFixed(0) + 'px';
     capEl.style.left = (fr.left + fr.width / 2 - hr.left).toFixed(0) + 'px';
   }
 }
@@ -303,6 +303,7 @@ function finish() {
   setTimeout(() => intro.classList.add('gone'), 1200);
   kick();
 }
+{ const zi = $('#zoomImg'); if (zi && zi.decode) zi.decode().catch(() => {}); }
 (function bump(now) {
   if (finished) return;
   const k = clamp((now - t0) / DUR), e = easeIO(k);

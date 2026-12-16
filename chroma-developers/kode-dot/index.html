@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/dot-side.webp">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="preload" as="image" href="img/dot-side.webp" imagesrcset="img/dot-side-m.webp 920w, img/dot-side.webp 1241w" imagesizes="(max-width:860px) 80vw, 700px">
+<link rel="stylesheet" href="style.css?v=14">
 <script>document.documentElement.classList.add('js','loading');</script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 <div class="intro" id="intro" role="status" aria-label="Loading Kode Dot">
   <div class="intro-shutter"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="intro-in">
-    <div class="intro-dev"><img src="img/dot-side.webp" width="1241" height="1614" alt="" decoding="async"><i class="sweep"></i></div>
+    <div class="intro-dev"><img src="img/dot-side.webp" srcset="img/dot-side-m.webp 920w, img/dot-side.webp 1241w" sizes="(max-width:860px) 80vw, 700px" width="1241" height="1614" alt="" decoding="async"><i class="sweep"></i></div>
     <p class="intro-word" aria-hidden="true"><span>K</span><span>o</span><span>d</span><span>e</span><span class="sp"></span><span>D</span><span>o</span><span>t</span></p>
     <div class="intro-read"><span class="mono" id="introLine">ESP32-P4 / 400 MHz</span><b class="dot-num" id="introNum">000</b></div>
     <div class="intro-bar"><i id="introBar"></i></div>
@@ -76,7 +76,7 @@
   <section class="zoom" id="zoom" data-tone="dark" aria-label="Kode Dot up close">
     <div class="zoom-pin">
       <figure class="zoom-frame" id="zoomFrame">
-        <img src="img/dot-side.webp" width="1241" height="1614" alt="Kode Dot standing on its dock, seen from the side" decoding="async">
+        <img id="zoomImg" src="img/dot-side.webp" srcset="img/dot-side-m.webp 920w, img/dot-side.webp 1241w" sizes="(max-width:860px) 80vw, 700px" width="1241" height="1614" alt="Kode Dot standing on its dock, seen from the side" decoding="async">
       </figure>
       <ol class="zoom-notes" id="zoomNotes">
         <li><b>ESP32-P4 at the core.</b> Dual core up to 400 MHz, with an ESP32-C5 for 2.4 and 5 GHz Wi-Fi, BLE and Zigbee.</li>
@@ -141,11 +141,11 @@
 
   <!-- IN USE: stacked full-screen panels -->
   <section class="use" id="use" data-tone="dark" aria-label="In use">
-    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-robot-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">01<i>/05</i></p><h3 class="up-h">Prototype in minutes</h3><p>Screen, buttons, sensors and battery are already inside, so the evening of wiring goes into the idea itself.</p></div><figure class="up-ph"><img src="img/use-robot.webp" width="540" height="660" alt="Kode Dot driving a small robotic claw" loading="lazy" decoding="async"></figure></div></article>
-    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-ir-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">02<i>/05</i></p><h3 class="up-h">Learn any remote</h3><p>The IR transceiver blasts and captures infrared. The TV, the AC and the projector answer to one device.</p></div><figure class="up-ph"><img src="img/use-ir.webp" width="540" height="660" alt="Kode Dot used as an infrared remote" loading="lazy" decoding="async"></figure></div></article>
-    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-motors-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">03<i>/05</i></p><h3 class="up-h">Drive motors and servos</h3><p>Wire into the GPIO header or snap on the Robotics Module and move real hardware.</p></div><figure class="up-ph"><img src="img/use-motors.webp" width="540" height="660" alt="Kode Dot controlling a stepper motor" loading="lazy" decoding="async"></figure></div></article>
-    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-phone-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">04<i>/05</i></p><h3 class="up-h">Control it from your phone</h3><p>Steer your hardware remotely, straight from the phone in your hand.</p></div><figure class="up-ph"><img src="img/use-phone.webp" width="540" height="660" alt="Kode Dot controlled from a phone" loading="lazy" decoding="async"></figure></div></article>
-    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-games-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">05<i>/05</i></p><h3 class="up-h">Make and share games</h3><p>Build your own, then install what the community ships, from Snake to Doom.</p></div><figure class="up-ph"><img src="img/use-games.webp" width="540" height="660" alt="A game running on Kode Dot" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-robot-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">01<i>/05</i></p><h3 class="up-h">Prototype in minutes</h3><p>Screen, buttons, sensors and battery are already inside, so the evening of wiring goes into the idea itself.</p></div><figure class="up-ph"><img style="object-position:50% 35%" src="img/use-robot.webp" width="720" height="880" alt="Kode Dot driving a small robotic claw" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-ir-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">02<i>/05</i></p><h3 class="up-h">Learn any remote</h3><p>The IR transceiver blasts and captures infrared. The TV, the AC and the projector answer to one device.</p></div><figure class="up-ph"><img style="object-position:50% 60%" src="img/use-ir.webp" width="720" height="880" alt="Kode Dot used as an infrared remote" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-motors-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">03<i>/05</i></p><h3 class="up-h">Drive motors and servos</h3><p>Wire into the GPIO header or snap on the Robotics Module and move real hardware.</p></div><figure class="up-ph"><img style="object-position:45% 55%" src="img/use-motors.webp" width="720" height="880" alt="Kode Dot controlling a stepper motor" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-phone-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">04<i>/05</i></p><h3 class="up-h">Control it from your phone</h3><p>Steer your hardware remotely, straight from the phone in your hand.</p></div><figure class="up-ph"><img style="object-position:50% 50%" src="img/use-phone.webp" width="720" height="880" alt="Kode Dot controlled from a phone" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><img class="up-bg" src="img/use-games-blur.webp" alt="" aria-hidden="true" decoding="async"><div class="up-tx"><p class="dot-num up-n">05<i>/05</i></p><h3 class="up-h">Make and share games</h3><p>Build your own, then install what the community ships, from Snake to Doom.</p></div><figure class="up-ph"><img style="object-position:50% 45%" src="img/use-games.webp" width="720" height="880" alt="A game running on Kode Dot" loading="lazy" decoding="async"></figure></div></article>
   </section>
 
   <!-- OPEN SOURCE -->
@@ -207,6 +207,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="main.js?v=12"></script>
+<script src="main.js?v=14"></script>
 </body>
 </html>
