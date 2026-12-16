@@ -330,7 +330,7 @@ function init(THREE) {
       fits.hero = fitRect(hx0, vw - (landShort ? 40 : 90), navH + 4, vh - (landShort ? 8 : 30), A[0], A[1]);
       const cw = landShort ? 200 : 290;
       fits.ex = fitRect(cw + 30, vw - cw - 60, navH + (landShort ? 2 : 10), Math.min(vh - 10, topOf('.p2') + (landShort ? 30 : 70)), E[0], E[1]);
-      fits.end = fitRect(vw * .5, vw - 90, navH + 4, vh - 30, A[0], A[1]);
+      fits.end = fitRect(vw * .5, vw - 90, navH + 4, vh - (landShort ? 40 : 140), A[0], A[1]);
     }
     leftMaxY = portrait ? vh : topOf('.p2') - 14;
     camera.updateProjectionMatrix();

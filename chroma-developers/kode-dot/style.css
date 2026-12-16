@@ -136,7 +136,7 @@ img,svg{display:block;max-width:100%}
 .fine{margin-top:16px;font-size:12px;color:var(--mute)}
 
 .foot{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:28px var(--g);padding-bottom:max(28px,env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
-.foot a{display:inline-flex;align-items:center;min-height:44px;transition:color .2s}
+.foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px;transition:color .2s}
 .foot a:hover{color:var(--acc)}
 
 /* reveal */
@@ -194,11 +194,17 @@ img,svg{display:block;max-width:100%}
   .chips{display:none}
   .btn{min-height:44px;padding:0 18px;font-size:13px}
   .p2,.p3{bottom:14px}
+  .p0{top:calc(76px + env(safe-area-inset-top));transform:none}
+  .p0 .h1{font-size:clamp(28px,5vh + 1.6vw,40px)}
   .p2 .lede{display:none}
   .hint{display:none}
   .meter{height:80px}
   .co .tx{font-size:10.5px;padding:4px 7px}
   .co .ln{width:20px}
+}
+@media (max-height:400px) and (min-aspect-ratio:1/1){
+  .p0 .lede{display:none}
+  .p0 .eyebrow{margin-bottom:8px}
 }
 @media (prefers-reduced-motion:reduce){
   .rv{opacity:1;transform:none;transition:none}
