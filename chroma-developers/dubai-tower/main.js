@@ -472,7 +472,7 @@ function buildResidence() {
 /* ---------- camera path driven by scroll ---------- */
 const P_A = 0.1, P_B = 0.7, P_C = 0.8;
 const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
-let wideK = 1, resDist = 12, shiftX = 0, shiftY = 0;
+let wideK = 1, resDist = 12, shiftX = 0, shiftY = 0, heroY = 0, heroK = 1;
 
 function layout() {
   const a = W / H;
@@ -480,13 +480,16 @@ function layout() {
   wideK = a < 0.8 ? 1.25 : a < 1.2 ? 1.1 : 1;
   shiftX = a > 1.15 ? 0.13 : 0;
   shiftY = a < 0.8 ? 0.1 : 0;
+  heroY = a < 0.8 ? 0.2 : 0;
+  heroK = a < 0.8 ? 1.55 : a < 1.2 ? 1.15 : H < 520 ? 1.3 : 1.3;
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const usable = a > 1.15 ? 0.72 : 0.95, need = a < 0.8 ? 7.4 : 8.6;
   resDist = clamp(need / (2 * tanH * a * usable), 9.5, 26);
 }
 
 function cameraAt(p) {
-  const R0 = 132 * wideK;
+  const hk = lerp(heroK, 1, sstep(0, P_A * 2.5, p));
+  const R0 = 132 * wideK * hk;
   const yEnd = BASE + SKY_L + 1.1, tEnd = BASE + SKY_L + 0.7;
   let th, r, y, ty;
   if (p < P_A) {
@@ -516,7 +519,7 @@ function readScroll() {
   const r = journey.getBoundingClientRect();
   const span = r.height - stage.clientHeight;
   target = span > 0 ? clamp(-r.top / span, 0, 1) : 0;
-  nav.classList.toggle('solid', r.bottom < 80);
+  nav.classList.toggle('solid', scrollY > 30);
 }
 function updateOverlay(p) {
   const w = 0.025;
@@ -542,7 +545,7 @@ function updateTags(p) {
   const t = residence.userData.tags, pts = [];
   for (const k in t) {
     tv.copy(t[k]); residence.localToWorld(tv); tv.project(camera);
-    pts.push({ k, x: clamp((tv.x * .5 + .5) * W, 20, W - 130), y: clamp((-tv.y * .5 + .5) * H, 80, H - 40), w: tagEls[k].offsetWidth || 110 });
+    pts.push({ k, x: clamp((tv.x * .5 + .5) * W, 20, W - 130), y: clamp((-tv.y * .5 + .5) * H, (nav.offsetHeight || 72) + 28, H - 40), w: tagEls[k].offsetWidth || 110 });
   }
   pts.sort((a, b) => a.y - b.y);
   for (let i = 1; i < pts.length; i++) for (let j = 0; j < i; j++) {
@@ -573,7 +576,7 @@ function frame(now, once) {
   cutPlane.constant = cut;
   camera.position.copy(camPos); camera.lookAt(camTgt);
   const s = 1 - sstep(P_B, P_C, sp);
-  camera.setViewOffset(W, H, -W * shiftX * (0.35 + 0.65 * s) * (sp > P_C ? 1 : 1), H * shiftY, W, H);
+  camera.setViewOffset(W, H, -W * shiftX * (0.35 + 0.65 * s), H * lerp(heroY, shiftY, sstep(0, P_A * 2.5, sp)), W, H);
   skyGroup.position.copy(camera.position);
   fillLight.position.copy(camPos).add(tv.set(0, 6, 0)); fillLight.target.position.copy(camTgt);
   uniforms.uLights.value = 0.35 + 0.65 * sstep(0.05, 0.6, sp);
@@ -627,6 +630,6 @@ if (alive) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => frame(performance.now(), true));
   start();
 } else {
-  addEventListener('scroll', () => { const r = journey.getBoundingClientRect(); nav.classList.toggle('solid', r.bottom < 80); }, { passive: true });
+  addEventListener('scroll', () => { nav.classList.toggle('solid', scrollY > 30); }, { passive: true });
   caps.forEach(c => { if (c.a <= 0) { c.el.classList.add('on'); c.el.style.opacity = '1'; c.el.style.transform = 'none'; } });
 }
