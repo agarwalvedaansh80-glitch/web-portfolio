@@ -159,6 +159,11 @@
       "source": "/make-studio",
       "destination": "/make-studio/",
       "permanent": false
+    },
+    {
+      "source": "/kode-dot",
+      "destination": "/kode-dot/",
+      "permanent": false
     }
   ]
 }

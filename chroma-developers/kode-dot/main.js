@@ -1,0 +1,458 @@
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+if (FINE) document.documentElement.classList.add('fine');
+
+/* ---------- cursor: dot inside ring ---------- */
+if (FINE) {
+  const cur = $('#cursor'), dot = $('.c-dot'), ring = $('.c-ring');
+  const m = { x: -100, y: -100 }, r = { ...m };
+  dot.style.transform = ring.style.transform = 'translate3d(-100px,-100px,0)';
+  cur.style.opacity = '0';
+  let raf = 0;
+  const step = () => {
+    r.x += (m.x - r.x) * .26; r.y += (m.y - r.y) * .26;
+    dot.style.transform = `translate3d(${m.x}px,${m.y}px,0)`;
+    ring.style.transform = `translate3d(${r.x}px,${r.y}px,0)`;
+    raf = Math.abs(m.x - r.x) + Math.abs(m.y - r.y) > .2 ? requestAnimationFrame(step) : 0;
+  };
+  addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; cur.style.opacity = '1'; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  document.addEventListener('pointerover', e => {
+    const t = e.target.closest && e.target.closest('a,button,[data-cursor]');
+    cur.classList.toggle('hover', !!t);
+  });
+  document.documentElement.addEventListener('pointerleave', () => cur.style.opacity = '0');
+}
+
+/* ---------- nav ---------- */
+const nav = $('#nav');
+const onNav = () => nav.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onNav, { passive: true }); onNav();
+
+/* ---------- reveal + counters ---------- */
+$$('.sec-head, .cell, .uses li, .term, .press blockquote, .stat, .get-in').forEach(el => el.classList.add('rv'));
+const fmt = n => n.toLocaleString('en-US');
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  const c = e.target.querySelector && e.target.querySelector('.count');
+  if (c && !REDUCED) {
+    const to = +c.dataset.to, pre = c.dataset.pre || '', t0 = performance.now(), d = 1400;
+    const tick = t => { const k = clamp((t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); c.textContent = pre + fmt(v); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+}), { rootMargin: '0px 0px -10% 0px' });
+$$('.rv').forEach(el => io.observe(el));
+
+/* ---------- scroll story state ---------- */
+const story = $('#story'), stage = $('#stage');
+const panels = $$('.panel');
+const meterFill = $('#meterFill'), meterTxt = $('#meterTxt'), hint = $('#hint');
+let target = 0;
+const readScroll = () => {
+  const r = story.getBoundingClientRect();
+  target = clamp(-r.top / Math.max(1, r.height - innerHeight));
+};
+addEventListener('scroll', readScroll, { passive: true });
+addEventListener('resize', readScroll);
+readScroll();
+
+let lastPanelKey = '';
+function updatePanels(p) {
+  let key = '';
+  panels.forEach(el => { const on = p >= +el.dataset.from && p < +el.dataset.to; el.classList.toggle('on', on); if (on) key += '1'; else key += '0'; });
+  if (key !== lastPanelKey) lastPanelKey = key;
+  meterFill.style.transform = `scaleY(${p.toFixed(3)})`;
+  meterTxt.textContent = String(Math.round(p * 100)).padStart(2, '0');
+  hint.style.opacity = p < .02 ? '1' : '0';
+}
+
+/* callouts: what each layer is */
+const PARTS = [
+  ['Front shell', 'D-pad and 2 buttons'],
+  ['AMOLED touch', '2.06 in, 410 x 502'],
+  ['ESP32-P4 + C5', 'compute and wireless'],
+  ['GPIO header', '20 pins, 14 GPIOs'],
+  ['IR transceiver', 'blast and capture'],
+  ['NFC + RFID', '13.56 MHz and 125 kHz'],
+  ['LiPo battery', 'USB-C charging'],
+  ['Back shell', 'magnetic pogo connector'],
+];
+const calloutsEl = $('#callouts'), legendEl = $('#legend');
+const coEls = PARTS.map((p, i) => {
+  const d = document.createElement('div');
+  d.className = 'co num';
+  d.innerHTML = `<span class="pt"></span><span class="ln"></span><span class="tx"><b>${p[0]}</b>${p[1]}</span>`;
+  calloutsEl.appendChild(d);
+  const li = document.createElement('li');
+  li.innerHTML = `<b>${i + 1}</b><span>${p[0]} · ${p[1]}</span>`;
+  legendEl.appendChild(li);
+  return d;
+});
+const isPortrait = () => innerWidth / innerHeight <= 1;
+function setNumbers() { coEls.forEach((d, i) => { d.querySelector('.pt').textContent = isPortrait() ? String(i + 1) : ''; }); }
+setNumbers();
+
+/* ---------- 3D ---------- */
+function noGL() { document.documentElement.classList.add('no-gl'); legendEl.classList.add('on'); }
+function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+
+if (!hasWebGL()) { noGL(); updatePanels(0); addEventListener('scroll', () => updatePanels(target), { passive: true }); }
+else import('three').then(m => init(m)).catch(() => { noGL(); updatePanels(target); addEventListener('scroll', () => updatePanels(target), { passive: true }); });
+
+function init(THREE) {
+  const canvas = $('#gl');
+  const PHONE = Math.min(screen.width, screen.height) < 600 || (!FINE && innerWidth < 900);
+  const DPR_CAP = PHONE ? 1.5 : 1.75;
+  let dpr = Math.min(devicePixelRatio || 1, DPR_CAP);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { noGL(); return; }
+  renderer.setPixelRatio(dpr);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = false;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0, 22);
+
+  // environment from a tiny procedural room (no files)
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const envGeo = new THREE.BoxGeometry(1, 1, 1);
+  const panel = (c, x, y, z, sx, sy, sz) => { const mm = new THREE.Mesh(envGeo, new THREE.MeshBasicMaterial({ color: c })); mm.position.set(x, y, z); mm.scale.set(sx, sy, sz); envScene.add(mm); };
+  const room = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x0b0c0b, side: THREE.BackSide })); envScene.add(room);
+  panel(0xffffff, 0, 9.5, 0, 12, .2, 6);
+  panel(0xb8d0ff, -9.5, 2, 2, .2, 8, 10);
+  panel(0xd8ff9a, 9.5, 0, -2, .2, 6, 4);
+  panel(0x606060, 0, 0, 9.5, 10, 6, .2);
+  scene.environment = pmrem.fromScene(envScene, .02).texture;
+  pmrem.dispose();
+
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(5, 8, 10); scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x1a1d12, .9));
+  const fill = new THREE.DirectionalLight(0xd6e4ff, .9); fill.position.set(-6, -2, 8); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xc8f560, 1.2); rim.position.set(-8, 3, -6); scene.add(rim);
+  const screenLight = new THREE.PointLight(0xbfe8ff, 0, 7, 2); scene.add(screenLight);
+
+  /* --- helpers --- */
+  const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+  const rrPath = (w, h, r, cx = 0, cy = 0) => { const p = new THREE.Path(), x = cx - w / 2, y = cy - h / 2; p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r); p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h); p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r); p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y); return p; };
+  const extrude = (shape, depth, bevel) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: PHONE ? 8 : 12 }); g.translate(0, 0, -depth / 2); return g; };
+  const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+
+  const W = 4.3, H = 7.3;
+  const SCR_W = 3.3, SCR_H = SCR_W * 502 / 410, SCR_Y = H / 2 - .5 - SCR_H / 2;
+
+  const mShell = new THREE.MeshStandardMaterial({ color: 0x2c302d, roughness: .4, metalness: .3, envMapIntensity: 1 });
+  const mFront = new THREE.MeshStandardMaterial({ color: 0x353a36, roughness: .34, metalness: .32 });
+  const mBlack = new THREE.MeshStandardMaterial({ color: 0x0b0c0b, roughness: .5, metalness: .1 });
+  const mGold = new THREE.MeshStandardMaterial({ color: 0xd9b35a, roughness: .3, metalness: 1 });
+  const mCopper = new THREE.MeshStandardMaterial({ color: 0xe08a4a, roughness: .32, metalness: 1, side: THREE.DoubleSide });
+  const mKapton = new THREE.MeshStandardMaterial({ color: 0x8a4c12, roughness: .5, metalness: 0, transparent: true, opacity: .85, side: THREE.DoubleSide });
+  const mFoil = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: .38, metalness: .75 });
+  const mChip = new THREE.MeshStandardMaterial({ color: 0x151615, roughness: .55, metalness: .2 });
+  const mShield = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: .28, metalness: 1 });
+  const mAcc = new THREE.MeshStandardMaterial({ color: 0xc8f560, roughness: .4, metalness: .1, emissive: 0x4a6a10, emissiveIntensity: .6 });
+
+  const device = new THREE.Group(); scene.add(device);
+  const layers = {};
+  const mk = name => { const g = new THREE.Group(); g.name = name; device.add(g); layers[name] = g; return g; };
+
+  /* back shell */
+  const back = mk('back');
+  back.add(new THREE.Mesh(extrude(rr(W - .4, H - .4, .75), 1.0, .2), mShell));
+  const pogoGeo = new THREE.CylinderGeometry(.09, .09, .05, 16);
+  for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(pogoGeo, mGold); p.rotation.x = Math.PI / 2; p.position.set(-.45 + i * .3, -2.6, -.72); back.add(p); }
+
+  /* battery */
+  const batt = mk('batt');
+  batt.add(new THREE.Mesh(extrude(rr(3.3, 3.3, .25), .26, .05), mFoil));
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(.9, .35, .05), mGold); tab.position.set(0, 1.75, 0); batt.add(tab);
+  batt.position.y = -1.2;
+
+  /* NFC + RFID antenna on kapton */
+  const coil = mk('coil');
+  const sub = new THREE.Mesh(new THREE.ShapeGeometry(rr(3.7, 3.4, .35), 8), mKapton); coil.add(sub);
+  for (let i = 0; i < 6; i++) {
+    const w = 3.4 - i * .26, h = 3.1 - i * .26;
+    const s = rr(w, h, .3); s.holes.push(rrPath(w - .1, h - .1, .26));
+    const ringM = new THREE.Mesh(new THREE.ShapeGeometry(s, 8), mCopper); ringM.position.z = .01; coil.add(ringM);
+  }
+  coil.position.y = -1.0;
+
+  /* board */
+  const board = mk('board');
+  const pcbTex = canvasTex(512, 896, (g, w, h) => {
+    g.fillStyle = '#0d1f17'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(160,220,120,.22)'; g.lineWidth = 3; g.lineCap = 'round';
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 70; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 3; k++) { if (rnd() > .5) x += (rnd() - .5) * 260; else y += (rnd() - .5) * 260; g.lineTo(x, y); } g.stroke(); }
+    g.fillStyle = 'rgba(217,179,90,.85)';
+    for (let i = 0; i < 160; i++) { g.beginPath(); g.arc(rnd() * w, rnd() * h, 3 + rnd() * 3, 0, 7); g.fill(); }
+  });
+  const pcbMat = new THREE.MeshStandardMaterial({ map: pcbTex, roughness: .6, metalness: .15 });
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(W - .5, H - .5, .08), [mChip, mChip, mChip, mChip, pcbMat, mChip]); board.add(pcb);
+  const chipTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#161716'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#9a9c98'; g.font = '600 34px monospace'; g.textAlign = 'center';
+    g.fillText('ESP32-P4', w / 2, h / 2 - 4); g.font = '22px monospace'; g.fillStyle = '#6c6e6a'; g.fillText('dual core', w / 2, h / 2 + 32);
+    g.beginPath(); g.arc(30, 30, 9, 0, 7); g.fill();
+  });
+  const p4 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, .14), [mChip, mChip, mChip, mChip, new THREE.MeshStandardMaterial({ map: chipTex, roughness: .5 }), mChip]);
+  p4.position.set(-.55, .7, .1); board.add(p4);
+  const c5 = new THREE.Mesh(new THREE.BoxGeometry(1.0, .75, .12), mShield); c5.position.set(.95, 1.3, .1); board.add(c5);
+  const smallGeo = new THREE.BoxGeometry(1, 1, 1);
+  [[.9, .15, .5, .5], [-.6, -.65, .6, .35], [.85, -.6, .45, .45], [-1.3, 2.25, .4, .3], [.2, 2.3, .55, .3], [-.2, -1.6, .7, .4], [1.1, -1.9, .4, .4], [-1.2, -2.4, .5, .3]].forEach(([x, y, w, h]) => { const c = new THREE.Mesh(smallGeo, mChip); c.scale.set(w, h, .08); c.position.set(x, y, .08); board.add(c); });
+  // GPIO header on the top edge
+  const header = new THREE.Mesh(new THREE.BoxGeometry(3.1, .4, .55), mBlack); header.position.set(.2, H / 2 - .16, .05); board.add(header);
+  const pinGeo = new THREE.BoxGeometry(.09, .03, .09);
+  const pins = new THREE.InstancedMesh(pinGeo, mGold, 20); const mtx = new THREE.Matrix4();
+  for (let i = 0; i < 20; i++) { mtx.makeTranslation(.2 - 1.35 + (i % 10) * .3, H / 2 + .05, .05 + (i < 10 ? -.12 : .12)); pins.setMatrixAt(i, mtx); }
+  board.add(pins);
+  // IR transceiver
+  const ir = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .32, 16), new THREE.MeshStandardMaterial({ color: 0x2a0a10, roughness: .15, metalness: .1, emissive: 0x3a0610, emissiveIntensity: .8 }));
+  ir.position.set(-1.68, H / 2 - .1, .05); board.add(ir);
+  // USB-C on the bottom edge
+  const usb = new THREE.Mesh(extrude(rr(.85, .3, .14), .2, 0), mShield); usb.rotation.x = Math.PI / 2; usb.position.set(0, -H / 2 + .08, .05); board.add(usb);
+
+  /* screen */
+  const scr = mk('screen');
+  const SC = document.createElement('canvas'); SC.width = 410; SC.height = 502;
+  const sg = SC.getContext('2d');
+  const scrTex = new THREE.CanvasTexture(SC); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = 4;
+  const scrMat = new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false });
+  const panelBack = new THREE.Mesh(new THREE.BoxGeometry(SCR_W + .25, SCR_H + .25, .06), mBlack); panelBack.position.z = -.04; scr.add(panelBack);
+  const scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCR_W, SCR_H), scrMat); scrMesh.position.z = .002; scr.add(scrMesh);
+  const flex = new THREE.Mesh(new THREE.BoxGeometry(1.1, .7, .02), mKapton); flex.position.set(0, -SCR_H / 2 - .3, -.05); scr.add(flex);
+  scr.position.y = SCR_Y;
+
+  /* front shell */
+  const front = mk('front');
+  const fs = rr(W - .2, H - .2, .82); fs.holes.push(rrPath(SCR_W + .02, SCR_H + .02, .28, 0, SCR_Y));
+  front.add(new THREE.Mesh(extrude(fs, .12, .08), mFront));
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCR_W + .05, SCR_H + .05), new THREE.MeshStandardMaterial({ color: 0x000000, roughness: .05, metalness: 0, transparent: true, opacity: .12 }));
+  glass.position.set(0, SCR_Y, .02); front.add(glass);
+  const cross = new THREE.Shape(); const a = .2, b = .62;
+  cross.moveTo(-a, -b); cross.lineTo(a, -b); cross.lineTo(a, -a); cross.lineTo(b, -a); cross.lineTo(b, a); cross.lineTo(a, a); cross.lineTo(a, b); cross.lineTo(-a, b); cross.lineTo(-a, a); cross.lineTo(-b, a); cross.lineTo(-b, -a); cross.lineTo(-a, -a); cross.lineTo(-a, -b);
+  const dpad = new THREE.Mesh(extrude(cross, .1, .04), mBlack); dpad.position.set(-.95, -2.3, .17); front.add(dpad);
+  const btnGeo = new THREE.CylinderGeometry(.27, .27, .14, 28);
+  [[.85, -1.95], [1.35, -2.65]].forEach(([x, y]) => { const bt = new THREE.Mesh(btnGeo, mBlack); bt.rotation.x = Math.PI / 2; bt.position.set(x, y, .17); front.add(bt); });
+  const led = new THREE.Mesh(new THREE.CircleGeometry(.07, 16), mAcc); led.position.set(1.6, H / 2 - .32, .15); front.add(led);
+
+  /* assembled vs exploded z */
+  const Z = {
+    back: [-.15, -3.0], batt: [-.15, -1.75], coil: [.15, -.6], board: [.25, .65], screen: [.66, 2.0], front: [.73, 3.3],
+  };
+  const BY = {}; for (const k in layers) BY[k] = layers[k].position.y;
+  const anchors = [
+    [front, new THREE.Vector3(-1.5, -2.3, .2)],
+    [scr, new THREE.Vector3(SCR_W / 2 - .2, SCR_H / 2 - .4, .01)],
+    [board, new THREE.Vector3(-.55, .7, .17)],
+    [board, new THREE.Vector3(-1.0, H / 2 + .02, .05)],
+    [board, new THREE.Vector3(-1.68, H / 2 + .06, .1)],
+    [coil, new THREE.Vector3(-1.62, -1.6, .02)],
+    [batt, new THREE.Vector3(-1.3, -1.2, .16)],
+    [back, new THREE.Vector3(-W / 2 + .02, 1.2, .2)],
+  ];
+
+  /* --- screen drawing (KodeOS style launcher) --- */
+  const APPS = ['IR', 'NFC', 'RFID', 'GPIO', 'IMU', 'MIC', 'APPS', 'SD', 'SET'];
+  const rrect = (x, y, w, h, r) => { sg.beginPath(); sg.moveTo(x + r, y); sg.arcTo(x + w, y, x + w, y + h, r); sg.arcTo(x + w, y + h, x, y + h, r); sg.arcTo(x, y + h, x, y, r); sg.arcTo(x, y, x + w, y, r); sg.closePath(); };
+  function drawScreen(power, t) {
+    sg.globalAlpha = 1; sg.fillStyle = '#000'; sg.fillRect(0, 0, 410, 502);
+    const d = new Date(); const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+    // always-on clock
+    const aod = 1 - smooth(.1, .6, power);
+    if (aod > 0.01) {
+      sg.globalAlpha = aod; sg.fillStyle = '#5d6d4a'; sg.textAlign = 'center';
+      sg.font = '600 92px "JetBrains Mono", monospace'; sg.fillText(`${hh}:${mm}`, 205, 260);
+      sg.font = '22px "JetBrains Mono", monospace'; sg.fillStyle = '#3b4434'; sg.fillText('kode.dot', 205, 302);
+    }
+    const on = smooth(.25, 1, power);
+    if (on > 0.01) {
+      sg.globalAlpha = on;
+      sg.fillStyle = '#d8dcd2'; sg.textAlign = 'left'; sg.font = '500 20px "JetBrains Mono", monospace'; sg.fillText(`${hh}:${mm}`, 24, 38);
+      // wifi
+      sg.strokeStyle = '#d8dcd2'; sg.lineWidth = 3;
+      for (let i = 0; i < 3; i++) { sg.beginPath(); sg.arc(318, 40, 6 + i * 6, -Math.PI * .75, -Math.PI * .25); sg.stroke(); }
+      // battery
+      rrect(342, 24, 44, 20, 5); sg.stroke(); sg.fillStyle = '#c8f560'; sg.fillRect(346, 28, 30, 12); sg.fillStyle = '#d8dcd2'; sg.fillRect(388, 30, 4, 8);
+      sg.fillStyle = '#8b9089'; sg.font = '16px "JetBrains Mono", monospace'; sg.fillText('KodeOS', 24, 82);
+      const sel = Math.floor(t / 1.1) % 9;
+      const cw = 106, gap = 18, x0 = (410 - (cw * 3 + gap * 2)) / 2, y0 = 104;
+      for (let i = 0; i < 9; i++) {
+        const cx = x0 + (i % 3) * (cw + gap), cy = y0 + Math.floor(i / 3) * (cw + gap);
+        const s = i === sel;
+        rrect(cx, cy, cw, cw, 24); sg.fillStyle = s ? '#1d2614' : '#121513'; sg.fill();
+        sg.lineWidth = s ? 4 : 2; sg.strokeStyle = s ? '#c8f560' : '#262c27'; sg.stroke();
+        sg.fillStyle = s ? '#c8f560' : '#cfd3c9'; sg.textAlign = 'center'; sg.font = `600 ${APPS[i].length > 3 ? 22 : 26}px "JetBrains Mono", monospace`;
+        sg.fillText(APPS[i], cx + cw / 2, cy + cw / 2 + 9);
+      }
+      sg.fillStyle = '#8b9089'; sg.font = '15px "JetBrains Mono", monospace'; sg.textAlign = 'center';
+      sg.fillText(APPS[sel] + '  ·  open', 205, 484);
+    }
+    sg.globalAlpha = 1;
+    scrTex.needsUpdate = true;
+  }
+
+  /* --- layout: fit the device into a free rectangle of the stage --- */
+  let vw = 1, vh = 1, portrait = false, landShort = false, navH = 64;
+  const T = Math.tan(THREE.MathUtils.degToRad(15));
+  const fits = { hero: null, ex: null, end: null };
+  let leftMaxY = 1e4;
+  const fitRect = (x0, x1, y0, y1, eh, ew) => {
+    const rw = Math.max(40, x1 - x0), rh = Math.max(40, y1 - y0);
+    const d = Math.max(eh / (2 * T * (rh / vh)), ew / (2 * T * (vw / vh) * (rw / vw)));
+    return { d, ox: vw / 2 - (x0 + x1) / 2, oy: vh / 2 - (y0 + y1) / 2 };
+  };
+  const topOf = sel => { const el = $(sel); return el ? el.offsetTop : vh; };
+  const resize = () => {
+    vw = stage.clientWidth; vh = stage.clientHeight;
+    portrait = vw / vh <= 1; landShort = !portrait && vh < 500;
+    navH = nav.offsetHeight || 64;
+    renderer.setSize(vw, vh, false);
+    camera.aspect = vw / vh;
+    const A = [8.4, 5.6], E = portrait ? [13, 11] : [13.6, 12.4];
+    if (portrait) {
+      fits.hero = fitRect(0, vw, navH + 6, topOf('.p0') - 10, A[0], A[1]);
+      fits.ex = fitRect(0, vw, navH + 6, topOf('#legend') - 6, E[0], E[1]);
+      fits.end = fitRect(0, vw, navH + 6, topOf('.p3') - 10, A[0], A[1]);
+    } else {
+      const hx0 = landShort ? vw * .55 : vw * .52;
+      fits.hero = fitRect(hx0, vw - (landShort ? 40 : 90), navH + 4, vh - (landShort ? 8 : 30), A[0], A[1]);
+      const cw = landShort ? 200 : 290;
+      fits.ex = fitRect(cw + 30, vw - cw - 60, navH + (landShort ? 2 : 10), Math.min(vh - 10, topOf('.p2') + (landShort ? 30 : 70)), E[0], E[1]);
+      fits.end = fitRect(vw * .5, vw - 90, navH + 4, vh - 30, A[0], A[1]);
+    }
+    leftMaxY = portrait ? vh : topOf('.p2') - 14;
+    camera.updateProjectionMatrix();
+    setNumbers(); measured = false;
+  };
+  addEventListener('resize', () => { resize(); readScroll(); renderOnce(); });
+
+  /* --- pose from progress --- */
+  let cur = REDUCED ? 0 : target;
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  if (FINE && !REDUCED) addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth - .5; ptr.ty = e.clientY / innerHeight - .5; }, { passive: true });
+  const v3 = new THREE.Vector3();
+  let calloutsOn = false, measured = false;
+  const txW = [];
+
+  function applyFit(h, e, n, exT, endT) {
+    const k1 = exT, k2 = endT;
+    const d = lerp(lerp(h.d, e.d, k1), n.d, k2), ox = lerp(lerp(h.ox, e.ox, k1), n.ox, k2), oy = lerp(lerp(h.oy, e.oy, k1), n.oy, k2);
+    camera.position.z = d;
+    camera.setViewOffset(vw, vh, ox, oy, vw, vh);
+  }
+
+  function pose(p) {
+    const tilt = smooth(.04, .3, p), endT = smooth(.84, 1, p);
+    const ex = smooth(.36, .62, p) * (1 - smooth(.84, .97, p));
+    const exT = smooth(.34, .6, p) * (1 - endT);
+    const power = smooth(.12, .3, p);
+    let ry = lerp(-.42, -.08, tilt), rx = lerp(.16, .06, tilt), rz = lerp(.06, 0, tilt);
+    ry = lerp(ry, .74, exT); rx = lerp(rx, -.4, exT);
+    ry = lerp(ry, -.3, endT); rx = lerp(rx, .1, endT); rz = lerp(rz, .04, endT);
+    device.rotation.set(rx + ptr.y * .1, ry + ptr.x * .2, rz);
+    for (const k in Z) { layers[k].position.z = lerp(Z[k][0], Z[k][1], ex); layers[k].position.y = BY[k] - Z[k][1] * .3 * ex; }
+    device.scale.setScalar(1);
+    applyFit(fits.hero, fits.ex, fits.end, exT, endT);
+    screenLight.intensity = power * 2.4;
+    v3.set(0, SCR_Y, 1.2); device.localToWorld(v3); screenLight.position.copy(v3);
+    return { power, ex };
+  }
+
+  const RIGHT = [1, 2, 0], LEFT = [3, 4, 7, 5, 6];
+  const pts = PARTS.map(() => ({ x: 0, y: 0, ly: 0 }));
+  function spread(idx, minY, maxY, gap) {
+    idx.sort((a, b) => pts[a].y - pts[b].y);
+    let prev = -1e9;
+    idx.forEach(i => { pts[i].ly = Math.max(pts[i].y, prev + gap, minY); prev = pts[i].ly; });
+    const over = prev - maxY;
+    if (over > 0) { let next = 1e9; for (let j = idx.length - 1; j >= 0; j--) { const i = idx[j]; pts[i].ly = Math.min(pts[i].ly, next - gap, maxY); next = pts[i].ly; } }
+  }
+  function placeCallouts(show) {
+    if (show !== calloutsOn) { calloutsOn = show; calloutsEl.classList.toggle('on', show); legendEl.classList.toggle('on', show && portrait); }
+    if (!show) return;
+    device.updateMatrixWorld(true);
+    let minX = 1e9, maxX = -1e9;
+    anchors.forEach(([obj, loc], i) => {
+      v3.copy(loc); obj.localToWorld(v3); v3.project(camera);
+      pts[i].x = (v3.x * .5 + .5) * vw; pts[i].y = (-v3.y * .5 + .5) * vh;
+      minX = Math.min(minX, pts[i].x); maxX = Math.max(maxX, pts[i].x);
+    });
+    if (portrait) { coEls.forEach((el, i) => { el.style.transform = `translate3d(${pts[i].x}px,${pts[i].y}px,0)`; }); return; }
+    if (!measured) { coEls.forEach((el, i) => { txW[i] = el.querySelector('.tx').offsetWidth; }); measured = true; }
+    const gap = landShort ? 26 : 36, top = navH + 14;
+    spread(RIGHT.slice(), top, vh - 20, gap);
+    spread(LEFT.slice(), top, leftMaxY, gap);
+    const wR = Math.max(...RIGHT.map(i => txW[i])), wL = Math.max(...LEFT.map(i => txW[i]));
+    const colR = Math.min(maxX + 40, vw - wR - (landShort ? 50 : 70)), colL = Math.max(minX - 40, wL + 16);
+    [[RIGHT, colR, 1], [LEFT, colL, -1]].forEach(([idx, col, dir]) => idx.forEach(i => {
+      const el = coEls[i], P = pts[i];
+      const dx = dir > 0 ? Math.max(18, col - P.x) : Math.min(-18, col - P.x), dy = P.ly - P.y;
+      el.style.transform = `translate3d(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px,0)`;
+      const ln = el.children[1], tx = el.children[2];
+      ln.style.width = Math.hypot(dx, dy).toFixed(1) + 'px';
+      ln.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`;
+      tx.style.transform = dir > 0 ? `translate(${(dx + 6).toFixed(1)}px,${dy.toFixed(1)}px) translateY(-50%)` : `translate(${(dx - 6).toFixed(1)}px,${dy.toFixed(1)}px) translate(-100%,-50%)`;
+    }));
+  }
+
+  /* --- loop with pause, adaptive quality --- */
+  let running = false, visible = true, raf = 0, last = performance.now(), lastDraw = -1, frames = 0, slow = 0, timeAcc = 0;
+  let lastPower = -1;
+  function frame(now) {
+    raf = 0;
+    if (!running) return;
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    timeAcc += dt;
+    cur += (target - cur) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(target - cur) < .0004) cur = target;
+    ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 4)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 4));
+    const { power, ex } = pose(cur);
+    if (now - lastDraw > 66 || Math.abs(power - lastPower) > .02) { drawScreen(power, timeAcc); lastDraw = now; lastPower = power; }
+    renderer.render(scene, camera);
+    placeCallouts(ex > .8);
+    updatePanels(cur);
+    // adaptive quality: step pixel ratio down if frames are slow
+    frames++; if (dt > 1 / 40) slow++;
+    if (frames >= 90) { if (slow > 30 && dpr > 1) { dpr = Math.max(1, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); } frames = 0; slow = 0; }
+    raf = requestAnimationFrame(frame);
+  }
+  const start = () => { if (running || REDUCED || !visible || document.hidden || lost) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
+  function renderOnce() {
+    if (lost) return;
+    if (REDUCED) {
+      // still state: assembled, screen on, front facing
+      device.rotation.set(.08, -.22, 0); for (const k in Z) { layers[k].position.z = Z[k][0]; layers[k].position.y = BY[k]; }
+      applyFit(fits.hero, fits.ex, fits.end, 0, 0);
+      screenLight.intensity = 2.4; v3.set(0, SCR_Y, 1.2); device.localToWorld(v3); screenLight.position.copy(v3);
+      drawScreen(1, 0); renderer.render(scene, camera); updatePanels(target);
+      return;
+    }
+    if (!running) { const r = pose(cur); drawScreen(r.power, timeAcc); renderer.render(scene, camera); placeCallouts(r.ex > .8); updatePanels(cur); }
+  }
+  if (REDUCED) { addEventListener('scroll', () => updatePanels(target), { passive: true }); }
+
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }, { rootMargin: '100px' }).observe(story);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; stop(); noGL(); }, false);
+  canvas.addEventListener('webglcontextrestored', () => { location.reload(); }, false);
+
+  resize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastDraw = -1; measured = false; resize(); renderOnce(); });
+  renderOnce();
+  start();
+}
