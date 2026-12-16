@@ -278,7 +278,7 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
     { w: 'j-lift-w', p: 'j-lift-p', kind: 'through', r: [0.305, 0.1, 0.785, 0.93], rp: [0.22, 0.17, 0.8, 0.82] },
     { w: 'living', kind: 'drift', t: [0.6, 0.5], pan: 0.04, e: [0.55, 0.55] },
     { w: 'j-suite2-w', p: 'j-suite2-p', kind: 'drift', t: [0.62, 0.45], tp: [0.45, 0.4], pan: 0.04 },
-    { w: 'j-threshold-w', p: 'j-threshold-p', kind: 'through', r: [0.245, 0.18, 0.755, 0.62], rp: [0.15, 0.28, 0.9, 0.6] },
+    { w: 'j-threshold-w', p: 'j-threshold-p', kind: 'through', r: [0.245, 0.18, 0.755, 0.62], rp: [0.15, 0.28, 0.9, 0.6], zf: 0.88, ze: 0.64 },
     { w: 'pool', kind: 'end', t: [0.79, 0.52], e: [0.5, 0.45] }
   ];
   STILLS.forEach(s => {
@@ -393,7 +393,7 @@ void main(){
     }
     else if (kind === 'through') {
       /* fly all the way through the real opening until its own view fills the frame, then a short soft dip */
-      const zE = coverZoom(A, asp[s.i]); zA = Math.pow(zE, Math.pow(Math.min(u / 0.72, 1), 1.3));
+      const zE = coverZoom(A, asp[s.i]) * (A.zf || 1); zA = Math.pow(zE, Math.pow(Math.min(u / (A.ze || 0.72), 1), 1.3));
       brA = 1 - 0.6 * sm(0.72, 0.84, u); mix = u >= 0.84 ? 1 : 0; brB = 0.4 + 0.6 * sm(0.84, 1, u);
     }
     else { zA = 1 + 0.25 * clamp(u / TAIL, 0, 1); }
@@ -577,7 +577,6 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
   stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(front); } if (e.key === 'ArrowLeft') va -= 1.2; if (e.key === 'ArrowRight') va += 1.2; });
   scrollHooks.push(() => { const d = scrollY - lastY; lastY = scrollY; if (inView && !drag && !REDUCED) va = clamp(va + d * 0.0011, -2.2, 2.2); });
   addEventListener('resize', () => { if (ok) draw(); });
-  addEventListener('qamira-flight-done', () => idle(boot), { once: true });
   new IntersectionObserver(es => { if (es[0].isIntersecting) boot(); }, { rootMargin: '60% 0px' }).observe(sec);
   new IntersectionObserver(es => { inView = es[0].isIntersecting; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '40px 0px' }).observe(sec);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { inView = false; } else { const r = sec.getBoundingClientRect(); inView = r.bottom > 0 && r.top < innerHeight; tPrev = 0; if (inView && !raf) raf = requestAnimationFrame(tick); } });
