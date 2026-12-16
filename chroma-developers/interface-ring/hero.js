@@ -44,7 +44,9 @@ export function start() {
   const pos = geo.attributes.position;
   for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), a = x / R; pos.setX(k, Math.sin(a) * R); pos.setZ(k, Math.cos(a) * R - R); }
   geo.computeVertexNormals();
-  const loader = new THREE.TextureLoader();
+  // photos decode off the main thread where the browser allows, so the page never stalls
+  const bitmaps = typeof createImageBitmap === 'function';
+  const loader = bitmaps ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' }) : new THREE.TextureLoader();
   const size = !touch && dpr > 1.2 ? 1280 : 720;
   const panels = PHOTOS.map((name, i) => {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, alphaMap: corner, alphaTest: 0.5, side: THREE.FrontSide });
@@ -53,11 +55,13 @@ export function start() {
     const backMat = new THREE.MeshBasicMaterial({ color: 0xc9cdd1, alphaMap: corner, alphaTest: 0.5, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false });
     const front = new THREE.Mesh(geo, mat), back = new THREE.Mesh(geo, backMat);
     for (const m of [front, back]) { m.rotation.y = th; m.position.set(Math.sin(th) * R, 0, Math.cos(th) * R); group.add(m); }
-    loader.load(`img/${name}-${size}.webp`, t => {
+    loader.load(`img/${name}-${size}.webp`, res => {
+      const t = bitmaps ? new THREE.Texture(res) : res;
+      if (bitmaps) { t.flipY = false; t.needsUpdate = true; }
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       // cover-fit the photo into the portrait panel
-      const ia = t.image.width / t.image.height, pa = PW / PH;
+      const ia = (t.image.width || 4) / (t.image.height || 3), pa = PW / PH;
       if (ia > pa) { t.repeat.set(pa / ia, 1); t.offset.set((1 - pa / ia) / 2, 0); } else { t.repeat.set(1, ia / pa); t.offset.set(0, (1 - ia / pa) / 2); }
       mat.map = t; mat.needsUpdate = true; backMat.map = t; backMat.needsUpdate = true; dirty = true;
     });

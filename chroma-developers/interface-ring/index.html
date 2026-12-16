@@ -13,7 +13,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/open-ring.webp">
 <link rel="stylesheet" href="style.css">
-<script>/* the opening plays on every visit and can never outstay 2.9 s */setTimeout(function(){document.documentElement.classList.remove("intro")},Math.max(0,2900-performance.now()));</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
@@ -23,6 +22,7 @@
   <div class="op-line"><i id="introBar"></i></div>
   <p class="op-skip">Tap to skip</p>
 </div>
+<script>/* the opening is timed from its first painted frame, so slow phones see all of it, and it can never stay past 3.2 s */requestAnimationFrame(function(){window.__op0=performance.now();setTimeout(function(){document.documentElement.classList.remove("intro")},3200)});</script>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
 
 <header class="nav" id="nav">
@@ -59,8 +59,8 @@
 
   <section class="aperture" id="aperture">
     <div class="ap-pin">
-      <div class="ap-disc" id="apDisc"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></div>
-      <div class="ap-text" id="apText">
+      <div class="ap-disc"><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/lifestyle-tall.webp"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></picture></div>
+      <div class="ap-text">
         <h2>It listens only when you ask.</h2>
         <p>Press and hold the button, speak, release. Nothing is recorded until you do, and a small light shows whenever it is.</p>
       </div>
@@ -74,14 +74,14 @@
         <p>Real photographs of Interface, from the brushed band to the sensor that sits against your skin.</p>
       </div>
       <div class="strip-track" id="stripTrack">
-        <figure><img src="img/button-720.webp" srcset="img/button-720.webp 720w, img/button-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="The pill shaped button on the brushed band" loading="lazy" decoding="async"><figcaption>One button, turned toward your thumb</figcaption></figure>
-        <figure><img src="img/grille-720.webp" srcset="img/grille-720.webp 720w, img/grille-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Microphone grille and recording light" loading="lazy" decoding="async"><figcaption>Microphone and recording light</figcaption></figure>
-        <figure><img src="img/sensor-720.webp" srcset="img/sensor-720.webp 720w, img/sensor-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Optical sensor and charging contacts inside the ring" loading="lazy" decoding="async"><figcaption>Optical sensor and charging contacts</figcaption></figure>
-        <figure><img src="img/thumb-720.webp" srcset="img/thumb-720.webp 720w, img/thumb-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="A thumb resting on the button" loading="lazy" decoding="async"><figcaption>Pressed without looking</figcaption></figure>
-        <figure><img src="img/engraved-720.webp" srcset="img/engraved-720.webp 720w, img/engraved-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="The name engraved inside the band" loading="lazy" decoding="async"><figcaption>Engraved inside the band</figcaption></figure>
-        <figure><img src="img/dark-720.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="The darker brushed finish on a wooden table" loading="lazy" decoding="async"><figcaption>Darker brushed finish</figcaption></figure>
-        <figure><img src="img/wear-720.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Interface worn on the index finger" loading="lazy" decoding="async"><figcaption>Worn on the index finger</figcaption></figure>
-        <figure><img src="img/coffee-720.webp" srcset="img/coffee-720.webp 720w, img/coffee-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Interface worn while pouring coffee" loading="lazy" decoding="async"><figcaption>Through an ordinary morning</figcaption></figure>
+        <figure><img src="img/button-720.webp" srcset="img/button-720.webp 720w, img/button-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="The pill shaped button on the brushed band" loading="lazy" decoding="async"><figcaption>One button, turned toward your thumb</figcaption></figure>
+        <figure><img src="img/grille-720.webp" srcset="img/grille-720.webp 720w, img/grille-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="Microphone grille and recording light" loading="lazy" decoding="async"><figcaption>Microphone and recording light</figcaption></figure>
+        <figure><img src="img/sensor-720.webp" srcset="img/sensor-720.webp 720w, img/sensor-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="Optical sensor and charging contacts inside the ring" loading="lazy" decoding="async"><figcaption>Optical sensor and charging contacts</figcaption></figure>
+        <figure><img src="img/thumb-720.webp" srcset="img/thumb-720.webp 720w, img/thumb-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="A thumb resting on the button" loading="lazy" decoding="async"><figcaption>Pressed without looking</figcaption></figure>
+        <figure><img src="img/engraved-720.webp" srcset="img/engraved-720.webp 720w, img/engraved-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="The name engraved inside the band" loading="lazy" decoding="async"><figcaption>Engraved inside the band</figcaption></figure>
+        <figure><img src="img/dark-720.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="The darker brushed finish on a wooden table" loading="lazy" decoding="async"><figcaption>Darker brushed finish</figcaption></figure>
+        <figure><img src="img/wear-720.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="Interface worn on the index finger" loading="lazy" decoding="async"><figcaption>Worn on the index finger</figcaption></figure>
+        <figure><img src="img/coffee-720.webp" srcset="img/coffee-720.webp 720w, img/coffee-1280.webp 1280w" sizes="(max-width:700px) 150vw, 30vw" alt="Interface worn while pouring coffee" loading="lazy" decoding="async"><figcaption>Through an ordinary morning</figcaption></figure>
       </div>
     </div>
   </section>
@@ -127,11 +127,11 @@
       <h2 data-kin>It notices what you never mention.</h2>
       <p class="rv">24/7 health and sleep tracking from a ring you forget you are wearing. No screen asking for attention, only the numbers, waiting for when you want them.</p>
       <ul class="rows">
-        <li class="rv"><b>Heart rate</b><span>Optical sensor</span></li>
-        <li class="rv"><b>Heart rate variability</b><span>Optical sensor</span></li>
-        <li class="rv"><b>Blood oxygen</b><span>Optical sensor</span></li>
-        <li class="rv"><b>Skin temperature</b><span>Temperature sensor</span></li>
-        <li class="rv"><b>Activity and sleep</b><span>Accelerometer</span></li>
+        <li class="rv"><b>Heart rate</b><svg class="trace" viewBox="0 0 120 26" aria-hidden="true"><path d="M0 14 L18 14 L24 4 L30 24 L36 12 L54 14 L72 14 L78 4 L84 24 L90 12 L120 14"/></svg><span>Optical sensor</span></li>
+        <li class="rv"><b>Heart rate variability</b><svg class="trace" viewBox="0 0 120 26" aria-hidden="true"><path d="M0 16 C12 6 22 22 34 12 S56 4 68 14 S92 22 104 10 S116 8 120 12"/></svg><span>Optical sensor</span></li>
+        <li class="rv"><b>Blood oxygen</b><svg class="trace" viewBox="0 0 120 26" aria-hidden="true"><path d="M0 9 L30 9 C40 9 44 11 54 11 L80 11 C90 11 94 8 104 8 L120 8"/></svg><span>Optical sensor</span></li>
+        <li class="rv"><b>Skin temperature</b><svg class="trace" viewBox="0 0 120 26" aria-hidden="true"><path d="M0 18 C20 18 30 12 50 12 S84 6 100 8 S116 10 120 10"/></svg><span>Temperature sensor</span></li>
+        <li class="rv"><b>Activity and sleep</b><svg class="trace" viewBox="0 0 120 26" aria-hidden="true"><path d="M0 20 L10 20 L10 10 L22 10 L22 16 L40 16 L40 6 L52 6 L52 18 L74 18 L74 12 L92 12 L92 20 L120 20"/></svg><span>Accelerometer</span></li>
       </ul>
     </div>
   </section>
@@ -153,34 +153,46 @@
       <h2 data-kin>Choose who answers. Decide what they touch.</h2>
       <p class="rv">Pick an agent and speak to it from your finger. You choose which apps each one may use, and anything consequential waits for your approval. On Mac and Windows, agents can click through apps for you.</p>
     </div>
-    <figure class="agents-media zoom"><img src="img/agents-1200.webp" srcset="img/agents-1200.webp 1200w, img/agents-1664.webp 1664w" sizes="(max-width:1300px) 100vw, 1240px" width="1664" height="1126" alt="The Interface voice mark surrounded by the agents it can reach" loading="lazy" decoding="async"></figure>
-    <div class="marquee" aria-label="Agents named by Rolling Square: Claude, ChatGPT, Codex, Grok, Poke, Instinct, tinyNature">
-      <div class="marquee-track" aria-hidden="true">
-        <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span>
-        <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span>
-      </div>
+    <div class="names" aria-label="Agents named by Rolling Square: Claude, ChatGPT, Codex, Grok, Poke, Instinct, tinyNature">
+      <div class="names-row" aria-hidden="true"><div class="names-track"><span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span><span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span></div></div>
+      <div class="names-row rev" aria-hidden="true"><div class="names-track"><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span><span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span><span>Claude</span><span>ChatGPT</span><span>Codex</span></div></div>
     </div>
     <p class="agents-note rv">Answers return through your earbuds, headphones, phone speaker or lock screen, with a touch of haptic feedback on the ring.</p>
   </section>
 
   <section class="power" id="battery">
-    <div class="power-copy">
-      <p class="power-big rv"><span class="pnum">7</span><span class="punit">days on<br>one charge</span></p>
-      <dl class="stats">
-        <div class="rv"><dt>13 hours</dt><dd>of continuous recording</dd></div>
-        <div class="rv"><dt>10 charges</dt><dd>more, carried in the case</dd></div>
-        <div class="rv"><dt>75 minutes</dt><dd>to about 80 percent</dd></div>
-        <div class="rv"><dt>IP68</dt><dd>rated stainless steel</dd></div>
-      </dl>
+    <h2 data-kin>One charge carries the week.</h2>
+    <dl class="counts">
+      <div class="big"><dt><span data-count="7">7</span></dt><dd>days on one charge</dd></div>
+      <div><dt><span data-count="13">13</span></dt><dd>hours of continuous recording</dd></div>
+      <div><dt><span data-count="10">10</span></dt><dd>more full charges in the case</dd></div>
+      <div><dt><span data-count="75">75</span></dt><dd>minutes to about 80 percent</dd></div>
+      <div><dt>IP68</dt><dd>rated stainless steel</dd></div>
+    </dl>
+  </section>
+
+  <section class="aperture ap-two" id="aperture2">
+    <div class="ap-pin">
+      <div class="ap-disc"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="Interface in brushed stainless steel, its button, microphone grille and light" decoding="async" loading="lazy"></div>
+      <div class="ap-text dark">
+        <h2>Polished edges. A brushed band. Nothing more.</h2>
+        <p>One button, a microphone grille and a small light. The rest is steel, 7.35 mm wide.</p>
+      </div>
     </div>
-    <figure class="power-media zoom"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="(max-width:1024px) 100vw, 50vw" width="2000" height="1200" alt="Interface in brushed stainless steel with its button, microphone grille and light" loading="lazy" decoding="async"></figure>
   </section>
 
   <section class="finishes" id="finishes">
-    <h2 data-kin>Two finishes. One shape.</h2>
-    <div class="fin-grid">
-      <figure class="rv"><div class="fin-img zoom"><img src="img/side-1280.webp" srcset="img/side-720.webp 720w, img/side-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="Interface in standard stainless steel" loading="lazy" decoding="async"></div><figcaption><b>Stainless steel</b><span>Brushed, with polished edges</span></figcaption></figure>
-      <figure class="rv"><div class="fin-img zoom"><img src="img/dark-1280.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="Interface in the darker brushed finish" loading="lazy" decoding="async"></div><figcaption><b>Darker brushed</b><span>The same steel in a deeper tone</span></figcaption></figure>
+    <div class="fin-head">
+      <h2 data-kin>Two finishes. One shape.</h2>
+      <div class="fin-switch" role="group" aria-label="Choose a finish">
+        <button type="button" data-fin="steel" aria-pressed="true">Stainless steel</button>
+        <button type="button" data-fin="dark" aria-pressed="false">Darker brushed</button>
+      </div>
+    </div>
+    <div class="fin-stage" id="finStage" data-show="steel">
+      <figure data-fin="steel"><img src="img/side-1280.webp" srcset="img/side-720.webp 720w, img/side-1280.webp 1280w" sizes="(max-width:900px) 100vw, 80vw" alt="Interface in standard stainless steel" loading="lazy" decoding="async"></figure>
+      <figure data-fin="dark"><img src="img/dark-1280.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:900px) 100vw, 80vw" alt="Interface in the darker brushed finish" loading="lazy" decoding="async"></figure>
+      <p class="fin-cap" aria-live="polite"><b id="finName">Stainless steel</b><span id="finNote">Brushed, with polished edges</span></p>
     </div>
     <p class="fin-note rv">US sizes 7 to 13. Size and finish are chosen after the campaign through Backer Tools.</p>
   </section>
@@ -190,7 +202,7 @@
     <ol class="how-rows">
       <li class="rv"><figure><img src="img/wear-1280.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="Interface worn on the index finger" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">1</span><h3>Wear</h3><p>On your index finger, button turned toward your thumb.</p></div></li>
       <li class="rv"><figure><img src="img/press-1280.webp" srcset="img/press-720.webp 720w, img/press-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="A thumb pressing the button" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">2</span><h3>Hold and speak</h3><p>Press and hold, say what you need, release to send.</p></div></li>
-      <li class="rv"><figure><img src="img/notes-1280.webp" srcset="img/notes-720.webp 720w, img/notes-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="The NatureOS app answers a question about the last meeting" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">3</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></div></li>
+      <li class="rv"><figure><img src="img/notes-1280.webp" srcset="img/notes-720.webp 720w, img/notes-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="The NatureOS app answers a question about the last meeting" class="pos-left" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">3</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></div></li>
     </ol>
   </section>
 

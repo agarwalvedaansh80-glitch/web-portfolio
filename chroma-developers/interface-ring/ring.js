@@ -139,10 +139,11 @@ export function start() {
   const ghost = m => { const g = m.clone(); g.transparent = true; g.opacity = 0.3; return g; };
   const ghosts = new Map([brushed, polished, inner, glass, emitter, lightDot, module, gold, grilleMat, recess].map(m => [m, ghost(m)]));
 
-  const battMat = new THREE.MeshStandardMaterial({ color: 0x5a6b80, metalness: 0.35, roughness: 0.4, emissive: 0x24384f, emissiveIntensity: 1 });
-  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x8a7442, metalness: 0.7, roughness: 0.4, emissive: 0x2a1f08, emissiveIntensity: 0.8 });
-  const chipMat = new THREE.MeshStandardMaterial({ color: 0x15181c, metalness: 0.4, roughness: 0.35, emissive: 0xff7a45, emissiveIntensity: 0.3 });
-  const partMat = new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.9, roughness: 0.3 });
+  // x-ray parts: graphite and brushed metal with a faint cool glow, nothing toy coloured
+  const battMat = new THREE.MeshStandardMaterial({ color: 0x8d939a, metalness: 0.9, roughness: 0.38, roughnessMap: grain, emissive: 0x6f7b88, emissiveIntensity: 0.28 });
+  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x2b2e33, metalness: 0.6, roughness: 0.45, emissive: 0x4a525c, emissiveIntensity: 0.22 });
+  const chipMat = new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: 0.5, roughness: 0.3, emissive: 0xc9d3dd, emissiveIntensity: 0.12 });
+  const partMat = new THREE.MeshStandardMaterial({ color: 0xc4c9ce, metalness: 1, roughness: 0.28, emissive: 0x8995a2, emissiveIntensity: 0.15 });
 
   // ---------- geometry ----------
   const pivot = new THREE.Group();

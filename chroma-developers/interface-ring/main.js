@@ -39,29 +39,31 @@ function startReveals() {
   els.forEach(el => io.observe(el));
 }
 
-/* opening: every visit. The lit ring rises in a round aperture, the name sets in platinum,
-   then the aperture opens onto the page. About 2.5 s, timed from navigation, any tap skips. */
+/* opening: every visit, timed from its first painted frame so slow phones see all of it.
+   Light sweeps the steel, the name sets in platinum, then the ring photo grows toward the hero ring. */
 let introDone = false;
-const afterIntro = [];
+const afterIntro = [], onReveal = [];
 (function runIntro() {
   const intro = $('#intro');
   const end = () => { introDone = true; afterIntro.splice(0).forEach(f => f()); };
-  if (!intro || !root.classList.contains('intro')) { if (intro) intro.remove(); startReveals(); end(); return; }
+  const reveal = () => { onReveal.splice(0).forEach(f => f()); startReveals(); };
+  if (!intro || !root.classList.contains('intro')) { if (intro) intro.remove(); reveal(); end(); return; }
   const bar = $('#introBar');
-  const DUR = reduce ? 1000 : 1900;
+  const DUR = reduce ? 1000 : 2200;
   let done = false;
   const finish = instant => {
     if (done) return; done = true;
     root.classList.add(instant ? 'intro-skip' : 'intro-out');
-    startReveals();
-    setTimeout(() => { root.classList.remove('intro', 'intro-out', 'intro-skip'); intro.remove(); end(); }, instant ? 0 : 800);
+    reveal();
+    setTimeout(() => { root.classList.remove('intro', 'intro-out', 'intro-skip'); intro.remove(); end(); }, instant ? 0 : 680);
   };
   intro.addEventListener('pointerdown', () => finish(true));
   addEventListener('keydown', () => finish(true), { once: true });
   const tick = now => {
     if (done) return;
-    if (!root.classList.contains('intro')) { finish(true); return; } // the head failsafe already lifted it
-    const k = Math.min(1, now / DUR), e = 1 - Math.pow(1 - k, 3);
+    if (!root.classList.contains('intro')) { finish(true); return; } // the failsafe already lifted it
+    const t0 = window.__op0 || now;
+    const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3);
     bar.style.transform = `scaleX(${e.toFixed(4)})`;
     if (k >= 1) { finish(false); return; }
     requestAnimationFrame(tick);
@@ -69,14 +71,54 @@ const afterIntro = [];
   requestAnimationFrame(tick);
 })();
 
-/* hero ring of photographs: load at once so it is ready when the opening lifts */
-if (!reduce) import('./hero.js').then(m => m.start()).catch(() => root.classList.add('no-hero3d'));
+/* hero ring of photographs: set up the moment the opening has cleared, never during it */
+if (!reduce) afterIntro.push(() => import('./hero.js').then(m => m.start()).catch(() => root.classList.add('no-hero3d')));
 else root.classList.add('no-hero3d');
+if (introDone) afterIntro.splice(0).forEach(f => f());
+
+/* still fan for screens without a GPU: centred between the name and the copy */
+const fitFan = () => {
+  const hero = $('#top'), w = $('.hero-word').getBoundingClientRect(), f = $('.hero-foot').getBoundingClientRect(), h = hero.getBoundingClientRect();
+  const mid = ((w.bottom + f.top) / 2 - h.top) / h.height * 100;
+  hero.style.setProperty('--fanY', mid.toFixed(2) + '%');
+  hero.style.setProperty('--fanH', Math.round(Math.max(70, Math.min(340, (f.top - w.bottom) * 0.62))) + 'px');
+};
+fitFan(); addEventListener('resize', fitFan, { passive: true }); if (document.fonts) document.fonts.ready.then(fitFan);
+
+/* finish switcher */
+const finStage = $('#finStage');
+if (finStage) {
+  const NOTES = { steel: ['Stainless steel', 'Brushed, with polished edges'], dark: ['Darker brushed', 'The same steel in a deeper tone'] };
+  document.querySelectorAll('.fin-switch button').forEach(b => b.addEventListener('click', () => {
+    const f = b.dataset.fin;
+    finStage.dataset.show = f;
+    document.querySelectorAll('.fin-switch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#finName').textContent = NOTES[f][0]; $('#finNote').textContent = NOTES[f][1];
+  }));
+}
+
+/* battery numerals count up once, when the band arrives */
+const counts = $('.counts');
+if (counts && 'IntersectionObserver' in window && !reduce) {
+  const nums = [...counts.querySelectorAll('[data-count]')];
+  nums.forEach(n => { n.textContent = '0'; });
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return; io.disconnect();
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 1500), e = 1 - Math.pow(1 - k, 4);
+      nums.forEach(n => { n.textContent = Math.round(+n.dataset.count * e); });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.35 });
+  io.observe(counts);
+}
 
 /* scroll: nav tone, aperture, photo strip, statement. One rAF per scroll burst, transforms only. */
 const nav = $('#nav');
-const darkEls = ['#stage', '#reserve', '.foot'].map(s => $(s));
-const ap = $('#aperture'), apDisc = $('#apDisc'), apText = $('#apText');
+const darkEls = ['#stage', '#agents', '#battery', '#reserve', '.foot'].map(s => $(s));
+const aps = [...document.querySelectorAll('.aperture')].map(el => ({ el, disc: el.querySelector('.ap-disc'), text: el.querySelector('.ap-text'), darkPhoto: !el.classList.contains('ap-two') }));
 const strip = $('#strip'), track = $('#stripTrack');
 let trackSpan = 0, lastLit = -1, ticking = false;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -90,19 +132,20 @@ function onScroll() {
   ticking = false;
   const y = scrollY, vh = innerHeight;
   nav.classList.toggle('solid', y > 40);
-  // the aperture opens into the photograph
-  const ar = ap.getBoundingClientRect();
-  let apOpen = 0;
-  if (ar.bottom > 0 && ar.top < vh) {
+  // round windows open into the photographs
+  let dark = false;
+  for (const a of aps) {
+    const ar = a.el.getBoundingClientRect();
+    if (ar.bottom <= 0 || ar.top >= vh) continue;
     const p = clamp(-ar.top / Math.max(1, ar.height - vh), 0, 1);
-    apOpen = ease(clamp(p / 0.62, 0, 1));
-    apDisc.style.transform = `scale(${(0.16 + apOpen * 0.84).toFixed(4)})`;
+    const open = ease(clamp(p / 0.62, 0, 1));
+    a.disc.style.transform = `scale(${(0.2 + open * 0.8).toFixed(4)})`;
     const t = clamp((p - 0.42) / 0.25, 0, 1);
-    apText.style.opacity = t.toFixed(3);
-    apText.style.transform = `translate3d(0,${((1 - t) * 24).toFixed(1)}px,0)`;
+    a.text.style.opacity = t.toFixed(3);
+    a.text.style.transform = `translate3d(0,${((1 - t) * 24).toFixed(1)}px,0)`;
+    if (a.darkPhoto && open > 0.6 && ar.top <= 30 && ar.bottom > 30) dark = true;
   }
   // nav turns light over dark surfaces
-  let dark = apOpen > 0.6 && ar.top <= 30 && ar.bottom > 30;
   for (const el of darkEls) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.top <= 30 && r.bottom > 30) dark = true; }
   nav.classList.toggle('on-dark', dark);
   // the strip travels sideways while its section is pinned
@@ -125,7 +168,7 @@ addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimat
 onScroll();
 
 /* marquee only moves while on screen */
-const mq = $('.marquee');
+const mq = $('.names');
 if (mq && 'IntersectionObserver' in window) new IntersectionObserver(es => mq.classList.toggle('live', es[0].isIntersecting)).observe(mq);
 
 /* dot inside ring cursor, desktop only */
