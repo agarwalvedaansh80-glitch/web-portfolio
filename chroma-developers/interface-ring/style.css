@@ -339,8 +339,9 @@ html.go .kin-fade{opacity:1;transform:none}
   .agents-over{max-width:calc(1240px + var(--gut) * 2)}
   .panel-cap{grid-template-columns:1.35fr .65fr}
   .feat-copy h2,.voice-copy h2{max-width:none}
-  .c-tag{font-size:13px;padding:8px 11px}
-  .c-dot{width:10px;height:10px}
+  .c-tag{font-size:14.5px;padding:9px 13px;gap:9px}
+  .c-dot{width:11px;height:11px;margin:-1.5px 0 0 -1.5px}
+  .step .card{max-width:min(720px,calc(var(--rl,9999px) - var(--gut) - 28px))}
 }
 /* touch screens: no live blur, solid surfaces, calmer scroll */
 @media (hover:none),(pointer:coarse){
