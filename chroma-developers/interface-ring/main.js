@@ -6,7 +6,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* layout vars for the still image */
-const setVars = () => applyLayoutVars(sticky, innerWidth, sticky.clientHeight || innerHeight);
+const setVars = () => applyLayoutVars(root, innerWidth, sticky.clientHeight || innerHeight);
 setVars();
 addEventListener('resize', setVars, { passive: true });
 
