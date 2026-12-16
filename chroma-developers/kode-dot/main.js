@@ -31,7 +31,7 @@ if (FINE) {
 /* ---------- nav ---------- */
 const nav = $('#nav');
 const onNav = () => nav.classList.toggle('solid', scrollY > 40);
-addEventListener('scroll', onNav, { passive: true }); onNav();
+onNav();
 
 /* ---------- reveal + counters ---------- */
 /* split section headings into rising words */
@@ -62,7 +62,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   const c = e.target.querySelector && e.target.querySelector('.count');
   if (c && !REDUCED) {
     const to = +c.dataset.to, pre = c.dataset.pre || '', t0 = performance.now(), d = 1400;
-    const tick = t => { const k = clamp((t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); c.textContent = pre + fmt(v); if (k < 1) requestAnimationFrame(tick); };
+    let fr = 0; const tick = t => { const k = clamp((t - t0) / d); if (k >= 1 || (fr++ & 1) === 0) c.textContent = pre + fmt(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 }), { rootMargin: '0px 0px -10% 0px' });
@@ -77,7 +77,7 @@ $$('.cell, .marq').forEach(el => live.observe(el));
 /* product photo parallax (transform only, rAF throttled) */
 const par = $$('[data-par]');
 let parRaf = 0;
-const doPar = () => { parRaf = 0; if (REDUCED) return; const vh = innerHeight; par.forEach(el => { const r = el.parentElement.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; const k = ((r.top + r.height / 2) - vh / 2) / vh; el.style.transform = `translate3d(0,${(k * -(+el.dataset.par)).toFixed(1)}px,0)`; }); };
+const doPar = () => { parRaf = 0; if (REDUCED || !FINE) return; const vh = innerHeight; par.forEach(el => { const r = el.parentElement.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; const k = ((r.top + r.height / 2) - vh / 2) / vh; el.style.transform = `translate3d(0,${(k * -(+el.dataset.par)).toFixed(1)}px,0)`; }); };
 addEventListener('scroll', () => { if (!parRaf) parRaf = requestAnimationFrame(doPar); }, { passive: true }); doPar();
 
 /* gentle 3D tilt on feature cells */
@@ -97,6 +97,7 @@ let booted = root.classList.contains('booted');
 let heroStarted = false;
 const heroGo = () => {
   if (heroStarted) return; heroStarted = true;
+  setTimeout(load3D, 60);
   document.body.classList.add('hero-go');
   $('.p0 .h1').classList.add('go');
   window.dispatchEvent(new Event('kd-hero'));
@@ -110,7 +111,7 @@ if (booted || REDUCED || !boot) {
 } else {
   document.body.style.overflow = 'hidden';
   const bar = $('#bootBar'), pct = $('#bootPct'), logs = $$('#bootLog li');
-  const t0 = performance.now(), MIN = 1700, MAX = 2800;
+  const t0 = performance.now(), MIN = 1600, MAX = 2500;
   let done = false, shown = 0;
   const finish = () => {
     if (done) return; done = true;
@@ -124,7 +125,7 @@ if (booted || REDUCED || !boot) {
   const tick = now => {
     if (done) return;
     const el = now - t0;
-    const loadF = (ready.fonts ? .4 : .15) + (ready.gl ? .6 : 0);
+    const loadF = ready.fonts ? 1 : .6;
     const timeF = clamp(el / MIN);
     const k = Math.min(timeF, loadF + (el > MAX * .8 ? .2 : 0));
     shown = Math.max(shown, Math.min(.99, k));
@@ -135,8 +136,20 @@ if (booted || REDUCED || !boot) {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  boot.addEventListener('pointerdown', finish);
+  setTimeout(finish, MAX);
+  boot.addEventListener('pointerdown', finish, { passive: true });
   addEventListener('keydown', function k() { finish(); removeEventListener('keydown', k); });
+}
+
+/* spec rows switch the product photo */
+{
+  const imgs = $$('.spec-stage img'), rows = $$('.sr');
+  const so = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    rows.forEach(r => r.classList.toggle('act', r === e.target));
+    const k = e.target.dataset.k; imgs.forEach(i => i.classList.toggle('on', i.dataset.k === k));
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  rows.forEach(r => so.observe(r));
 }
 
 /* ---------- scroll story state ---------- */
@@ -148,11 +161,14 @@ const readScroll = () => {
   const r = story.getBoundingClientRect();
   target = clamp(-r.top / Math.max(1, r.height - innerHeight));
 };
-addEventListener('scroll', readScroll, { passive: true });
+let scRaf = 0;
+addEventListener('scroll', () => { if (!scRaf) scRaf = requestAnimationFrame(() => { scRaf = 0; onNav(); readScroll(); }); }, { passive: true });
 addEventListener('resize', readScroll);
 readScroll();
 
 let lastPanelKey = '';
+const setPH = () => { const l = $('#legend'); root.style.setProperty('--panelH', Math.max($('.p0').offsetHeight, $('.p2').offsetHeight + (l ? l.offsetHeight + 20 : 0)) + 40 + 'px'); };
+addEventListener('resize', setPH); if (document.fonts && document.fonts.ready) document.fonts.ready.then(setPH);
 function updatePanels(p) {
   let key = '';
   panels.forEach(el => { const on = p >= +el.dataset.from && p < +el.dataset.to; el.classList.toggle('on', on); if (on) key += '1'; else key += '0'; });
@@ -160,6 +176,7 @@ function updatePanels(p) {
   meterFill.style.transform = `scaleY(${p.toFixed(3)})`;
   meterTxt.textContent = String(Math.round(p * 100)).padStart(2, '0');
   hint.style.opacity = p < .02 ? '1' : '0';
+  if (root.classList.contains('no-gl')) legendEl.classList.toggle('on', p >= .4 && p < .86);
 }
 
 /* callouts: what each layer is */
@@ -209,20 +226,41 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- 3D ---------- */
-function noGL() { document.documentElement.classList.add('no-gl'); legendEl.classList.add('on'); window.dispatchEvent(new Event('kd-ready')); }
-function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+function noGL() { document.documentElement.classList.add('no-gl'); window.dispatchEvent(new Event('kd-ready')); }
+let SOFT_GL = false;
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas'); const g = c.getContext('webgl2') || c.getContext('webgl');
+    if (!g) return false;
+    const ext = g.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? String(g.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    SOFT_GL = /swiftshader|llvmpipe|software|basic render/i.test(name);
+    if (/[?&]gl=force/.test(location.search)) SOFT_GL = false;
+    const lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    return true;
+  } catch (e) { return false; }
+}
 
-if (!hasWebGL()) { noGL(); updatePanels(0); addEventListener('scroll', () => updatePanels(target), { passive: true }); }
-else Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js')]).then(([m, r]) => init(m, r.RoomEnvironment)).catch(() => { noGL(); updatePanels(target); addEventListener('scroll', () => updatePanels(target), { passive: true }); });
+let loaded3D = false;
+function load3D() {
+  if (loaded3D) return; loaded3D = true;
+  if (!hasWebGL() || SOFT_GL) { noGL(); updatePanels(target); addEventListener('scroll', () => updatePanels(target), { passive: true }); return; }
+  import('three').then(m => init(m)).catch(() => { noGL(); updatePanels(target); addEventListener('scroll', () => updatePanels(target), { passive: true }); });
+}
+updatePanels(target);
 
-function init(THREE, RoomEnvironment) {
+async function init(THREE) {
+  let needRender = true;
+  const yieldNow = () => new Promise(r => setTimeout(r, 0));
   const canvas = $('#gl');
   const PHONE = Math.min(screen.width, screen.height) < 600 || (!FINE && innerWidth < 900);
-  const DPR_CAP = PHONE ? 1.5 : 1.75;
+  const LOW = SOFT_GL || PHONE;
+  const DPR_CAP = SOFT_GL ? 1 : PHONE ? 1.5 : 1.75;
+  const DPR_MIN = SOFT_GL ? .6 : 1;
   let dpr = Math.min(devicePixelRatio || 1, DPR_CAP);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !SOFT_GL, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { noGL(); return; }
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -236,14 +274,20 @@ function init(THREE, RoomEnvironment) {
 
   // studio environment (RoomEnvironment gives soft HDR-like reflections, no files)
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture;
-  pmrem.dispose();
+  // small pre-baked studio environment (soft boxes on a dark room), cheap to filter
+  const envC = document.createElement('canvas'); envC.width = 128; envC.height = 64;
+  { const g = envC.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#3a3a3c'); gr.addColorStop(.5, '#141416'); gr.addColorStop(1, '#0a0a0b'); g.fillStyle = gr; g.fillRect(0, 0, 128, 64);
+    g.fillStyle = '#ffffff'; g.fillRect(52, 4, 24, 10); g.fillStyle = '#e8e4dc'; g.fillRect(8, 18, 14, 22); g.fillStyle = '#dfe8ff'; g.fillRect(100, 20, 12, 18); g.fillStyle = '#6b5a4a'; g.fillRect(0, 50, 128, 4); }
+  const envTex = new THREE.CanvasTexture(envC); envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  envTex.dispose(); pmrem.dispose();
+  await yieldNow();
 
   const key = new THREE.DirectionalLight(0xfff6ec, 1.6); key.position.set(5, 8, 10); scene.add(key);
   scene.add(new THREE.HemisphereLight(0xf4f1ea, 0x202022, .35));
-  const fill = new THREE.DirectionalLight(0xd6e4ff, .5); fill.position.set(-6, -2, 8); scene.add(fill);
+  if (!LOW) { const fill = new THREE.DirectionalLight(0xd6e4ff, .5); fill.position.set(-6, -2, 8); scene.add(fill); }
   const rim = new THREE.DirectionalLight(0xffd2b0, 1.6); rim.position.set(-8, 3, -6); scene.add(rim);
-  const rim2 = new THREE.DirectionalLight(0x9fc8ff, 1.2); rim2.position.set(9, 4, -5); scene.add(rim2);
+  if (!LOW) { const rim2 = new THREE.DirectionalLight(0x9fc8ff, 1.2); rim2.position.set(9, 4, -5); scene.add(rim2); }
   const screenLight = new THREE.PointLight(0xbfe8ff, 0, 7, 2); scene.add(screenLight);
 
   /* --- helpers --- */
@@ -255,8 +299,8 @@ function init(THREE, RoomEnvironment) {
   const W = 4.3, H = 7.3;
   const SCR_W = 3.3, SCR_H = SCR_W * 502 / 410, SCR_Y = H / 2 - .5 - SCR_H / 2;
 
-  const mShell = PHONE ? new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: .62, metalness: 0 }) : new THREE.MeshPhysicalMaterial({ color: 0xe9e4d8, roughness: .6, metalness: 0, clearcoat: .25, clearcoatRoughness: .5, sheen: .3, sheenRoughness: .8, sheenColor: 0xffffff });
-  const mFront = PHONE ? new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: .58, metalness: 0 }) : new THREE.MeshPhysicalMaterial({ color: 0xeeeae0, roughness: .56, metalness: 0, clearcoat: .3, clearcoatRoughness: .45 });
+  const mShell = LOW ? new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: .62, metalness: 0 }) : new THREE.MeshPhysicalMaterial({ color: 0xe9e4d8, roughness: .6, metalness: 0, clearcoat: .25, clearcoatRoughness: .5 });
+  const mFront = LOW ? new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: .58, metalness: 0 }) : new THREE.MeshPhysicalMaterial({ color: 0xeeeae0, roughness: .56, metalness: 0, clearcoat: .3, clearcoatRoughness: .45 });
   const mBlack = new THREE.MeshStandardMaterial({ color: 0x111214, roughness: .45, metalness: .05 });
   const mGlassBlack = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
   const mBlue = new THREE.MeshStandardMaterial({ color: 0x1f8ed8, roughness: .35, metalness: 0 });
@@ -388,6 +432,7 @@ function init(THREE, RoomEnvironment) {
     [back, new THREE.Vector3(-W / 2 + .02, 1.2, .2)],
   ];
 
+  await yieldNow();
   /* --- screen drawing (KodeOS style launcher) --- */
   const ACC = '#ff7a1a';
   const APPS = ['IR', 'NFC', 'RFID', 'GPIO', 'IMU', 'MIC', 'APPS', 'SD', 'SET'];
@@ -487,7 +532,7 @@ function init(THREE, RoomEnvironment) {
     camera.updateProjectionMatrix();
     setNumbers(); measured = false;
   };
-  addEventListener('resize', () => { resize(); readScroll(); renderOnce(); });
+  addEventListener('resize', () => { resize(); readScroll(); needRender = true; renderOnce(); });
 
   /* --- pose from progress --- */
   let cur = REDUCED ? 0 : target;
@@ -584,7 +629,7 @@ function init(THREE, RoomEnvironment) {
 
   /* --- loop with pause, adaptive quality --- */
   let running = false, visible = true, raf = 0, last = performance.now(), lastDraw = -1, frames = 0, slow = 0, timeAcc = 0;
-  let lastPower = -1;
+  let lastPower = -1, lastFade = '', lastKey = '';
   function frame(now) {
     raf = 0;
     if (!running) return;
@@ -595,14 +640,23 @@ function init(THREE, RoomEnvironment) {
     ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 4)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 4));
     if (introOn && introT < 1) introT = Math.min(1, introT + dt / 1.5);
     if (!drag.on) { drag.yaw += drag.v; drag.v *= Math.exp(-dt * 6); drag.yaw *= Math.exp(-dt * 1.6); }
+    const moving = Math.abs(target - cur) > 1e-5 || Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > 1e-4 || (introOn && introT < 1) || drag.on || Math.abs(drag.yaw) > 1e-4 || needRender;
     const { power, ex } = pose(cur);
-    if (now - lastDraw > (launch.open ? 33 : 66) || Math.abs(power - lastPower) > .02) { drawScreen(power, timeAcc); lastDraw = now; lastPower = power; }
-    renderer.render(scene, camera);
-    placeCallouts(ex > .8);
+    const userOn = performance.now() - launch.user < 7000;
+    const sel = userOn ? launch.sel : Math.floor(timeAcc / 1.1) % 9;
+    const key = `${Math.round(power * 50)}|${sel}|${userOn && launch.open}|${new Date().getMinutes()}`;
+    let drew = false;
+    if (key !== lastKey || (userOn && launch.open && now - lastDraw > 40)) { drawScreen(power, timeAcc); lastDraw = now; lastKey = key; drew = true; }
+    if (moving || drew) {
+      renderer.render(scene, camera);
+      if (moving) placeCallouts(ex > .8);
+      needRender = false;
+      frames++; if (dt > 1 / 40) slow++;
+    }
     updatePanels(cur);
-    // adaptive quality: step pixel ratio down if frames are slow
-    frames++; if (dt > 1 / 40) slow++;
-    if (frames >= 90) { if (slow > 30 && dpr > 1) { dpr = Math.max(1, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); } frames = 0; slow = 0; }
+    { const rb = story.getBoundingClientRect().bottom; const u = clamp((vh - rb) / (vh * .35)); const o = (1 - u).toFixed(3); if (o !== lastFade) { canvas.style.opacity = o; lastFade = o; } }
+    // adaptive quality: step pixel ratio down if rendered frames are slow
+    if (frames >= 60) { if (slow > 20 && dpr > DPR_MIN) { dpr = Math.max(DPR_MIN, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); needRender = true; } frames = 0; slow = 0; }
     raf = requestAnimationFrame(frame);
   }
   const start = () => { if (running || REDUCED || !visible || document.hidden || lost) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
@@ -629,8 +683,26 @@ function init(THREE, RoomEnvironment) {
   canvas.addEventListener('webglcontextrestored', () => { location.reload(); }, false);
 
   resize();
+  await yieldNow();
+  drawScreen(0, 0);
+  // compile one shader program per task so no single task blocks for long
+  try {
+    const meshes = []; scene.traverse(o => { if (o.isMesh) meshes.push([o, o.visible]); });
+    const mats = [...new Set(meshes.flatMap(([o]) => Array.isArray(o.material) ? o.material : [o.material]))];
+    for (const m of mats) {
+      meshes.forEach(([o]) => { o.visible = (Array.isArray(o.material) ? o.material.includes(m) : o.material === m); });
+      renderer.compile(scene, camera);
+      await yieldNow();
+      if (lost) return;
+    }
+    meshes.forEach(([o, v]) => { o.visible = v; });
+  } catch (e) {}
+  if (lost) return;
+  await yieldNow();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastDraw = -1; measured = false; resize(); renderOnce(); });
   renderOnce();
+  canvas.classList.add('ready');
+  document.documentElement.classList.add('gl-on');
   window.dispatchEvent(new Event('kd-ready'));
   start();
 }
