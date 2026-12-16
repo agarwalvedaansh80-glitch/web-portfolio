@@ -208,13 +208,16 @@ h2.rv.in{transform:none}
 .wlist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(44px,4vw,64px) clamp(22px,2.4vw,36px)}
 .wlist>.wc{grid-column:span 2}
 .wlist>.wc.lg h3{font-size:clamp(30px,2.8vw,42px)}
+.wlist>.wc.pr .ph{flex:1 1 auto;aspect-ratio:auto;min-height:200px}
+.wlist>.wc.pr .ph img{object-position:0% 50%}
 .wlist>.wc.fw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,4vw,72px);padding:clamp(32px,3.4vw,52px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .wc.fw .bd{gap:14px}
 .wc.fw .n{font-size:24px;color:var(--gold)}
 .wc.fw h3{font-size:clamp(40px,4.8vw,76px);line-height:.98;letter-spacing:-.01em}
 .wc.fw p{font-size:15.5px;max-width:40ch}
 @media(min-width:700px) and (max-width:1199px){
-  .filters{gap:0 26px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--pad)*-1);padding-right:var(--pad);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .filters{gap:0 22px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--pad)*-1);padding-right:var(--pad);-webkit-mask-image:none;mask-image:none}
+  .filters.ovf{-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
   .filters::-webkit-scrollbar{display:none}
   .filters .chip{flex:none;white-space:nowrap}
 }
@@ -701,10 +704,13 @@ const lio=RM?null:new IntersectionObserver(es=>{es.forEach(x=>ratio.set(x.target
   let best=null,bv=.35;ratio.forEach((v,c)=>{if(v>bv){bv=v;best=c}});ratio.forEach((v,c)=>c.classList.toggle('on',c===best))},{threshold:[0,.2,.35,.5,.7,.9,1]});
 function moreLabel(){wm.innerHTML=open?'Show fewer':`Show all ${total} sites <span class="ar" aria-hidden="true"></span>`;wm.setAttribute('aria-expanded',open)}
 // editorial rhythm: rows of three, a wide pair, one full width feature, the mirrored pair; short final rows widen so no slot is left empty
-function layout(){const v=[...wl.children].filter(c=>!c.hidden),cols=innerWidth>=1000?3:innerWidth>=700?2:1;
+function fit(){fl.classList.toggle('ovf',fl.scrollWidth>fl.clientWidth+1)}
+function layout(){fit();const v=[...wl.children].filter(c=>!c.hidden),cols=innerWidth>=1000?3:innerWidth>=700?2:1;
   const RW=cols===3?[[2,2,2],[4,2],[6],[2,4]]:[[1,1],[1,1],[2]],sp=[];
-  if(cols>1){let i=0,ri=0;while(i<v.length){let row=RW[ri++%RW.length];const left=v.length-i;if(left<row.length)row=cols===3?(left===1?[6]:[4,2]):[2];sp.push(...row);i+=row.length}}
+  const rowOf=[];if(cols>1){let i=0,ri=0;while(i<v.length){let row=RW[ri++%RW.length];const left=v.length-i;if(left<row.length)row=cols===3?(left===1?[6]:[4,2]):[2];row.forEach(()=>rowOf.push(row));sp.push(...row);i+=row.length}}
   v.forEach((c,j)=>{const s=sp[j],full=cols===1?j%5===4:s===cols*(cols===3?2:1),lg=cols===3&&s===4;
+    // the normal card beside a wide one stretches its image so both captions end on the same line
+    c.classList.toggle('pr',cols===3&&s===2&&rowOf[j].includes(4));
     c.style.gridColumn=cols===1?'':(full?'1 / -1':'span '+s);c.classList.toggle('fw',full);c.classList.toggle('lg',lg);
     const im=c.querySelector('img');im.dataset.sizes=full?'(max-width:699px) 92vw, 58vw':lg?'(max-width:999px) 92vw, 62vw':'(max-width:999px) 46vw, 30vw';if(im.getAttribute('srcset'))im.sizes=im.dataset.sizes})}
 function render(){
@@ -745,6 +751,7 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){let tp=null,tx=0
     if(!tq){tq=true;requestAnimationFrame(()=>{tq=false;if(tp)tp.style.transform=`rotateX(${(-ty*4).toFixed(2)}deg) rotateY(${(tx*5).toFixed(2)}deg) scale(1.012)`})}});
   wb.addEventListener('pointerout',e=>{if(tp&&!tp.closest('.wc').contains(e.relatedTarget)){tp.style.transform='';tp=null}})}
 render();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('load',fit);
 // once the page is idle, fetch and decode the cards on show in order, so the first scroll into the work does not wait on images
 addEventListener('load',()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,600));idle(()=>{
   const q=[...wb.querySelectorAll('.wc:not([hidden]) .ph')].filter(p=>!p.querySelector('img').getAttribute('src'));
