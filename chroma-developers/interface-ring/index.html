@@ -1,76 +1,89 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Interface by Rolling Square | Your AI agents on your finger</title>
 <meta name="description" content="Interface, the AI smart ring from Rolling Square: 24/7 health and sleep tracking, voice AI agents, ideas and meetings recorded, 7 day battery, IP68. Website by Eclipticursor.">
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#0c0d0f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/open-ring.webp">
 <link rel="stylesheet" href="style.css">
-<script>try{if(!sessionStorage.getItem("ir-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},Math.max(0,2400-performance.now()))}}catch(e){}</script>
+<script>/* the opening plays on every visit and can never outstay 2.9 s */setTimeout(function(){document.documentElement.classList.remove("intro")},Math.max(0,2900-performance.now()));</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
 <div class="opening" id="intro" role="presentation">
-  <div class="op-photo"><img src="img/open-ring.webp" width="520" height="390" alt="" decoding="async" fetchpriority="high"><i class="op-sweep"></i></div>
-  <p class="op-word">Interface</p>
-  <div class="op-bar"><i id="introBar"></i></div>
-  <p class="op-pct"><span id="introPct">0</span></p>
-  <p class="intro-skip">Tap to skip</p>
+  <div class="op-aperture" id="opAperture"><img src="img/open-ring.webp" width="520" height="390" alt="" decoding="async"><i class="op-sweep"></i></div>
+  <p class="op-word" id="opWord" aria-label="Interface"><span>I</span><span>n</span><span>t</span><span>e</span><span>r</span><span>f</span><span>a</span><span>c</span><span>e</span></p>
+  <div class="op-line"><i id="introBar"></i></div>
+  <p class="op-skip">Tap to skip</p>
 </div>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Interface, back to top"><span class="brand-ring"></span><span>Interface</span><small>Rolling Square</small></a>
+  <a class="brand" href="#top" aria-label="Interface, back to top">Interface<small>by Rolling Square</small></a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#health">Health</a><a href="#voice">Voice</a><a href="#agents">Agents</a><a href="#specs">Specs</a>
+    <a href="#inside">Inside</a><a href="#health">Health</a><a href="#voice">Voice</a><a href="#agents">Agents</a><a href="#specs">Specifications</a>
   </nav>
-  <a class="btn btn-pill" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back it<span class="arr">&#8599;</span></a>
+  <a class="btn btn-line" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back it</a>
 </header>
 
 <main>
   <section class="hero" id="top">
-    <div class="hero-media" id="heroMedia"><img id="heroImg" width="1280" height="960" src="img/hero-1280.webp" srcset="img/hero-720.webp 720w, img/hero-1280.webp 1280w" sizes="100vw" alt="A man speaks into the Interface ring on his index finger, its recording light on" decoding="async" fetchpriority="high"><i class="sweep" aria-hidden="true"></i></div>
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="hero-top">
-      <p class="eyebrow kin-fade">Rolling Square <span>/</span> Interface</p>
-      <h1 class="kin-lines" aria-label="Your AI agents on your finger."><span class="ln"><span>Your AI agents</span></span><span class="ln"><span>on your finger.</span></span></h1>
+    <h1 class="hero-word" aria-label="Interface"><span class="hw" aria-hidden="true"><span>I</span><span>n</span><span>t</span><span>e</span><span>r</span><span>f</span><span>a</span><span>c</span><span>e</span></span></h1>
+    <canvas id="heroGL" aria-hidden="true"></canvas>
+    <div class="hero-still" id="heroStill" aria-hidden="true">
+      <img src="img/side-720.webp" alt=""><img src="img/button-720.webp" alt=""><img src="img/sensor-720.webp" alt=""><img src="img/dark-720.webp" alt=""><img src="img/grille-720.webp" alt="">
     </div>
-    <div class="hero-bottom">
-      <p class="lede kin-fade">A stainless steel ring that listens only when you ask, tracks your health while you sleep, and checks with you before it acts.</p>
-      <div class="cta-row kin-fade">
-        <a class="btn btn-solid" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back it on Kickstarter<span class="arr">&#8599;</span></a>
-        <a class="btn btn-ghost" href="#say">Discover</a>
+    <div class="hero-foot">
+      <div class="hero-claim">
+        <p class="claim kin-fade">Your AI agents on your finger.</p>
+        <p class="lede kin-fade">A ring of brushed stainless steel that listens only when you ask, follows your health through the night, and checks with you before it acts.</p>
       </div>
-      <dl class="tally kin-fade">
-        <div><dt>Pledged</dt><dd>$1,177,217</dd></div>
-        <div><dt>Backers</dt><dd>6,350</dd></div>
-        <div><dt>Goal</dt><dd>$20,000</dd></div>
-      </dl>
-      <p class="tally-note kin-fade">Kickstarter, 10 November to 20 December 2026. Figures as of 16 December 2026.</p>
+      <div class="hero-act kin-fade">
+        <a class="btn btn-solid" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back it on Kickstarter</a>
+        <p class="tally"><b>$1,177,217</b> pledged by <b>6,350</b> backers on a $20,000 goal, as of 16 December 2026.</p>
+      </div>
     </div>
+    <p class="drag-hint" aria-hidden="true">Drag to turn the ring</p>
   </section>
 
   <section class="say" id="say">
     <p class="say-text" data-say>Hold the button. Say it. Let go. The idea is saved, the meeting is summarized, your agent gets to work, and the ring goes quietly back to watching your heart.</p>
   </section>
 
-  <section class="panel">
-    <figure class="panel-media"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="Interface in brushed stainless steel, its button, microphone grille and light on the outer band and its name engraved inside" decoding="async" loading="lazy"></figure>
-    <div class="panel-cap">
-      <h2 data-kin>One button.<br>Every request.</h2>
-      <p class="rv">Press and hold, speak, release to send. Worn on the index finger with the button turned toward your thumb, so it works without looking.</p>
+  <section class="aperture" id="aperture">
+    <div class="ap-pin">
+      <div class="ap-disc" id="apDisc"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></div>
+      <div class="ap-text" id="apText">
+        <h2>It listens only when you ask.</h2>
+        <p>Press and hold the button, speak, release. Nothing is recorded until you do, and a small light shows whenever it is.</p>
+      </div>
     </div>
   </section>
 
-  <section class="duo">
-    <figure class="duo-a rv"><img src="img/thumb-1280.webp" srcset="img/thumb-720.webp 720w, img/thumb-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="A thumb resting on the Interface button" decoding="async" loading="lazy"></figure>
-    <figure class="duo-b rv" style="--d:.1s"><img src="img/grille-1280.webp" srcset="img/grille-720.webp 720w, img/grille-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="The microphone grille and recording light on the outer band" decoding="async" loading="lazy"><figcaption>Microphone grille and recording light</figcaption></figure>
+  <section class="strip" id="strip">
+    <div class="strip-pin">
+      <div class="strip-head">
+        <h2 data-kin>Every detail, up close.</h2>
+        <p>Real photographs of Interface, from the brushed band to the sensor that sits against your skin.</p>
+      </div>
+      <div class="strip-track" id="stripTrack">
+        <figure><img src="img/button-720.webp" srcset="img/button-720.webp 720w, img/button-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="The pill shaped button on the brushed band" loading="lazy" decoding="async"><figcaption>One button, turned toward your thumb</figcaption></figure>
+        <figure><img src="img/grille-720.webp" srcset="img/grille-720.webp 720w, img/grille-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Microphone grille and recording light" loading="lazy" decoding="async"><figcaption>Microphone and recording light</figcaption></figure>
+        <figure><img src="img/sensor-720.webp" srcset="img/sensor-720.webp 720w, img/sensor-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Optical sensor and charging contacts inside the ring" loading="lazy" decoding="async"><figcaption>Optical sensor and charging contacts</figcaption></figure>
+        <figure><img src="img/thumb-720.webp" srcset="img/thumb-720.webp 720w, img/thumb-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="A thumb resting on the button" loading="lazy" decoding="async"><figcaption>Pressed without looking</figcaption></figure>
+        <figure><img src="img/engraved-720.webp" srcset="img/engraved-720.webp 720w, img/engraved-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="The name engraved inside the band" loading="lazy" decoding="async"><figcaption>Engraved inside the band</figcaption></figure>
+        <figure><img src="img/dark-720.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="The darker brushed finish on a wooden table" loading="lazy" decoding="async"><figcaption>Darker brushed finish</figcaption></figure>
+        <figure><img src="img/wear-720.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Interface worn on the index finger" loading="lazy" decoding="async"><figcaption>Worn on the index finger</figcaption></figure>
+        <figure><img src="img/coffee-720.webp" srcset="img/coffee-720.webp 720w, img/coffee-1280.webp 1280w" sizes="(max-width:700px) 72vw, 30vw" alt="Interface worn while pouring coffee" loading="lazy" decoding="async"><figcaption>Through an ordinary morning</figcaption></figure>
+      </div>
+    </div>
   </section>
 
   <section class="stage" id="stage">
@@ -78,19 +91,16 @@
       <img class="fallback" id="fallback" src="img/ring-still.webp" width="1200" height="1200" alt="Interface ring in brushed stainless steel" decoding="async" loading="lazy">
       <canvas id="gl" aria-hidden="true"></canvas>
       <div class="labels" id="labels" aria-hidden="true"></div>
-      <div class="hud" aria-hidden="true"><span id="hudStep">00</span><i><b id="hudBar"></b></i><span>03</span></div>
+      <div class="hud" aria-hidden="true"><i><b id="hudBar"></b></i><span id="hudStep">00</span></div>
     </div>
-
     <div class="step" data-step="0" id="inside">
       <div class="step-inner card">
-        <p class="kicker">00 <span>Up close</span></p>
         <h2>Brushed steel. Nothing to explain.</h2>
         <p>Polished edges, a single button and a band 7.35 mm wide. Everything clever sits on the inside.</p>
       </div>
     </div>
     <div class="step" data-step="1">
       <div class="step-inner card">
-        <p class="kicker">01 <span>Underneath</span></p>
         <h2>The quiet side does the watching.</h2>
         <p>An optical sensor reads heart rate, heart rate variability and blood oxygen. A temperature sensor follows your skin. An accelerometer keeps count of activity and sleep, day and night.</p>
         <ol class="legend" aria-hidden="true"><li><b>1</b>Optical sensor</li><li><b>2</b>Temperature sensor</li><li><b>3</b>Accelerometer</li></ol>
@@ -98,7 +108,6 @@
     </div>
     <div class="step" data-step="2">
       <div class="step-inner card">
-        <p class="kicker">02 <span>Inside</span></p>
         <h2>One button. Everything behind it.</h2>
         <p>A microphone, with a small light that shows when it is recording. A vibration motor for quiet replies. An 18.5 mAh battery curved into the band.</p>
         <ol class="legend" aria-hidden="true"><li><b>1</b>Microphone and light</li><li><b>2</b>Button</li><li><b>3</b>Battery, 18.5 mAh</li><li><b>4</b>Vibration motor</li></ol>
@@ -106,54 +115,49 @@
     </div>
     <div class="step" data-step="3">
       <div class="step-inner card">
-        <p class="kicker">03 <span>Endurance</span></p>
         <h2>Seven days. Then a short rest.</h2>
         <p>Up to one week per charge, or up to 13 hours of continuous recording. The charging case holds up to 10 more full charges.</p>
       </div>
     </div>
   </section>
 
-  <section class="sec feat" id="health">
-    <figure class="feat-media rv"><img src="img/sensor-1280.webp" srcset="img/sensor-720.webp 720w, img/sensor-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 50vw" alt="The optical sensor and charging contacts on the inside of the ring" decoding="async" loading="lazy"></figure>
-    <div class="feat-copy">
-      <p class="kicker rv">04 <span>Health</span></p>
+  <section class="feature" id="health">
+    <figure class="feature-media zoom"><img src="img/sensor-1280.webp" srcset="img/sensor-720.webp 720w, img/sensor-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 46vw" width="1280" height="960" alt="The optical sensor inside the ring" loading="lazy" decoding="async"></figure>
+    <div class="feature-copy">
       <h2 data-kin>It notices what you never mention.</h2>
-      <p class="rv">24/7 health and sleep tracking from a ring you forget you are wearing. No screen asking for attention. Just the numbers, waiting for when you want them.</p>
+      <p class="rv">24/7 health and sleep tracking from a ring you forget you are wearing. No screen asking for attention, only the numbers, waiting for when you want them.</p>
       <ul class="rows">
         <li class="rv"><b>Heart rate</b><span>Optical sensor</span></li>
         <li class="rv"><b>Heart rate variability</b><span>Optical sensor</span></li>
         <li class="rv"><b>Blood oxygen</b><span>Optical sensor</span></li>
         <li class="rv"><b>Skin temperature</b><span>Temperature sensor</span></li>
-        <li class="rv"><b>Activity</b><span>Accelerometer</span></li>
-        <li class="rv"><b>Sleep</b><span>All night</span></li>
+        <li class="rv"><b>Activity and sleep</b><span>Accelerometer</span></li>
       </ul>
     </div>
   </section>
 
-  <section class="sec voice" id="voice">
-    <div class="voice-copy">
-      <p class="kicker rv">05 <span>Voice notes</span></p>
+  <section class="feature flip" id="voice">
+    <figure class="feature-media zoom"><img src="img/app-1200.webp" srcset="img/app-1200.webp 1200w, img/app-1472.webp 1472w" sizes="(max-width:1024px) 100vw, 46vw" width="1472" height="1186" alt="A woman speaks to her ring beside the Interface app on a phone" loading="lazy" decoding="async"></figure>
+    <div class="feature-copy">
       <h2 data-kin>Say it once. Keep it for good.</h2>
       <ul class="ticks">
         <li class="rv">Meetings of up to two hours become a transcript with speaker identification and a summary of decisions and next steps.</li>
-        <li class="rv" style="--d:.06s">Dictation places your words straight at the cursor.</li>
-        <li class="rv" style="--d:.12s">A small light stays on while it records, so no one has to guess.</li>
+        <li class="rv">Dictation places your words straight at the cursor.</li>
+        <li class="rv">A small light stays on while it records, so no one has to guess.</li>
       </ul>
     </div>
-    <figure class="voice-media rv"><img src="img/notes-1280.webp" srcset="img/notes-720.webp 720w, img/notes-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 58vw" alt="A man asks his ring about the last meeting and NatureOS answers on screen" decoding="async" loading="lazy"></figure>
   </section>
 
   <section class="agents" id="agents">
-    <figure class="agents-media"><img src="img/lifestyle-1200.webp" srcset="img/lifestyle-1200.webp 1200w, img/lifestyle-2000.webp 2000w" sizes="100vw" width="2000" height="1200" alt="A woman speaks quietly into the ring on her hand" decoding="async" loading="lazy"></figure>
-    <div class="agents-over">
-      <p class="kicker">06 <span>AI agents</span></p>
+    <div class="agents-head">
       <h2 data-kin>Choose who answers. Decide what they touch.</h2>
       <p class="rv">Pick an agent and speak to it from your finger. You choose which apps each one may use, and anything consequential waits for your approval. On Mac and Windows, agents can click through apps for you.</p>
     </div>
-    <div class="marquee" aria-label="Agents named by Rolling Square">
-      <div class="marquee-track">
+    <figure class="agents-media zoom"><img src="img/agents-1200.webp" srcset="img/agents-1200.webp 1200w, img/agents-1664.webp 1664w" sizes="(max-width:1300px) 100vw, 1240px" width="1664" height="1126" alt="The Interface voice mark surrounded by the agents it can reach" loading="lazy" decoding="async"></figure>
+    <div class="marquee" aria-label="Agents named by Rolling Square: Claude, ChatGPT, Codex, Grok, Poke, Instinct, tinyNature">
+      <div class="marquee-track" aria-hidden="true">
         <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span>
-        <span aria-hidden="true">Claude</span><span aria-hidden="true">ChatGPT</span><span aria-hidden="true">Codex</span><span aria-hidden="true">Grok</span><span aria-hidden="true">Poke</span><span aria-hidden="true">Instinct</span><span aria-hidden="true">tinyNature</span>
+        <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span>
       </div>
     </div>
     <p class="agents-note rv">Answers return through your earbuds, headphones, phone speaker or lock screen, with a touch of haptic feedback on the ring.</p>
@@ -161,73 +165,67 @@
 
   <section class="power" id="battery">
     <div class="power-copy">
-      <p class="kicker rv">Battery <span>and build</span></p>
-      <div class="power-big rv"><span class="pnum">7</span><span class="punit">days<br>per charge</span></div>
+      <p class="power-big rv"><span class="pnum">7</span><span class="punit">days on<br>one charge</span></p>
       <dl class="stats">
-        <div class="rv"><dt>13 h</dt><dd>continuous recording</dd></div>
-        <div class="rv" style="--d:.06s"><dt>10</dt><dd>extra full charges in the case</dd></div>
-        <div class="rv" style="--d:.12s"><dt>75 min</dt><dd>to 80 percent, about</dd></div>
-        <div class="rv" style="--d:.18s"><dt>IP68</dt><dd>rated, brushed stainless steel</dd></div>
+        <div class="rv"><dt>13 hours</dt><dd>of continuous recording</dd></div>
+        <div class="rv"><dt>10 charges</dt><dd>more, carried in the case</dd></div>
+        <div class="rv"><dt>75 minutes</dt><dd>to about 80 percent</dd></div>
+        <div class="rv"><dt>IP68</dt><dd>rated stainless steel</dd></div>
       </dl>
     </div>
-    <figure class="power-media"><img src="img/coffee-1280.webp" srcset="img/coffee-720.webp 720w, img/coffee-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 50vw" width="1280" height="960" alt="Interface worn while pouring coffee at a cafe table" decoding="async" loading="lazy"></figure>
+    <figure class="power-media zoom"><img src="img/product-1200.webp" srcset="img/product-1200.webp 1200w, img/product-2000.webp 2000w" sizes="(max-width:1024px) 100vw, 50vw" width="2000" height="1200" alt="Interface in brushed stainless steel with its button, microphone grille and light" loading="lazy" decoding="async"></figure>
   </section>
 
-  <section class="sec finishes" id="finishes">
-    <p class="kicker rv">07 <span>Finishes</span></p>
+  <section class="finishes" id="finishes">
     <h2 data-kin>Two finishes. One shape.</h2>
     <div class="fin-grid">
-      <figure class="rv"><img src="img/side-1280.webp" srcset="img/side-720.webp 720w, img/side-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="Interface in standard stainless steel, seen from the side" decoding="async" loading="lazy"><figcaption><b>Standard stainless steel</b><span>Brushed, polished edges</span></figcaption></figure>
-      <figure class="rv" style="--d:.1s"><img src="img/dark-1280.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="Interface in the darker brushed finish on a wooden table" decoding="async" loading="lazy"><figcaption><b>Darker brushed</b><span>Same steel, deeper tone</span></figcaption></figure>
+      <figure class="rv"><div class="fin-img zoom"><img src="img/side-1280.webp" srcset="img/side-720.webp 720w, img/side-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="Interface in standard stainless steel" loading="lazy" decoding="async"></div><figcaption><b>Stainless steel</b><span>Brushed, with polished edges</span></figcaption></figure>
+      <figure class="rv"><div class="fin-img zoom"><img src="img/dark-1280.webp" srcset="img/dark-720.webp 720w, img/dark-1280.webp 1280w" sizes="(max-width:900px) 100vw, 50vw" alt="Interface in the darker brushed finish" loading="lazy" decoding="async"></div><figcaption><b>Darker brushed</b><span>The same steel in a deeper tone</span></figcaption></figure>
     </div>
     <p class="fin-note rv">US sizes 7 to 13. Size and finish are chosen after the campaign through Backer Tools.</p>
   </section>
 
-  <section class="sec how" id="how">
-    <p class="kicker rv">08 <span>How it works</span></p>
+  <section class="how" id="how">
     <h2 data-kin>Three moves. No screen.</h2>
     <ol class="how-rows">
-      <li class="rv" style="--d:.06s"><figure><img src="img/wear-1280.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="Interface worn on the index finger" decoding="async" loading="lazy"></figure><div class="how-text"><span class="how-n">01</span><h3>Wear</h3><p>On your index finger, button turned toward your thumb.</p></div></li>
-      <li class="rv" style="--d:.12s"><figure><img src="img/press-1280.webp" srcset="img/press-720.webp 720w, img/press-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="A thumb pressing the button on the ring" decoding="async" loading="lazy"></figure><div class="how-text"><span class="how-n">02</span><h3>Hold and speak</h3><p>Press and hold, say what you need, release to send.</p></div></li>
-      <li class="rv" style="--d:.18s"><figure><img src="img/engraved-1280.webp" srcset="img/engraved-720.webp 720w, img/engraved-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 33vw" alt="Interface ring with its name engraved inside the band" decoding="async" loading="lazy"></figure><div class="how-text"><span class="how-n">03</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></div></li>
+      <li class="rv"><figure><img src="img/wear-1280.webp" srcset="img/wear-720.webp 720w, img/wear-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="Interface worn on the index finger" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">1</span><h3>Wear</h3><p>On your index finger, button turned toward your thumb.</p></div></li>
+      <li class="rv"><figure><img src="img/press-1280.webp" srcset="img/press-720.webp 720w, img/press-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="A thumb pressing the button" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">2</span><h3>Hold and speak</h3><p>Press and hold, say what you need, release to send.</p></div></li>
+      <li class="rv"><figure><img src="img/notes-1280.webp" srcset="img/notes-720.webp 720w, img/notes-1280.webp 1280w" sizes="(max-width:1024px) 100vw, 40vw" alt="The NatureOS app answers a question about the last meeting" loading="lazy" decoding="async"></figure><div class="how-text"><span class="how-n">3</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></div></li>
     </ol>
   </section>
 
-  <section class="sec specs" id="specs">
-    <p class="kicker rv">09 <span>Specifications</span></p>
-    <h2 data-kin>The details.</h2>
+  <section class="specs" id="specs">
+    <h2 data-kin>Specifications</h2>
     <dl class="spec-list">
-      <div class="rv"><dt>Material</dt><dd>Brushed stainless steel, polished edges</dd></div>
-      <div class="rv"><dt>Finishes</dt><dd>Standard stainless steel, darker brushed</dd></div>
-      <div class="rv"><dt>Band width</dt><dd>7.35 mm</dd></div>
-      <div class="rv"><dt>Sizes</dt><dd>US 7 to 13</dd></div>
-      <div class="rv"><dt>Sensors</dt><dd>Optical, temperature, accelerometer</dd></div>
-      <div class="rv"><dt>Voice</dt><dd>Microphone, recording light, one button</dd></div>
-      <div class="rv"><dt>Feedback</dt><dd>Vibration motor</dd></div>
-      <div class="rv"><dt>Battery</dt><dd>18.5 mAh, up to one week</dd></div>
-      <div class="rv"><dt>Recording</dt><dd>Up to 13 hours continuous</dd></div>
-      <div class="rv"><dt>Charging case</dt><dd>Up to 10 more full charges</dd></div>
-      <div class="rv"><dt>Connection</dt><dd>Bluetooth Low Energy</dd></div>
-      <div class="rv"><dt>Works with</dt><dd>iPhone, Android, Mac, Windows</dd></div>
-      <div class="rv"><dt>Rating</dt><dd>IP68</dd></div>
+      <div><dt>Material</dt><dd>Brushed stainless steel, polished edges</dd></div>
+      <div><dt>Finishes</dt><dd>Stainless steel, darker brushed</dd></div>
+      <div><dt>Band width</dt><dd>7.35 mm</dd></div>
+      <div><dt>Sizes</dt><dd>US 7 to 13</dd></div>
+      <div><dt>Sensors</dt><dd>Optical, temperature, accelerometer</dd></div>
+      <div><dt>Voice</dt><dd>Microphone, recording light, one button</dd></div>
+      <div><dt>Feedback</dt><dd>Vibration motor</dd></div>
+      <div><dt>Battery</dt><dd>18.5 mAh, up to one week</dd></div>
+      <div><dt>Recording</dt><dd>Up to 13 hours continuous</dd></div>
+      <div><dt>Charging case</dt><dd>Up to 10 more full charges</dd></div>
+      <div><dt>Connection</dt><dd>Bluetooth Low Energy</dd></div>
+      <div><dt>Works with</dt><dd>iPhone, Android, Mac, Windows</dd></div>
+      <div><dt>Rating</dt><dd>IP68</dd></div>
     </dl>
   </section>
 
-  <section class="sec reserve" id="reserve">
-    <div class="reserve-ring" aria-hidden="true"></div>
-    <p class="kicker rv">10 <span>Back it</span></p>
+  <section class="reserve" id="reserve">
+    <figure class="reserve-disc zoom"><img src="img/hero-1280.webp" srcset="img/hero-720.webp 720w, img/hero-1280.webp 1280w" sizes="(max-width:700px) 86vw, 560px" alt="A man speaks into the Interface ring, its light on" loading="lazy" decoding="async"></figure>
     <h2 data-kin>Final days on Kickstarter.</h2>
     <p class="rv">Pledges start at $159 with three months of Membership included. Size and finish are chosen later through Backer Tools. Shipping is expected to begin in February 2027.</p>
     <div class="cta-row rv">
-      <a class="btn btn-solid btn-lg" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back Interface on Kickstarter<span class="arr">&#8599;</span></a>
-      <a class="btn btn-ghost btn-lg" href="https://rollingsquare.com" target="_blank" rel="noopener">Visit Rolling Square<span class="arr">&#8599;</span></a>
+      <a class="btn btn-light" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back Interface on Kickstarter</a>
+      <a class="btn btn-ghost" href="https://rollingsquare.com" target="_blank" rel="noopener">Visit Rolling Square</a>
     </div>
-    <p class="fine rv">Campaign closes 20 December 2026. Pledging happens on Kickstarter.</p>
+    <p class="fine rv">The campaign closes 20 December 2026. Pledging happens on Kickstarter.</p>
   </section>
 </main>
 
 <footer class="foot">
-  <span class="brand-ring sm"></span>
   <p>Interface and Rolling Square are names of their respective owners. Product photography by Rolling Square. Website by Eclipticursor.</p>
   <a href="#top">Back to top</a>
 </footer>
