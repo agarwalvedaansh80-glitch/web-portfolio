@@ -6,24 +6,23 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Kode Dot · The workbench that fits in one hand</title>
 <meta name="description" content="Kode Dot is an open-source, pocket-sized maker device: ESP32-P4, a 2.06 inch AMOLED touchscreen, IR, NFC, RFID and 14 GPIOs on its own battery.">
-<meta name="theme-color" content="#dcdddb">
+<meta name="theme-color" content="#08090a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/dot-side.webp">
+<link rel="stylesheet" href="style.css?v=10">
 <script>document.documentElement.classList.add('js','loading');</script>
 </head>
 <body>
 
-<!-- opening screen: plays on every visit, under three seconds, tap to skip -->
+<!-- opening: from black, the device emerges under a sweep of light -->
 <div class="intro" id="intro" role="status" aria-label="Loading Kode Dot">
   <div class="intro-shutter"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="intro-in">
-    <div class="intro-mark" aria-hidden="true">
-      <svg viewBox="0 0 120 120"><circle class="ring-a" cx="60" cy="60" r="56"/><circle class="ring-b" cx="60" cy="60" r="40"/><circle class="dot" cx="60" cy="60" r="6"/><path class="tick" d="M60 0v10M60 110v10M0 60h10M110 60h10"/></svg>
-    </div>
+    <div class="intro-dev"><img src="img/dot-side.webp" width="1241" height="1614" alt="" decoding="async"><i class="sweep"></i></div>
     <p class="intro-word" aria-hidden="true"><span>K</span><span>o</span><span>d</span><span>e</span><span class="sp"></span><span>D</span><span>o</span><span>t</span></p>
-    <div class="intro-read mono" aria-hidden="true"><span id="introLine">ESP32-P4 / 400 MHz</span><span><b id="introNum">000</b></span></div>
+    <div class="intro-read"><span class="mono" id="introLine">ESP32-P4 / 400 MHz</span><b class="dot-num" id="introNum">000</b></div>
     <div class="intro-bar"><i id="introBar"></i></div>
   </div>
   <button class="intro-skip" id="introSkip" type="button">Skip</button>
@@ -44,27 +43,26 @@
 
 <main id="top">
 
-  <!-- HERO: a 3D ring of real product photographs -->
-  <section class="hero" id="hero" aria-label="Kode Dot">
+  <!-- HERO: ring of real photographs on a deep stage -->
+  <section class="hero tone-dark" id="hero" data-tone="dark" aria-label="Kode Dot">
     <div class="ring-stage" id="ringStage" data-cursor="Drag">
       <div class="ring" id="ring"></div>
     </div>
-    <p class="ring-cap" id="ringCap" aria-live="polite"><span id="ringN">01</span><b id="ringT">Front and back</b></p>
+    <p class="ring-cap" id="ringCap" aria-live="polite"><span class="dot-num" id="ringN">01</span><b id="ringT">Driving a robotic claw</b></p>
     <div class="hero-copy">
       <h1 class="hero-h split">Your whole workbench, in one&nbsp;hand.</h1>
       <div class="hero-side">
         <p class="hero-p">An open-source maker device with an ESP32-P4, a 2.06 inch AMOLED touchscreen, IR, NFC, RFID and 14 GPIOs, running on its own battery.</p>
         <div class="hero-act">
-          <a class="btn btn-ink" href="https://kode.diy/product/kode-dot" target="_blank" rel="noopener" data-cursor="Store">Get your Kode Dot</a>
-          <a class="btn btn-line" href="#hardware">See the hardware</a>
+          <a class="btn btn-light" href="https://kode.diy/product/kode-dot" target="_blank" rel="noopener" data-cursor="Store">Get your Kode Dot</a>
+          <a class="btn btn-ghost" href="#hardware">See the hardware</a>
         </div>
       </div>
     </div>
-    <p class="hero-hint mono" aria-hidden="true">Drag the ring</p>
   </section>
 
   <!-- ZOOM: the device grows from a frame to fill the view -->
-  <section class="zoom" id="zoom" aria-label="Kode Dot up close">
+  <section class="zoom" id="zoom" data-tone="light" aria-label="Kode Dot up close">
     <div class="zoom-pin">
       <figure class="zoom-frame" id="zoomFrame">
         <img src="img/dot-front-back-xl.webp" srcset="img/dot-front-back.webp 1400w, img/dot-front-back-xl.webp 1644w" sizes="(max-width:900px) 92vw, 1100px" width="1644" height="1562" alt="Kode Dot from the front and the back" decoding="async">
@@ -77,66 +75,70 @@
     </div>
   </section>
 
-  <!-- backing, said as a sentence -->
-  <section class="backing" aria-label="Kickstarter backing">
-    <p class="backing-s split-words"><span class="n mono" data-count="16193">16,193</span> people backed Kode Dot on Kickstarter, pledging <span class="n mono" data-count="3366566" data-pre="$">$3,366,566</span> against a goal of <span class="n mono">$5,000</span>.</p>
+  <!-- BACKING: big numbers -->
+  <section class="backing" data-tone="light" aria-label="Kickstarter backing">
+    <div class="bk"><b class="bk-n" data-count="16193">16,193</b><p>people backed Kode Dot on Kickstarter.</p></div>
+    <div class="bk"><b class="bk-n" data-count="3366566" data-pre="$">$3,366,566</b><p>pledged against a goal of $5,000.</p></div>
   </section>
 
-  <!-- flowing strip of real photographs -->
-  <div class="strip" aria-hidden="true">
-    <div class="strip-t" id="stripT"></div>
-  </div>
+  <!-- GIANT HEADLINE scrubbed by scroll -->
+  <section class="giant" id="giant" data-tone="dark" aria-label="Serious hardware">
+    <div class="giant-pin"><p class="giant-t" id="giantT" aria-hidden="true">Serious hardware.</p><h2 class="sr-only">Serious hardware.</h2></div>
+  </section>
 
-  <!-- HARDWARE: datasheet with a sticky photograph -->
-  <section class="sheet" id="hardware">
-    <div class="sheet-head">
-      <h2 class="h2 split">Small device. Serious&nbsp;hardware.</h2>
-      <p class="sub">Every part below is on the board, wired and working before you write a line.</p>
-    </div>
+  <!-- HARDWARE: datasheet with a following photograph -->
+  <section class="sheet" id="hardware" data-tone="dark">
     <div class="sheet-grid">
       <div class="sheet-media">
         <figure class="sheet-ph">
-          <img class="on" data-k="0" src="img/dot-front-back-s.webp" width="760" height="722" alt="Kode Dot, front and back" loading="lazy" decoding="async">
-          <img data-k="1" src="img/dot-top-bottom.webp" width="1100" height="814" alt="Kode Dot ports on the top and bottom edges" loading="lazy" decoding="async">
+          <img class="on" data-k="0" src="img/dot-back-radio.webp" width="1100" height="1417" alt="Kode Dot from the back with a radio module attached" loading="lazy" decoding="async">
+          <img data-k="1" src="img/dot-side.webp" width="1241" height="1614" alt="Kode Dot on its dock, seen from the side" loading="lazy" decoding="async">
         </figure>
       </div>
-      <dl class="rows">
-        <div class="row" data-k="0"><dt>Compute</dt><dd><b>ESP32-P4 + ESP32-C5</b><span>Dual core up to 400 MHz. The C5 handles 2.4 and 5 GHz Wi-Fi, BLE and Zigbee.</span></dd></div>
-        <div class="row" data-k="0"><dt>Display</dt><dd><b>2.06 in AMOLED</b><span>410 by 502 pixels, capacitive touch, CO5300 driver over MIPI-DSI.</span></dd></div>
-        <div class="row" data-k="0"><dt>Memory</dt><dd><b>32 MB PSRAM, 32 MB flash</b><span>Plus a microSD slot for data and large apps.</span></dd></div>
-        <div class="row" data-k="0"><dt>Radio</dt><dd><b>NFC, RFID, IR</b><span>Read, write and emulate 13.56 MHz tags. Read and emulate 125 kHz cards. Blast and capture infrared.</span></dd></div>
-        <div class="row" data-k="1"><dt>Pins</dt><dd><b>20-pin header, 14 GPIOs</b><span>5 V and 3.3 V rails up to 1 A each. A magnetic pogo connector adds two more GPIOs.</span></dd></div>
-        <div class="row" data-k="1"><dt>Sensing</dt><dd><b>9-axis IMU</b><span>LSM6DSV with a LIS2MDL compass. ES8311 codec with speaker and mic, and an LRA haptic motor.</span></dd></div>
-        <div class="row" data-k="1"><dt>Power</dt><dd><b>LiPo, USB-C</b><span>Fuel gauge and battery-backed clock. One USB-C port flashes, charges and debugs over JTAG.</span></dd></div>
-      </dl>
+      <div>
+        <p class="sheet-lead">Every part below is on the board, wired and working before you write a line.</p>
+        <dl class="rows">
+          <div class="row" data-k="0"><dt>Compute</dt><dd><b>ESP32-P4 + ESP32-C5</b><span>Dual core up to 400 MHz. The C5 handles 2.4 and 5 GHz Wi-Fi, BLE and Zigbee.</span></dd></div>
+          <div class="row" data-k="0"><dt>Display</dt><dd><b>2.06 in AMOLED</b><span>410 by 502 pixels, capacitive touch, CO5300 driver over MIPI-DSI.</span></dd></div>
+          <div class="row" data-k="0"><dt>Memory</dt><dd><b>32 MB PSRAM, 32 MB flash</b><span>Plus a microSD slot for data and large apps.</span></dd></div>
+          <div class="row" data-k="0"><dt>Radio</dt><dd><b>NFC, RFID, IR</b><span>Read, write and emulate 13.56 MHz tags. Read and emulate 125 kHz cards. Blast and capture infrared.</span></dd></div>
+          <div class="row" data-k="1"><dt>Pins</dt><dd><b>20-pin header, 14 GPIOs</b><span>5 V and 3.3 V rails up to 1 A each. A magnetic pogo connector adds two more GPIOs.</span></dd></div>
+          <div class="row" data-k="1"><dt>Sensing</dt><dd><b>9-axis IMU</b><span>LSM6DSV with a LIS2MDL compass. ES8311 codec with speaker and mic, and an LRA haptic motor.</span></dd></div>
+          <div class="row" data-k="1"><dt>Power</dt><dd><b>LiPo, USB-C</b><span>Fuel gauge and battery-backed clock. One USB-C port flashes, charges and debugs over JTAG.</span></dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
-  <!-- MODULES -->
-  <section class="mods" id="modules">
-    <div class="mods-head">
-      <h2 class="h2 split">Snap on a new&nbsp;ability.</h2>
-      <p class="sub">Modules attach to the back and extend what the device can reach.</p>
-    </div>
-    <div class="mods-row">
-      <figure class="mod"><div class="mod-ph"><img src="img/mod-maker.webp" width="720" height="961" alt="Kode Dot with the Maker Module breadboard" loading="lazy" decoding="async"></div><figcaption><b>Maker</b><span>A breadboard for your circuits, with 5 V and 3.3 V at 1 A.</span></figcaption></figure>
-      <figure class="mod"><div class="mod-ph"><img src="img/mod-robotics.webp" width="720" height="970" alt="Kode Dot with the Robotics Module" loading="lazy" decoding="async"></div><figcaption><b>Robotics</b><span>A dual H-bridge for two DC motors or a stepper, plus a servo and sensors.</span></figcaption></figure>
-      <figure class="mod"><div class="mod-ph"><img src="img/mod-mesh.webp" width="720" height="1328" alt="Kode Dot with the Mesh Module and its antennas" loading="lazy" decoding="async"></div><figcaption><b>Mesh</b><span>LoRa on sub-GHz and 2.4 GHz, with voice and GNSS.</span></figcaption></figure>
+  <!-- type marquee -->
+  <div class="tmarq" data-tone="dark" aria-hidden="true"><div class="tmarq-t" id="tmarqT"></div></div>
+
+  <!-- photo strip on a dark band -->
+  <div class="strip" data-tone="dark" aria-hidden="true"><div class="strip-t" id="stripT"></div></div>
+
+  <!-- MODULES: pinned horizontal scroll -->
+  <section class="mods" id="modules" data-tone="light">
+    <div class="mods-pin">
+      <div class="mods-head"><h2 class="h2 split">Snap on a new&nbsp;ability.</h2><p class="dot-num mods-n"><span id="modN">1</span>/3</p></div>
+      <div class="mods-track" id="modsTrack">
+        <figure class="mod"><div class="mod-ph"><img src="img/mod-maker-d.webp" width="1100" height="822" alt="The Maker Module breadboard attached to Kode Dot" loading="lazy" decoding="async"></div><figcaption><b>Maker</b><span>A breadboard for your circuits, with 5 V and 3.3 V at 1 A.</span></figcaption></figure>
+        <figure class="mod"><div class="mod-ph"><img src="img/mod-robotics-d.webp" width="1100" height="830" alt="The Robotics Module attached to Kode Dot" loading="lazy" decoding="async"></div><figcaption><b>Robotics</b><span>A dual H-bridge for two DC motors or a stepper, plus a servo and sensors.</span></figcaption></figure>
+        <figure class="mod"><div class="mod-ph"><img src="img/mod-mesh-back.webp" width="1100" height="1499" alt="The Mesh Module on the back of Kode Dot" loading="lazy" decoding="async"></div><figcaption><b>Mesh</b><span>LoRa on sub-GHz and 2.4 GHz, with voice and GNSS.</span></figcaption></figure>
+      </div>
     </div>
   </section>
 
-  <!-- IN USE: editorial rows, photographs open up as they scroll in -->
-  <section class="use" id="use">
-    <h2 class="h2 split use-h">What people build with&nbsp;it.</h2>
-    <article class="u"><figure class="u-ph"><img src="img/use-robot.webp" width="540" height="660" alt="Kode Dot driving a small robotic claw" loading="lazy" decoding="async"></figure><div class="u-tx"><h3>Prototype in minutes</h3><p>Screen, buttons, sensors and battery are already inside, so the evening of wiring goes into the idea itself.</p></div></article>
-    <article class="u"><figure class="u-ph"><img src="img/use-ir.webp" width="540" height="660" alt="Kode Dot used as an infrared remote" loading="lazy" decoding="async"></figure><div class="u-tx"><h3>Learn any remote</h3><p>The IR transceiver blasts and captures infrared. The TV, the AC and the projector answer to one device.</p></div></article>
-    <article class="u"><figure class="u-ph"><img src="img/use-motors.webp" width="540" height="660" alt="Kode Dot controlling a stepper motor" loading="lazy" decoding="async"></figure><div class="u-tx"><h3>Drive motors and servos</h3><p>Wire into the GPIO header or snap on the Robotics Module and move real hardware.</p></div></article>
-    <article class="u"><figure class="u-ph"><img src="img/use-phone.webp" width="540" height="660" alt="Kode Dot controlled from a phone" loading="lazy" decoding="async"></figure><div class="u-tx"><h3>Control it from your phone</h3><p>Steer your hardware remotely, straight from the phone in your hand.</p></div></article>
-    <article class="u"><figure class="u-ph"><img src="img/use-games.webp" width="540" height="660" alt="A game running on Kode Dot" loading="lazy" decoding="async"></figure><div class="u-tx"><h3>Make and share games</h3><p>Build your own, then install what the community ships, from Snake to Doom.</p></div></article>
+  <!-- IN USE: stacked full-screen panels -->
+  <section class="use" id="use" data-tone="dark" aria-label="In use">
+    <article class="up"><div class="up-in"><div class="up-tx"><p class="dot-num up-n">01<i>/05</i></p><h3 class="up-h">Prototype in minutes</h3><p>Screen, buttons, sensors and battery are already inside, so the evening of wiring goes into the idea itself.</p></div><figure class="up-ph"><img src="img/use-robot.webp" width="540" height="660" alt="Kode Dot driving a small robotic claw" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><div class="up-tx"><p class="dot-num up-n">02<i>/05</i></p><h3 class="up-h">Learn any remote</h3><p>The IR transceiver blasts and captures infrared. The TV, the AC and the projector answer to one device.</p></div><figure class="up-ph"><img src="img/use-ir.webp" width="540" height="660" alt="Kode Dot used as an infrared remote" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><div class="up-tx"><p class="dot-num up-n">03<i>/05</i></p><h3 class="up-h">Drive motors and servos</h3><p>Wire into the GPIO header or snap on the Robotics Module and move real hardware.</p></div><figure class="up-ph"><img src="img/use-motors.webp" width="540" height="660" alt="Kode Dot controlling a stepper motor" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><div class="up-tx"><p class="dot-num up-n">04<i>/05</i></p><h3 class="up-h">Control it from your phone</h3><p>Steer your hardware remotely, straight from the phone in your hand.</p></div><figure class="up-ph"><img src="img/use-phone.webp" width="540" height="660" alt="Kode Dot controlled from a phone" loading="lazy" decoding="async"></figure></div></article>
+    <article class="up"><div class="up-in"><div class="up-tx"><p class="dot-num up-n">05<i>/05</i></p><h3 class="up-h">Make and share games</h3><p>Build your own, then install what the community ships, from Snake to Doom.</p></div><figure class="up-ph"><img src="img/use-games.webp" width="540" height="660" alt="A game running on Kode Dot" loading="lazy" decoding="async"></figure></div></article>
   </section>
 
   <!-- OPEN SOURCE -->
-  <section class="open" id="open">
+  <section class="open" id="open" data-tone="light">
     <div class="open-tx">
       <h2 class="h2 split">Program it like any&nbsp;ESP32.</h2>
       <p class="sub">KodeOS and the SDK are open source. Write in the Arduino IDE, PlatformIO or ESP-IDF, and every program becomes its own app with a name, an icon and a place in the launcher.</p>
@@ -163,26 +165,29 @@
     </figure>
   </section>
 
-  <!-- PRESS -->
-  <section class="press" aria-label="What the press said">
-    <blockquote><p>While some other creator tools are more hardcore, the Dot is a lot easier to get started with.</p><cite>New Atlas</cite></blockquote>
-    <blockquote><p>It can do everything from controlling a robot to covertly shutting off a TV at a bar.</p><cite>Hackster News</cite></blockquote>
-    <blockquote><p>It's a device that makes you want to try things.</p><cite>XDA Developers</cite></blockquote>
+  <!-- PRESS: one quote at a time -->
+  <section class="press" id="press" data-tone="light" aria-label="What the press said">
+    <div class="press-pin">
+      <p class="dot-num press-n"><span id="pressN">1</span>/3</p>
+      <blockquote class="q"><p>While some other creator tools are more hardcore, the Dot is a lot easier to get started with.</p><cite>New Atlas</cite></blockquote>
+      <blockquote class="q"><p>It can do everything from controlling a robot to covertly shutting off a TV at a bar.</p><cite>Hackster News</cite></blockquote>
+      <blockquote class="q"><p>It's a device that makes you want to try things.</p><cite>XDA Developers</cite></blockquote>
+    </div>
   </section>
 
   <!-- GET -->
-  <section class="get" id="get">
-    <figure class="get-ph"><img src="img/dot-box.webp" width="1100" height="1089" alt="What comes in the Kode Dot box" loading="lazy" decoding="async"></figure>
+  <section class="get" id="get" data-tone="dark">
+    <figure class="get-ph"><img src="img/dot-side.webp" width="1241" height="1614" alt="Kode Dot standing on its dock" loading="lazy" decoding="async"></figure>
     <div class="get-tx">
       <h2 class="get-h split">Get yours.</h2>
       <p class="sub">Order directly from Kode. The box holds the Kode Dot, a USB-C cable, a quick-start guide and a sticker pack.</p>
-      <a class="btn btn-ink btn-xl" href="https://kode.diy/product/kode-dot" target="_blank" rel="noopener" data-cursor="Store">Get your Kode Dot</a>
+      <a class="btn btn-light btn-xl" href="https://kode.diy/product/kode-dot" target="_blank" rel="noopener" data-cursor="Store">Get your Kode Dot</a>
       <p class="fine-n">Opens the official Kode store in a new tab.</p>
     </div>
   </section>
 </main>
 
-<footer class="foot">
+<footer class="foot" data-tone="dark">
   <p class="foot-big" aria-hidden="true">Kode Dot</p>
   <div class="foot-row">
     <span>Made in Europe by KODE DIY SL, Valencia</span>
@@ -191,6 +196,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="main.js?v=8"></script>
+<script src="main.js?v=10"></script>
 </body>
 </html>
