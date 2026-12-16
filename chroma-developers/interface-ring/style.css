@@ -334,14 +334,21 @@ html.go .kin-fade{opacity:1;transform:none}
   .marquee-track span[aria-hidden]{display:none}
 }
 
-@media (min-width:1600px){
+h1,h2,h3{text-wrap:balance}
+@media (min-width:1025px){
+  .feat-copy h2,.voice-copy h2{font-size:clamp(32px,3.1vw,60px)}
+}
+@media (min-width:1280px){
   .sec>h2,.agents-over,.panel-cap h2{max-width:1240px}
   .agents-over{max-width:calc(1240px + var(--gut) * 2)}
   .panel-cap{grid-template-columns:1.35fr .65fr}
   .feat-copy h2,.voice-copy h2{max-width:none}
+  /* wider copy column beside the ring, always stopping short of it (--rl is the ring's left edge) */
+  .step .card{max-width:min(720px,calc(var(--rl,9999px) - var(--gut) - 28px))}
+}
+@media (min-width:1600px){
   .c-tag{font-size:14.5px;padding:9px 13px;gap:9px}
   .c-dot{width:11px;height:11px;margin:-1.5px 0 0 -1.5px}
-  .step .card{max-width:min(720px,calc(var(--rl,9999px) - var(--gut) - 28px))}
 }
 /* touch screens: no live blur, solid surfaces, calmer scroll */
 @media (hover:none),(pointer:coarse){
