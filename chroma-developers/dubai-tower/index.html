@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) 400px, 100vw">
+<link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw">
 <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
@@ -71,7 +71,7 @@
   <!-- ===== hero ===== -->
   <section class="hero" id="hero" aria-label="Qamira Residences">
     <div class="hero-media">
-      <img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high">
+      <img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high">
       <canvas class="gl" id="heroGl" aria-hidden="true"></canvas>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
@@ -92,7 +92,7 @@
   <section class="walk" id="walk" aria-label="Step inside Qamira Residences">
     <div class="walk-stage" id="walkStage">
       <picture class="walk-poster">
-        <source media="(max-width:900px)" srcset="vid/walk-poster-m.webp">
+        <source media="(max-width:900px)" srcset="vid/walk-poster-m.webp 1x, vid/walk-poster.webp 2x">
         <img src="vid/walk-poster.webp" alt="The waterfront entrance of Qamira Residences at sunset" loading="lazy" decoding="async">
       </picture>
       <video id="walkVid" muted playsinline preload="none" aria-label="Walkthrough from the waterfront promenade through the lobby to the Sky Residence, the master suite and the infinity pool" data-hd="vid/walk-1280.mp4" data-sd="vid/walk-1280p.mp4"></video>
@@ -127,7 +127,7 @@
         </div>
       </div>
       <figure class="st-fig reveal-img">
-        <img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby-l.webp 1200w, img/lobby.webp 2000w" sizes="(max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Double height lobby with bronze chandelier and travertine walls" loading="lazy" decoding="async">
+        <img src="img/lobby-m.webp" srcset="img/lobby-m.webp 1000w, img/lobby-l.webp 1200w, img/lobby.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Double height lobby with bronze chandelier and travertine walls" loading="lazy" decoding="async">
         <figcaption>The arrival lobby</figcaption>
       </figure>
     </div>
@@ -137,9 +137,9 @@
   <section class="story" id="sky" aria-label="The Sky Residence">
     <div class="story-stage" id="storyStage">
       <div class="story-fallback" aria-hidden="true">
-        <img data-i="0" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
-        <img data-i="1" src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living-l.webp 1200w, img/living.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
-        <img data-i="2" src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite-l.webp 1200w, img/suite.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="0" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="1" src="img/living-m.webp" srcset="img/living-m.webp 1000w, img/living-l.webp 1200w, img/living.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
+        <img data-i="2" src="img/suite-m.webp" srcset="img/suite-m.webp 1000w, img/suite-l.webp 1200w, img/suite.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async">
       </div>
       <canvas class="gl" id="storyGl" aria-hidden="true"></canvas>
       <div class="story-shade" aria-hidden="true"></div>
@@ -178,7 +178,7 @@
           <div class="plan-meta">
             <p class="plan-k">Collection A</p>
             <h3>Two Bedroom</h3>
-            <ul><li>Two bedrooms, three bathrooms</li><li>Corner living and dining</li><li>Gulf facing terrace</li></ul>
+            <ul><li>Two bedrooms and a family bath</li><li>Corner living and dining</li><li>Gulf facing terrace</li></ul>
           </div>
         </article>
         <article class="plan reveal">
@@ -186,7 +186,7 @@
           <div class="plan-meta">
             <p class="plan-k">Collection B</p>
             <h3>Three Bedroom</h3>
-            <ul><li>Three en suite bedrooms</li><li>Family room and study</li><li>Wraparound terrace</li></ul>
+            <ul><li>Three bedrooms and a study</li><li>Family room and study</li><li>Wraparound terrace</li></ul>
           </div>
         </article>
         <article class="plan reveal">
@@ -194,7 +194,7 @@
           <div class="plan-meta">
             <p class="plan-k">Collection C</p>
             <h3>Four Bedroom</h3>
-            <ul><li>Four en suite bedrooms</li><li>Formal dining room</li><li>Staff suite and service entry</li></ul>
+            <ul><li>Four bedrooms with a master suite</li><li>Formal dining room</li><li>Staff suite and service entry</li></ul>
           </div>
         </article>
         <article class="plan plan-ph reveal">
@@ -212,7 +212,7 @@
   <!-- ===== amenities ===== -->
   <section class="amen" id="amenities">
     <figure class="am-full reveal-img">
-      <img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool-l.webp 1200w, img/pool.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="Infinity pool facing the sunset over the Gulf" loading="lazy" decoding="async" data-par>
+      <img src="img/pool-m.webp" srcset="img/pool-m.webp 1000w, img/pool-l.webp 1200w, img/pool.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="Infinity pool facing the sunset over the Gulf" loading="lazy" decoding="async" data-par>
       <div class="am-full-txt">
         <p class="eyebrow"><span class="ln"></span>Amenities / Level 61</p>
         <h2 class="display">The infinity pool</h2>
@@ -221,7 +221,7 @@
     </figure>
     <div class="wrap am-pair">
       <article class="am-card">
-        <figure class="am-img reveal-img"><img src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2000w" sizes="(max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Sky lounge at night with velvet seating and city views" loading="lazy" decoding="async"></figure>
+        <figure class="am-img reveal-img"><img src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Sky lounge at night with velvet seating and city views" loading="lazy" decoding="async"></figure>
         <div class="am-txt reveal">
           <p class="plan-k">Level 60</p>
           <h3>The sky lounge</h3>
@@ -229,7 +229,7 @@
         </div>
       </article>
       <article class="am-card am-card-2">
-        <figure class="am-img reveal-img"><img src="img/spa-m.webp" srcset="img/spa-m.webp 1000w, img/spa-l.webp 1200w, img/spa.webp 2000w" sizes="(max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Hammam spa in warm travertine with carved screens" loading="lazy" decoding="async"></figure>
+        <figure class="am-img reveal-img"><img src="img/spa-m.webp" srcset="img/spa-m.webp 1000w, img/spa-l.webp 1200w, img/spa.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, (max-width:900px) 100vw, 50vw" alt="Hammam spa in warm travertine with carved screens" loading="lazy" decoding="async"></figure>
         <div class="am-txt reveal">
           <p class="plan-k">Level 03</p>
           <h3>Hammam and spa</h3>
@@ -293,7 +293,7 @@
 
   <!-- ===== register (closing, no form) ===== -->
   <section class="reg" id="register">
-    <picture class="reg-pic"><source media="(max-width:760px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
+    <picture class="reg-pic"><source media="(max-width:760px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/tower-aerial-m.webp" srcset="img/tower-aerial-m.webp 1000w, img/tower-aerial-l.webp 1200w, img/tower-aerial.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
     <div class="reg-shade" aria-hidden="true"></div>
     <div class="wrap reg-inner">
       <svg class="reg-mark reveal" viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
@@ -321,6 +321,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=6" defer></script>
+<script src="main.js?v=7" defer></script>
 </body>
 </html>

@@ -153,7 +153,8 @@ function loadImg(src) {
   return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
 const PHONE_W = Math.min(innerWidth, innerHeight) <= 640;
-const texSrc = n => `img/${n}${PHONE_W ? '-l' : SMALL_TEX ? '-m' : ''}.webp`;
+const HI_DPR = (devicePixelRatio || 1) >= 2.5;
+const texSrc = n => `img/${n}${PHONE_W ? (HI_DPR ? '' : '-l') : SMALL_TEX ? '-m' : ''}.webp`;
 
 function makeStage(canvas, fs, texNames, setUniforms, opts) {
   const st = { canvas, gl: null, prog: null, tex: [], imgs: [], loc: {}, running: false, visible: false, lost: false, raf: 0,
