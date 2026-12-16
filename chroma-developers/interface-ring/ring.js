@@ -344,7 +344,7 @@ export function start() {
     glint.position.set(Math.cos(ga) * 6, 2.5 + Math.sin(ga * 0.7) * 1.5, Math.sin(ga) * 4 + 4);
 
     renderer.render(scene, camera);
-    if (!shown) { shown = true; canvas.classList.add('on'); fallback.classList.add('off'); }
+    if (!shown) { shown = true; canvas.classList.add('on'); fallback.classList.add('off'); dispatchEvent(new Event('ring:ready')); }
 
     // callouts
     pivot.updateMatrixWorld();
@@ -383,6 +383,7 @@ export function start() {
   document.addEventListener('visibilitychange', () => setRunning(inView));
   addEventListener('scroll', readScroll, { passive: true });
   addEventListener('resize', () => { resize(); readScroll(); }, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); readScroll(); }).observe(sticky);
 
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault(); lost = true; setRunning(false);
