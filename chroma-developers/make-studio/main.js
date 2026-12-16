@@ -83,7 +83,7 @@ if (FINE && HAS_GSAP && !REDUCED) $$('.magnetic').forEach(b => {
     a.classList.remove('on'); a.classList.add('out');
     b.classList.remove('out'); b.style.transition = 'none'; b.style.transform = 'translateY(110%)';
     b.offsetHeight; b.style.transition = ''; b.style.transform = ''; b.classList.add('on');
-    setTimeout(() => a.classList.remove('out'), 800);
+    setTimeout(() => { a.style.transition = 'none'; a.classList.remove('out'); a.offsetHeight; a.style.transition = ''; }, 800);
   }, 2400);
 }
 
@@ -112,8 +112,8 @@ function initRing() {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; heroEl.classList.add('nogl'); stop(); }, false);
   canvas.addEventListener('webglcontextrestored', () => { lost = false; heroEl.classList.remove('nogl'); size(); kick(); }, false);
   rr.setClearColor(0x000000, 0);
-  const dprCap = () => tier === 0 ? 1 : tier === 1 ? (FINE ? 1.25 : 1.15) : (FINE ? 1.75 : 1.5);
-  const DPR = () => Math.min(devicePixelRatio || 1, dprCap());
+  /* tier 2 full, tier 1 capped at 1x with no light sweep or drift, tier 0 renders below 1x at 30 fps */
+  const DPR = () => tier === 0 ? .75 : Math.min(devicePixelRatio || 1, tier === 1 ? 1 : (FINE ? 1.75 : 1.5));
 
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
@@ -177,7 +177,7 @@ function initRing() {
     });
     if (!running) renderOnce();
   }
-  const suffix = SMALL ? '-s' : '';
+  const suffix = SMALL ? '-m' : '';
   for (let i = 0; i < N; i++) {
     TL.load(`r/${String(i).padStart(2, '0')}${suffix}.webp`, t => {
       t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -193,24 +193,37 @@ function initRing() {
     rr.setPixelRatio(DPR()); rr.setSize(W, H, false);
     cam.aspect = W / H;
     const land = W / H > 1.25, portrait = W / H < .9;
-    const span = 2 * R + PW * 1.1, ringH = 3.05; /* projected ring size in world units */
+    const span = 2 * R + PW * 1.1, ringH = 3.4; /* projected ring size in world units */
     const tv = Math.tan(cam.fov * Math.PI / 360);
-    /* free box for the ring, in CSS px: right half on wide screens, above the copy otherwise */
-    const copy = $('.hero-copy'), navH = 70;
+    /* free box for the ring, in CSS px: right of the measured text on wide screens, above the copy otherwise */
+    const copy = $('.hero-copy'), hr = heroEl.getBoundingClientRect(), navH = 70;
     let bx0, bx1, by0, by1, kw = 1;
-    if (land) { bx0 = Math.max(W * .4, copy.offsetLeft + Math.min(copy.offsetWidth, W * .5) - W * .1); bx1 = W - 8; by0 = navH - 10; by1 = H - 40; kw = 1.06; }
-    else { bx0 = 0; bx1 = W; by0 = navH - 6; by1 = Math.max(by0 + 120, copy.offsetTop - 6); kw = portrait ? 1.18 : 1; }
-    const bw = bx1 - bx0, bh = by1 - by0;
-    const dist = Math.max(span * 1.08 * H / (2 * tv * bw * kw), ringH * H / (2 * tv * bh), 6);
+    if (land) {
+      let right = 0; const rg = document.createRange();
+      const tw = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        if (!n.textContent.trim()) continue; rg.selectNodeContents(n);
+        [...rg.getClientRects()].forEach(r => { if (r.width) right = Math.max(right, r.right - hr.left); });
+      }
+      $$('.btn,.rot', copy).forEach(b => { const r = b.getBoundingClientRect(); right = Math.max(right, r.right - hr.left); });
+      bx0 = right + Math.max(16, W * .03); bx1 = W - 8; by0 = navH - 10; by1 = H - 34; kw = .92;
+    } else {
+      bx0 = 0; bx1 = W; by0 = navH - 4; by1 = Math.max(by0 + 120, copy.offsetTop - 8); kw = portrait && W < 600 ? 1.5 : 1;
+    }
+    const bw = Math.max(80, bx1 - bx0), bh = by1 - by0;
+    const dist = Math.max(span * 1.18 * H / (2 * tv * bw * kw), ringH * H / (2 * tv * bh), 6);
     cam.userData.dist = dist;
     shared.fogN.value = dist - R * .4; shared.fogF.value = dist + R * 1.3;
     const k = 2 * tv * dist / H; /* world units per px */
+    const ringPx = ringH / k;
+    const cy = land ? (by0 + by1) / 2 : by0 + bh / 2 - Math.max(0, bh - ringPx) * .32;
     stage.position.x = ((bx0 + bx1) / 2 - W / 2) * k;
-    stage.position.y = -((by0 + by1) / 2 - H / 2) * k - .25;
+    stage.position.y = -(cy - H / 2) * k - .25;
     cam.updateProjectionMatrix();
     if (!running) renderOnce();
   }
   addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => size());
 
   /* animation state */
   let rot = REDUCED ? .35 : -1.2, vel = 0;
@@ -232,9 +245,9 @@ function initRing() {
     panels.forEach((m, i) => {
       const local = Math.min(1, Math.max(0, intro.v * 1.6 - i / N * .6));
       m.userData.u.rise.value = REDUCED ? 1.001 : local >= 1 ? 1.001 : local;
-      m.position.y = m.userData.y + (REDUCED ? 0 : Math.sin(t * .6 + m.userData.th * 2) * .04);
+      m.position.y = m.userData.y + (REDUCED || tier < 2 ? 0 : Math.sin(t * .6 + m.userData.th * 2) * .04);
     });
-    shared.sweep.value = REDUCED ? -1 : ((t * .18) % 2.6) - .5;
+    shared.sweep.value = REDUCED || tier < 2 ? -1 : ((t * .18) % 2.6) - .5;
   }
   function renderOnce() { if (lost) return; update(0, clock.elapsedTime); rr.render(scene, cam); }
 
@@ -243,13 +256,16 @@ function initRing() {
   function frame(now) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
+    if (tier === 0 && now - last < 30) return; /* lightest tier: about 30 fps */
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     update(dt, now / 1000); rr.render(scene, cam);
     /* adaptive quality: step down if frames run slow */
-    acc += dt; frames++;
-    if (frames >= 90) {
-      const avg = acc / frames * 1000; acc = 0; frames = 0;
-      if (avg > 24 && tier > 0) { tier--; rr.setPixelRatio(DPR()); rr.setSize(W, H, false); }
+    if (tier > 0) {
+      acc += dt; frames++;
+      if (frames >= 90) {
+        const avg = acc / frames * 1000; acc = 0; frames = 0;
+        if (avg > 24) { tier--; rr.setPixelRatio(DPR()); rr.setSize(W, H, false); heroEl.dataset.tier = tier; }
+      }
     }
   }
   function start() { if (running || REDUCED || lost || !inView || document.hidden) return; running = true; last = performance.now(); acc = 0; frames = 0; raf = requestAnimationFrame(frame); }
@@ -259,6 +275,8 @@ function initRing() {
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
   if (FINE && !REDUCED) heroEl.addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; }, { passive: true });
 
+  heroEl.dataset.tier = tier;
+  window.__ringTier = v => { tier = v; rr.setPixelRatio(DPR()); rr.setSize(W, H, false); heroEl.dataset.tier = tier; };
   size();
   ring.ok = true;
   ring.intro = () => {
@@ -336,10 +354,9 @@ if (HAS_GSAP && !REDUCED) {
   gsap.to(cv, { v: 30, duration: 1.8, ease: 'power2.out', onUpdate: () => { cnt.textContent = Math.round(cv.v); }, scrollTrigger: { trigger: '.offer', start: 'top 70%' } });
   gsap.from('.offer-copy>*', { y: 30, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: '.offer-copy', start: 'top 85%' } });
 
-  /* work: staggered parallax */
+  /* work: staggered reveal */
   $$('.wk').forEach((w, i) => {
     gsap.from(w, { y: 70, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: w, start: 'top 92%' } });
-    gsap.fromTo($('.wk-img img', w), { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: w, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   /* process bar */
