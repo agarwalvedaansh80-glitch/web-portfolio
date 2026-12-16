@@ -164,6 +164,11 @@
       "source": "/kode-dot",
       "destination": "/kode-dot/",
       "permanent": false
+    },
+    {
+      "source": "/interface-ring",
+      "destination": "/interface-ring/",
+      "permanent": false
     }
   ]
 }

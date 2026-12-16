@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Interface by Rolling Square | Your AI agents on your finger</title>
+<meta name="description" content="Interface, the AI smart ring from Rolling Square: 24/7 health and sleep tracking, voice AI agents, ideas and meetings recorded, 7 day battery, IP68. Website by Eclipticursor.">
+<meta name="theme-color" content="#07080a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Interface, back to top"><span class="brand-ring"></span><span>Interface</span><small>Rolling Square</small></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#health">Health</a><a href="#voice">Voice</a><a href="#agents">Agents</a><a href="#specs">Specs</a>
+  </nav>
+  <a class="btn btn-pill" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back it<span class="arr">&#8599;</span></a>
+</header>
+
+<main id="top">
+  <section class="stage" id="stage">
+    <div class="stage-sticky" id="sticky">
+      <img class="fallback" id="fallback" src="img/ring-still.webp" width="1200" height="1200" alt="Interface ring in brushed stainless steel" decoding="async">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="hud" aria-hidden="true"><span id="hudStep">00</span><i><b id="hudBar"></b></i><span>03</span></div>
+    </div>
+
+    <div class="step step-hero" data-step="0">
+      <div class="step-inner">
+        <p class="eyebrow rv">Rolling Square <span>/</span> Interface</p>
+        <h1 class="rv" style="--d:.08s">Your AI agents<br>on your finger.</h1>
+        <p class="lede rv" style="--d:.16s">A stainless steel ring that listens only when you ask, tracks your health while you sleep, and checks with you before it acts.</p>
+        <div class="cta-row rv" style="--d:.24s">
+          <a class="btn btn-solid" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back it on Kickstarter<span class="arr">&#8599;</span></a>
+          <a class="btn btn-ghost" href="#inside">See inside</a>
+        </div>
+        <dl class="tally rv" style="--d:.32s">
+          <div><dt>Pledged</dt><dd>$1,177,217</dd></div>
+          <div><dt>Backers</dt><dd>6,350</dd></div>
+          <div><dt>Goal</dt><dd>$20,000</dd></div>
+        </dl>
+        <p class="tally-note rv" style="--d:.36s">Kickstarter campaign, 10 November to 20 December 2026. Figures as of 16 December 2026.</p>
+      </div>
+    </div>
+
+    <div class="step" data-step="1" id="inside">
+      <div class="step-inner card">
+        <p class="kicker">01 <span>Underneath</span></p>
+        <h2>The quiet side does the watching.</h2>
+        <p>An optical sensor reads heart rate, heart rate variability and blood oxygen. A temperature sensor follows your skin. An accelerometer keeps count of activity and sleep, day and night.</p>
+      </div>
+    </div>
+
+    <div class="step" data-step="2">
+      <div class="step-inner card">
+        <p class="kicker">02 <span>Inside</span></p>
+        <h2>One button. Everything behind it.</h2>
+        <p>A microphone, with a small light that shows when it is recording. A vibration motor for quiet replies. An 18.5 mAh battery curved into the band.</p>
+      </div>
+    </div>
+
+    <div class="step" data-step="3">
+      <div class="step-inner card">
+        <p class="kicker">03 <span>Endurance</span></p>
+        <h2>Seven days. Then a short rest.</h2>
+        <p>Up to one week per charge, or up to 13 hours of continuous recording. The charging case holds up to 10 more full charges.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec feat" id="health">
+    <div class="feat-head">
+      <p class="kicker rv">04 <span>Health</span></p>
+      <h2 class="rv" style="--d:.06s">It notices what<br>you never mention.</h2>
+      <p class="rv" style="--d:.12s">24/7 health and sleep tracking from a ring you forget you are wearing. No screen asking for attention. Just the numbers, waiting for when you want them.</p>
+    </div>
+    <ul class="chips">
+      <li class="rv"><b>Heart rate</b><span>Optical sensor</span></li>
+      <li class="rv" style="--d:.05s"><b>Heart rate variability</b><span>Optical sensor</span></li>
+      <li class="rv" style="--d:.1s"><b>Blood oxygen</b><span>Optical sensor</span></li>
+      <li class="rv" style="--d:.15s"><b>Skin temperature</b><span>Temperature sensor</span></li>
+      <li class="rv" style="--d:.2s"><b>Activity</b><span>Accelerometer</span></li>
+      <li class="rv" style="--d:.25s"><b>Sleep</b><span>All night, every night</span></li>
+    </ul>
+  </section>
+
+  <section class="sec split" id="voice">
+    <div class="split-num rv" aria-hidden="true"><span>2</span><small>hours of meeting,<br>one clean summary</small></div>
+    <div class="split-copy">
+      <p class="kicker rv">05 <span>Voice notes</span></p>
+      <h2 class="rv" style="--d:.06s">Say it once.<br>Keep it for good.</h2>
+      <p class="rv" style="--d:.12s">Press and hold the button, speak, release. The idea is saved before it slips away.</p>
+      <ul class="ticks">
+        <li class="rv" style="--d:.16s">Meetings of up to two hours become a transcript with speaker identification and a summary of decisions and next steps.</li>
+        <li class="rv" style="--d:.2s">Dictation places your words straight at the cursor.</li>
+        <li class="rv" style="--d:.24s">A small light stays on while it records, so no one has to guess.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec agents" id="agents">
+    <div class="agents-head">
+      <p class="kicker rv">06 <span>AI agents</span></p>
+      <h2 class="rv" style="--d:.06s">Choose who answers.<br>Decide what they touch.</h2>
+      <p class="rv" style="--d:.12s">Pick an agent and speak to it from your finger. You choose which apps each one may use, and anything consequential waits for your approval. On Mac and Windows, agents can click through apps for you.</p>
+    </div>
+    <div class="marquee" aria-label="Agents named by Rolling Square">
+      <div class="marquee-track">
+        <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Grok</span><span>Poke</span><span>Instinct</span><span>tinyNature</span>
+        <span aria-hidden="true">Claude</span><span aria-hidden="true">ChatGPT</span><span aria-hidden="true">Codex</span><span aria-hidden="true">Grok</span><span aria-hidden="true">Poke</span><span aria-hidden="true">Instinct</span><span aria-hidden="true">tinyNature</span>
+      </div>
+    </div>
+    <p class="agents-note rv">Answers return through your earbuds, headphones, phone speaker or lock screen, with a touch of haptic feedback on the ring.</p>
+  </section>
+
+  <section class="sec power" id="battery">
+    <div class="power-grid">
+      <div class="power-big rv"><span class="pnum">7</span><span class="punit">days<br>per charge</span></div>
+      <div class="power-cells">
+        <div class="rv" style="--d:.06s"><b>13 h</b><span>continuous recording</span></div>
+        <div class="rv" style="--d:.12s"><b>10</b><span>extra full charges in the case</span></div>
+        <div class="rv" style="--d:.18s"><b>75 min</b><span>to 80 percent, about</span></div>
+        <div class="rv" style="--d:.24s"><b>IP68</b><span>rated, brushed stainless steel</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec how" id="how">
+    <p class="kicker rv">07 <span>How it works</span></p>
+    <h2 class="rv" style="--d:.06s">Three moves. No screen.</h2>
+    <ol class="how-list">
+      <li class="rv" style="--d:.08s"><span class="how-n">01</span><h3>Wear</h3><p>On your index finger, button turned toward your thumb.</p></li>
+      <li class="rv" style="--d:.14s"><span class="how-n">02</span><h3>Hold and speak</h3><p>Press and hold, say what you need, release to send.</p></li>
+      <li class="rv" style="--d:.2s"><span class="how-n">03</span><h3>Let it work</h3><p>Your note, your agent or your health log picks it up in the NatureOS app on iPhone, Android, Mac and Windows.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec specs" id="specs">
+    <p class="kicker rv">08 <span>Specifications</span></p>
+    <h2 class="rv" style="--d:.06s">The details.</h2>
+    <dl class="spec-list">
+      <div class="rv"><dt>Material</dt><dd>Brushed stainless steel, polished edges</dd></div>
+      <div class="rv"><dt>Finishes</dt><dd>Standard stainless steel, darker brushed</dd></div>
+      <div class="rv"><dt>Band width</dt><dd>7.35 mm</dd></div>
+      <div class="rv"><dt>Sizes</dt><dd>US 7 to 13</dd></div>
+      <div class="rv"><dt>Sensors</dt><dd>Optical, temperature, accelerometer</dd></div>
+      <div class="rv"><dt>Voice</dt><dd>Microphone, recording light, one button</dd></div>
+      <div class="rv"><dt>Feedback</dt><dd>Vibration motor</dd></div>
+      <div class="rv"><dt>Battery</dt><dd>18.5 mAh, up to one week</dd></div>
+      <div class="rv"><dt>Recording</dt><dd>Up to 13 hours continuous</dd></div>
+      <div class="rv"><dt>Charging case</dt><dd>Up to 10 more full charges</dd></div>
+      <div class="rv"><dt>Connection</dt><dd>Bluetooth Low Energy</dd></div>
+      <div class="rv"><dt>Works with</dt><dd>iPhone, Android, Mac, Windows</dd></div>
+      <div class="rv"><dt>Rating</dt><dd>IP68</dd></div>
+    </dl>
+  </section>
+
+  <section class="sec reserve" id="reserve">
+    <div class="reserve-ring" aria-hidden="true"></div>
+    <p class="kicker rv">09 <span>Back it</span></p>
+    <h2 class="rv" style="--d:.06s">Final days<br>on Kickstarter.</h2>
+    <p class="rv" style="--d:.12s">Pledges start at $159 with three months of Membership included. Size and finish are chosen later through Backer Tools. Shipping is expected to begin in February 2027.</p>
+    <div class="cta-row rv" style="--d:.18s">
+      <a class="btn btn-solid btn-lg" href="https://www.kickstarter.com/projects/rollingsquare/interface-ai-smart-ring-for-voice-notes-agents-and-health" target="_blank" rel="noopener">Back Interface on Kickstarter<span class="arr">&#8599;</span></a>
+      <a class="btn btn-ghost btn-lg" href="https://rollingsquare.com" target="_blank" rel="noopener">Visit Rolling Square<span class="arr">&#8599;</span></a>
+    </div>
+    <p class="fine rv" style="--d:.22s">Campaign closes 20 December 2026. Pledging happens on Kickstarter.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="brand-ring sm"></span>
+  <p>Interface and Rolling Square are names of their respective owners. Website by Eclipticursor.</p>
+  <a href="#top">Back to top</a>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
