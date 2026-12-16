@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero.webp 2000w" imagesizes="100vw">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -89,10 +89,37 @@
       <p class="hero-p">Sixty two levels of private residences, turned toward the sunset over the Arabian Gulf.</p>
       <div class="hero-cta">
         <a class="btn btn-brass" href="#register">Enquire</a>
-        <a class="btn btn-line" href="#sky">Discover the Sky Residence</a>
+        <a class="btn btn-line" href="#walk">Step inside</a>
       </div>
     </div>
     <div class="hero-foot" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </section>
+
+
+  <!-- ===== walkthrough: step inside ===== -->
+  <section class="walk" id="walk" aria-label="Step inside Qamira Residences">
+    <div class="walk-stage" id="walkStage">
+      <picture class="walk-poster">
+        <source media="(max-width:900px)" srcset="vid/walk-poster-m.webp">
+        <img src="vid/walk-poster.webp" alt="The waterfront entrance of Qamira Residences at sunset" loading="lazy" decoding="async">
+      </picture>
+      <video id="walkVid" muted playsinline preload="none" aria-label="Walkthrough from the waterfront promenade through the lobby to the Sky Residence, the master suite and the infinity pool" data-hd="vid/walk-1280.mp4" data-sd="vid/walk-640.mp4"></video>
+      <div class="walk-shade" aria-hidden="true"></div>
+      <div class="walk-head">
+        <p class="eyebrow"><span class="ln"></span>Step inside</p>
+      </div>
+      <div class="walk-caps">
+        <div class="wcap" data-a="0" data-b="3"><h2>The entrance</h2><p>A palm lined promenade on the water leads to a bronze and travertine porte cochère.</p></div>
+        <div class="wcap" data-a="3" data-b="8.6"><h2>The lobby</h2><p>A double height arrival hall under a sculpted bronze chandelier, with a private lift to every residence.</p></div>
+        <div class="wcap" data-a="8.6" data-b="12.6"><h2>The Sky Residence</h2><p>The lift opens straight into seven metres of glass and the sun setting over the Gulf.</p></div>
+        <div class="wcap" data-a="12.6" data-b="16.8"><h2>The master suite</h2><p>Walnut, linen and a corner of glass, with the coastline lit up below.</p></div>
+        <div class="wcap" data-a="16.8" data-b="99"><h2>The infinity pool</h2><p>Out onto the terrace, where the water runs to the edge and meets the horizon.</p></div>
+      </div>
+      <ol class="walk-steps" aria-hidden="true">
+        <li>Entrance</li><li>Lobby</li><li>Sky Residence</li><li>Master Suite</li><li>Infinity Pool</li>
+      </ol>
+      <div class="walk-bar" aria-hidden="true"><i id="walkBar"></i></div>
+    </div>
   </section>
 
   <!-- ===== tower statement ===== -->
@@ -344,6 +371,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=4" defer></script>
+<script src="main.js?v=5" defer></script>
 </body>
 </html>

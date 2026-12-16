@@ -266,4 +266,49 @@ if (!REDUCED) {
 } else {
   readyWhenImg();
 }
+/* ---------- walkthrough: scroll scrubbed on desktop, autoplay in view on touch ---------- */
+{
+  const walk = $('#walk'), vid = $('#walkVid'), wcaps = $$('.wcap'), steps = $$('.walk-steps li'), wbar = $('#walkBar');
+  const SCRUB = FINE && !REDUCED && innerWidth >= 900;
+  if (SCRUB) document.documentElement.classList.add('scrub');
+  if (REDUCED) vid.controls = true;
+  else vid.loop = !SCRUB;
+  let loaded = false, inView = false, cur = 0, raf = 0, capK = -1;
+  const loadVid = () => {
+    if (loaded) return; loaded = true;
+    vid.preload = SCRUB ? 'auto' : 'metadata';
+    vid.src = (SCRUB || innerWidth > 900) ? vid.dataset.hd : vid.dataset.sd;
+    vid.load();
+  };
+  const setCaps = t => {
+    let k = wcaps.findIndex(c => t >= +c.dataset.a && t < +c.dataset.b); if (k < 0) k = 0;
+    if (k === capK) return; capK = k;
+    wcaps.forEach((c, i) => c.classList.toggle('on', i === k));
+    steps.forEach((x, i) => x.classList.toggle('on', i === k));
+  };
+  setCaps(0);
+  vid.addEventListener('loadeddata', () => { vid.classList.add('on'); if (!SCRUB && inView && !REDUCED) vid.play().catch(() => {}); });
+  const walkP = () => { const r = walk.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); };
+  const tick = () => {
+    raf = 0; if (!inView) return;
+    const d = vid.duration || 20, target = walkP() * (d - 0.06);
+    cur += (target - cur) * 0.14; if (Math.abs(target - cur) < 0.003) cur = target;
+    if (vid.readyState >= 2 && !vid.seeking && Math.abs(vid.currentTime - cur) > 0.015) vid.currentTime = cur;
+    setCaps(cur); wbar.style.transform = `scaleX(${(cur / d).toFixed(4)})`;
+    if (cur !== target || vid.seeking) raf = requestAnimationFrame(tick);
+  };
+  if (SCRUB) {
+    addEventListener('scroll', () => { if (inView && !raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    vid.addEventListener('seeked', () => { if (inView && !raf) raf = requestAnimationFrame(tick); });
+  } else {
+    vid.addEventListener('timeupdate', () => { const d = vid.duration || 20; setCaps(vid.currentTime); wbar.style.transform = `scaleX(${(vid.currentTime / d).toFixed(4)})`; });
+  }
+  new IntersectionObserver(es => { if (es[0].isIntersecting) loadVid(); }, { rootMargin: '100% 0px' }).observe(walk);
+  new IntersectionObserver(es => {
+    inView = es[0].isIntersecting;
+    if (SCRUB) { if (inView && !raf) raf = requestAnimationFrame(tick); }
+    else if (!REDUCED) { if (inView && vid.readyState >= 2 && !document.hidden) vid.play().catch(() => {}); else vid.pause(); }
+  }, { threshold: 0.15 }).observe(walk);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (inView && !SCRUB && !REDUCED && vid.readyState >= 2) vid.play().catch(() => {}); });
+}
 })();
