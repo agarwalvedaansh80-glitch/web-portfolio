@@ -276,7 +276,7 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
     { w: 'lobby', kind: 'drift', t: [0.5, 0.55], pan: 0.035, e: [0.5, 0.6] },
     { w: 'j-liftlobby-w', p: 'j-liftlobby-p', kind: 'lift', r: [0.4, 0.26, 0.6, 0.82], rp: [0.31, 0.32, 0.69, 0.68] },
     { w: 'j-lift-w', p: 'j-lift-p', kind: 'through', r: [0.305, 0.1, 0.785, 0.93], rp: [0.22, 0.17, 0.8, 0.82] },
-    { w: 'living', kind: 'drift', t: [0.6, 0.5], pan: 0.04, e: [0.55, 0.55] },
+    { w: 'living', p: 'j-living-p', kind: 'drift', t: [0.6, 0.5], tp: [0.5, 0.5], pan: 0.04, e: [0.55, 0.55] },
     { w: 'j-suite2-w', p: 'j-suite2-p', kind: 'drift', t: [0.62, 0.45], tp: [0.45, 0.4], pan: 0.04 },
     { w: 'j-threshold-w', p: 'j-threshold-p', kind: 'through', r: [0.245, 0.18, 0.755, 0.62], rp: [0.15, 0.28, 0.9, 0.6], zf: 0.88, ze: 0.64 },
     { w: 'pool', kind: 'end', t: [0.79, 0.52], e: [0.5, 0.45] }
@@ -287,7 +287,7 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
     if (port && s.tp) s.t = s.tp;
     if (port && s.rp) s.r = s.rp;
     if (s.r) s.t = [(s.r[0] + s.r[2]) / 2, (s.r[1] + s.r[3]) / 2];
-    if (!s.e) s.e = s.t;
+    if (!s.e || port) s.e = s.t;
   });
   const N = STILLS.length, TAIL = 0.5, SPAN = N - 1 + TAIL;
   const KIND = { portal: 0, rect: 1, lift: 2, drift: 3, through: 3, end: 4 };
@@ -463,7 +463,7 @@ void main(){
   const sec = $('#gallery'), canvas = $('#ringGl'), stage = $('#ringStage'), labN = $('#rlN'), labK = $('#rlK');
   const PANELS = $$('.ring-data li').map(li => ({ src: li.dataset.src, big: li.dataset.big, k: li.dataset.k, n: li.dataset.n }));
   const N = PANELS.length, TAU = Math.PI * 2;
-  const PW = 1.0, PH = 1.32, GAP = 0.82, R = N * (PW + GAP) / TAU, ARC = PW / R, SEG = 32;
+  const PW = 1.0, PH = 1.32, GAP = 0.45, R = N * (PW + GAP) / TAU, ARC = PW / R, SEG = 32;
   const VSR = `attribute vec2 aL;uniform float uTh;uniform float uRot;uniform float uR;uniform float uArc;uniform float uPH;uniform float uTilt;uniform float uCam;uniform float uY;uniform vec2 uProj;
 varying vec2 vUv;varying float vFace;
 void main(){vUv=aL+0.5;float an=uTh-uRot+aL.x*uArc;vec3 p=vec3(sin(an)*uR,aL.y*uPH,cos(an)*uR);vFace=cos(an);
@@ -643,35 +643,10 @@ void main(){vec2 s=uPA>uImgA?vec2(1.0,uImgA/uPA):vec2(uPA/uImgA,1.0);vec2 uv=(vU
 }
 
 /* =================================================================
-   FLOWING STRIP: two rows of photographs that drift and speed up with scroll
-   ================================================================= */
-{
-  const sec = $('#strip'), rows = $$('.strip-track', sec);
-  const st = rows.map((el, i) => ({ el, x: 0, w: 0, dir: i % 2 ? 1 : -1 }));
-  const measure = () => st.forEach(o => { o.w = o.el.scrollWidth / 2; if (o.dir > 0) o.x = -o.w; });
-  addEventListener('load', measure); addEventListener('resize', measure); measure();
-  let inView = false, raf = 0, last = 0, boost = 0, lastY = scrollY;
-  scrollHooks.push(() => { const d = scrollY - lastY; lastY = scrollY; boost = clamp(boost + Math.abs(d) * 0.5, 0, 700); });
-  const tick = now => {
-    raf = 0; if (!inView) return;
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
-    const sp = (REDUCED ? 0 : 34) + boost; boost *= Math.pow(0.08, dt);
-    for (const o of st) {
-      if (!o.w) continue;
-      o.x += o.dir * sp * dt;
-      if (o.x < -o.w) o.x += o.w; else if (o.x > 0) o.x -= o.w;
-      o.el.style.transform = `translate3d(${o.x.toFixed(1)}px,0,0)`;
-    }
-    raf = requestAnimationFrame(tick);
-  };
-  new IntersectionObserver(es => { inView = es[0].isIntersecting; last = 0; if (inView) { if (!st[0].w) measure(); if (!raf) raf = requestAnimationFrame(tick); } }).observe(sec);
-}
-
-/* =================================================================
    ARCH ZOOM: the pool opens from an arched window to full screen
    ================================================================= */
 {
-  const wrap = $('#poolZoom'), frame = $('#poolFrame'), img = $('img', frame), txt = $('#poolTxt');
+  const wrap = $('#cafeZoom'), frame = $('#cafeFrame'), img = $('img', frame), txt = $('#cafeTxt');
   const upd = vh => {
     const r = wrap.getBoundingClientRect(); if (r.bottom < -10 || r.top > vh + 10) return;
     const p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), e = REDUCED ? 1 : sstep(0, 0.8, p);
