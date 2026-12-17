@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" class="intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>EVA Nixie Watch by UltraNixie | A real Nixie glow on the wrist</title>
+<meta name="description" content="EVA, the Nixie watch from UltraNixie in Hong Kong: two American NL5870 tubes, sapphire crystal, raise to wake, wireless charging, zinc alloy or titanium. Website by Eclipticursor.">
+<meta name="theme-color" content="#070605">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Azeret+Mono:wght@300;400;500&family=Big+Shoulders+Display:wght@200;300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>/* any tap, click or key skips the opening at once, even before the page scripts load */(function(){var d=document.documentElement;function s(){if(d.classList.contains("intro")){d.classList.add("intro-skip");d.classList.remove("intro");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});})();</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="opening" id="intro" role="presentation">
+  <div class="op-tubes" aria-hidden="true">
+    <div class="op-tube"><span class="op-dig" id="opA">0</span></div>
+    <div class="op-tube"><span class="op-dig" id="opB">0</span></div>
+  </div>
+  <p class="op-word" aria-label="EVA"><span>E</span><span>V</span><span>A</span></p>
+  <p class="op-skip">Tap to skip</p>
+</div>
+<script>/* cathode cycle: both tubes run through 0 to 9, then settle on the hour where you are. Timed from the first painted frame; the page lifts by 2.6 s whatever happens */(function(){var a=document.getElementById("opA"),b=document.getElementById("opB"),h=new Date().getHours(),fa=String(Math.floor(h/10)),fb=String(h%10),t0=0;function f(n){if(!document.documentElement.classList.contains("intro"))return;if(!t0){t0=n;window.__op0=n;}var k=(n-t0)/1000;if(k<1.25){var i=Math.floor(k*16);a.textContent=i%10;b.textContent=(i+3)%10;requestAnimationFrame(f);}else{a.textContent=fa;b.textContent=fb;document.documentElement.classList.add("op-set");}}requestAnimationFrame(f);setTimeout(function(){document.documentElement.classList.remove("intro")},2600);})();</script>
+<div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="EVA Nixie Watch, back to top">EVA<small>by UltraNixie</small></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#inside">Inside</a><a href="#glow">The tube</a><a href="#everyday">Everyday</a><a href="#editions">Editions</a><a href="#specs">Specifications</a>
+  </nav>
+  <a class="btn btn-line" href="https://www.kickstarter.com/projects/ultranixie01/eva-nixie-a-real-nixie-glow-reimagined-for-the-wrist" target="_blank" rel="noopener" data-ks-short>Back it</a>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <h1 class="hero-word" aria-label="EVA Nixie"><span class="hw" aria-hidden="true"><span>E</span><span>V</span><span>A</span></span><span class="hw-sub" aria-hidden="true">Nixie Watch</span></h1>
+    <canvas id="heroGL" aria-hidden="true"></canvas>
+    <div class="hero-still" id="heroStill" aria-hidden="true">
+      <img src="img/r-dark66.webp" alt=""><img src="img/r-silver22.webp" alt=""><img src="img/r-glow56.webp" alt=""><img src="img/r-wrist29.webp" alt=""><img src="img/r-black00.webp" alt="">
+    </div>
+    <div class="hero-foot">
+      <div class="hero-claim">
+        <p class="claim kin-fade">A real Nixie glow, reimagined for the wrist.</p>
+        <p class="lede kin-fade">Two American NL5870 tubes, their numerals cut from real metal and sealed in glass, set under sapphire. Raise your wrist and the time glows.</p>
+      </div>
+      <div class="hero-act kin-fade">
+        <a class="btn btn-solid" href="https://www.kickstarter.com/projects/ultranixie01/eva-nixie-a-real-nixie-glow-reimagined-for-the-wrist" target="_blank" rel="noopener" data-ks-long>Back EVA on Kickstarter</a>
+        <p class="tally" id="tally"><b>US$163,477</b> pledged by <b>246</b> backers on a goal of about US$3,800, as of 17 December 2026.</p>
+      </div>
+    </div>
+    <p class="drag-hint" aria-hidden="true">Drag to turn</p>
+  </section>
+
+  <section class="say" aria-label="Statement">
+    <p class="say-text" data-say>Before pixels, numbers had a body. Ten metal numerals stacked in a glass tube, each one waiting for its turn to glow.</p>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="stage-sticky" id="sticky">
+      <img class="fallback" id="fallback" src="img/w-glow56.webp" width="1280" height="594" alt="EVA Nixie Watch with both tubes lit" decoding="async" loading="lazy">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="hud" aria-hidden="true">
+        <span class="hud-k" id="hudK">Cathode</span>
+        <span class="hud-n"><b id="hudN">0</b><i id="hudOf">of 9</i></span>
+        <span class="hud-bar"><b id="hudBar"></b></span>
+      </div>
+    </div>
+    <div class="step" data-step="0" id="inside">
+      <div class="step-inner card">
+        <h2>Ten numerals in every tube.</h2>
+        <p>Inside each NL5870 sit cathodes shaped into the numerals 0 to 9, one behind the other. Charge one and the gas around it glows a warm orange, so every digit you read has real shape and depth.</p>
+      </div>
+    </div>
+    <div class="step" data-step="1">
+      <div class="step-inner card">
+        <h2>Five layers, taken apart.</h2>
+        <p>Sapphire on top. Two tubes standing side by side. A custom circuit that drives them and senses your wrist. A 55 mAh cell that charges without a port. All of it held in a machined case.</p>
+        <ul class="parts-list">
+          <li>Sapphire crystal</li><li>Two NL5870 tubes</li><li>Custom circuit board</li><li>55 mAh battery</li><li>Zinc alloy or titanium case</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step" data-step="2">
+      <div class="step-inner card">
+        <h2>Closed at 16.8 mm.</h2>
+        <p>Everything returns into a case of 44 by 44.9 mm, about 85 g in zinc alloy or 70 g in titanium. The tubes now show the hour where you are.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="EVA in photographs">
+    <div class="strip-track" id="strip">
+      <figure><img src="img/s-desk.webp" width="680" height="413" alt="EVA glowing on a wrist at a desk" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-silver.webp" width="680" height="382" alt="EVA in a light case showing 22" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-cafe.webp" width="680" height="407" alt="EVA worn while typing at a cafe table" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-module.webp" width="680" height="382" alt="The tube module of EVA on a cutting mat" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-wrist29.webp" width="680" height="388" alt="EVA on a bare wrist showing 29" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-strapline.webp" width="680" height="388" alt="Two EVA watches on brown and amber straps" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-phone.webp" width="680" height="388" alt="EVA beside a phone for Bluetooth time sync" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-straps.webp" width="680" height="330" alt="EVA on an espresso brown strap among letters" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+
+  <section class="tube" id="glow">
+    <div class="tube-head">
+      <h2 class="big" data-kin>It started with the NL5870.</h2>
+      <p class="tube-lede rv">An American tube from the golden age of glowing electronics, no longer made. UltraNixie works from a pre-secured stock of original National and Burroughs 5870 tubes, and every one is voltage tested and aged by hand in their workshop before it goes into a watch.</p>
+    </div>
+    <figure class="tube-shot rv"><img src="img/w-macro.webp" width="1280" height="594" alt="Close view of a lit NL5870 tube inside the EVA case" loading="lazy" decoding="async"></figure>
+    <dl class="figs">
+      <div class="fig rv"><dt><span data-count="34">34</span><small>mm</small></dt><dd>Tube height. Compact enough for a wrist, where the common IN-16 stands taller.</dd></div>
+      <div class="fig rv"><dt><span data-count="13">13</span><small>mm</small></dt><dd>Physical numerals. Smaller tube, digits that still read clearly.</dd></div>
+      <div class="fig rv"><dt><span data-count="200000" data-sep>200,000</span><small>h</small></dt><dd>Dynamic life in the tube's historical specifications, against about 5,000 hours for the IN-16.</dd></div>
+    </dl>
+  </section>
+
+  <section class="every" id="everyday">
+    <h2 class="big" data-kin>Simple things, done in light.</h2>
+    <div class="every-grid">
+      <ol class="every-list" id="everyList">
+        <li data-shot="0" class="on"><h3>Raise to wake</h3><p>A built in 3-axis accelerometer follows your wrist. Lift it and the tubes glow. Prefer the buttons? Switch it off.</p><img class="every-inline" src="img/w-ride.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="1"><h3>A 99 second stopwatch</h3><p>Start it with a single press. A workout, a coffee brew, a quick challenge, counted in Nixie light.</p><img class="every-inline" src="img/f-stop.webp" width="440" height="382" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="2"><h3>12 or 24 hour</h3><p>Read the time the way you already do. Same glow, your format.</p><img class="every-inline" src="img/w-glove.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="3"><h3>Four backlight colours</h3><p>A quiet layer of light beneath the tubes. The orange glow stays; the mood around it changes.</p><img class="every-inline" src="img/f-colors.webp" width="680" height="388" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="4"><h3>Magnetic wireless charging</h3><p>A dedicated Qi cradle, about two hours to full. No exposed port anywhere on the case.</p><img class="every-inline" src="img/f-charge.webp" width="530" height="318" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="5"><h3>Sapphire crystal</h3><p>Scratch resistant and clear, so the glow stays vivid through workdays and weekends.</p><img class="every-inline" src="img/f-case.webp" width="680" height="388" alt="" loading="lazy" decoding="async"></li>
+      </ol>
+      <div class="every-view" aria-hidden="true">
+        <img class="on" src="img/w-ride.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
+        <img src="img/f-stop.webp" width="440" height="382" alt="" loading="lazy" decoding="async">
+        <img src="img/w-glove.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
+        <img src="img/f-colors.webp" width="680" height="388" alt="" loading="lazy" decoding="async">
+        <img src="img/f-charge.webp" width="530" height="318" alt="" loading="lazy" decoding="async">
+        <img src="img/f-case.webp" width="680" height="388" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <section class="night" aria-label="EVA at night">
+    <img src="img/w-black00.webp" width="1280" height="594" alt="EVA glowing 00 in the dark" loading="lazy" decoding="async">
+    <p class="night-line" data-kin>No pixels. Just real glow.</p>
+  </section>
+
+  <section class="editions" id="editions">
+    <h2 class="big" data-kin>Two metals. One glow.</h2>
+    <div class="ed-pair">
+      <article class="ed rv">
+        <figure><img src="img/r-dark66.webp" width="518" height="598" alt="EVA in a dark case on a brown strap" loading="lazy" decoding="async"></figure>
+        <h3>Zinc alloy</h3>
+        <p>Solid and substantial on the wrist, about 85 g. Retail price US$999.</p>
+      </article>
+      <article class="ed rv">
+        <figure><img src="img/r-silver22.webp" width="331" height="382" alt="EVA in a light metal case showing 22" loading="lazy" decoding="async"></figure>
+        <h3>Titanium</h3>
+        <p>Strong, corrosion resistant and lighter, about 70 g. Retail price US$1,299.</p>
+      </article>
+    </div>
+    <div class="ed-more">
+      <figure class="ed-red rv"><img src="img/s-red.webp" width="380" height="369" alt="EVA Red and Gold Edition with a red case and gold faceplate" loading="lazy" decoding="async"></figure>
+      <div class="ed-notes rv">
+        <h3>Make it yours</h3>
+        <dl>
+          <div><dt>Straps</dt><dd>Espresso Brown or Amber Gold leather.</dd></div>
+          <div><dt>Red and Gold Edition</dt><dd>A red case with a gold faceplate and Bluetooth Time Sync, for zinc alloy watches.</dd></div>
+          <div><dt>Dark Gray Faceplate</dt><dd>A darker face for the same glow, replacing the standard faceplate.</dd></div>
+          <div><dt>Bluetooth Time Sync</dt><dd>Connect to your phone and EVA sets itself to the right time.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="story">
+    <div class="story-text">
+      <h2 class="big" data-kin>It began in a grandfather's workshop.</h2>
+      <p class="rv">As a child, L.J. watched his grandfather bring old mechanical clocks back to life. In college he found the orange glow of Nixie tubes and began building clocks by hand, until one question would not leave him: could a real tube be worn on the wrist?</p>
+      <p class="rv">Hand built prototypes, miniaturised high voltage circuits and many late nights later, it became his graduation project, and then UltraNixie. Their first campaign in January 2025 was backed by 508 people; UltraNixie followed in April 2026. Nearly 1,400 of their Nixie watches are now on wrists around the world.</p>
+      <blockquote class="rv">Built from curiosity. Refined through obsession.</blockquote>
+    </div>
+    <div class="story-plates">
+      <figure class="rv"><img src="img/m-draft.webp" width="680" height="420" alt="Pencil design drawings of the EVA case from several angles" loading="lazy" decoding="async"><figcaption>Design drawings</figcaption></figure>
+      <figure class="rv"><img src="img/m-circuit.webp" width="680" height="387" alt="Circuit board layout for EVA" loading="lazy" decoding="async"><figcaption>Circuit layout</figcaption></figure>
+      <figure class="rv"><img src="img/m-model.webp" width="680" height="268" alt="3D model renders of the EVA case in two finishes" loading="lazy" decoding="async"><figcaption>Case model</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="specs" id="specs">
+    <h2 class="big" data-kin>Specifications</h2>
+    <dl class="spec-sheet">
+      <div class="rv"><dt>Nixie tubes</dt><dd>Two American NL5870</dd></div>
+      <div class="rv"><dt>Numerals</dt><dd>13 mm, real metal cathodes</dd></div>
+      <div class="rv"><dt>Tube life</dt><dd>Up to 200,000 hours</dd></div>
+      <div class="rv"><dt>Case</dt><dd>Zinc alloy or titanium alloy</dd></div>
+      <div class="rv"><dt>Case dimensions</dt><dd>44 x 44.9 x 16.8 mm</dd></div>
+      <div class="rv"><dt>Overall height</dt><dd>52 mm</dd></div>
+      <div class="rv"><dt>Weight</dt><dd>About 85 g zinc, 70 g titanium</dd></div>
+      <div class="rv"><dt>Crystal</dt><dd>Scratch resistant sapphire</dd></div>
+      <div class="rv"><dt>Battery</dt><dd>55 mAh, battery check built in</dd></div>
+      <div class="rv"><dt>Charging</dt><dd>Qi wireless, 1 W, about 2 hours</dd></div>
+      <div class="rv"><dt>Sensor</dt><dd>3-axis accelerometer for raise to wake</dd></div>
+      <div class="rv"><dt>Functions</dt><dd>Time, 12 or 24 hour, 99 s stopwatch</dd></div>
+      <div class="rv"><dt>Backlight</dt><dd>Four selectable colours</dd></div>
+      <div class="rv"><dt>Controls</dt><dd>Physical buttons</dd></div>
+      <div class="rv"><dt>Strap</dt><dd>115 mm and 75 mm, Espresso Brown or Amber Gold</dd></div>
+    </dl>
+  </section>
+
+  <section class="back" id="back">
+    <div class="back-grid">
+      <div class="back-copy">
+        <h2 class="back-title" data-kin>Back EVA.</h2>
+        <p class="rv" data-live>The campaign runs on Kickstarter until 17 December 2026, 8:00 AM Eastern. Pledges start at US$539 for zinc alloy and US$659 for titanium, with pairs from US$959. Shipping is charged after the campaign.</p>
+        <p class="rv" data-closed hidden>EVA's Kickstarter campaign closed on 17 December 2026, funded many times over its goal. Follow the project page for production updates.</p>
+        <ul class="back-facts rv">
+          <li><b>In the box</b>EVA Nixie Watch, Qi wireless charging pad, user manual</li>
+          <li><b>Warranty</b>One year</li>
+          <li><b>Delivery</b>Estimated May 2027, worldwide</li>
+        </ul>
+        <div class="back-links rv">
+          <a class="btn btn-solid" href="https://www.kickstarter.com/projects/ultranixie01/eva-nixie-a-real-nixie-glow-reimagined-for-the-wrist" target="_blank" rel="noopener" data-ks-long>Back EVA on Kickstarter</a>
+          <a class="btn btn-line" href="https://ultranixie.increwavejp.com/" target="_blank" rel="noopener">UltraNixie website</a>
+        </div>
+      </div>
+      <figure class="back-shot rv"><img src="img/m-box.webp" width="680" height="431" alt="EVA with its Qi charging pad and user manual" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot-mark">EVA</p>
+  <div class="foot-cols">
+    <p>EVA Nixie Watch by UltraNixie, Hong Kong.</p>
+    <p class="foot-links">
+      <a href="https://www.kickstarter.com/projects/ultranixie01/eva-nixie-a-real-nixie-glow-reimagined-for-the-wrist" target="_blank" rel="noopener">Kickstarter</a>
+      <a href="https://ultranixie.increwavejp.com/" target="_blank" rel="noopener">Website</a>
+      <a href="https://youtube.com/@ultranixie-m2h" target="_blank" rel="noopener">YouTube</a>
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
