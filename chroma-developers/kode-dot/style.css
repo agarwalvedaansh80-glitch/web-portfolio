@@ -439,3 +439,13 @@ img{display:block;max-width:100%}
 .sub-still{display:none}
 .no-gl .sub-still{display:block}
 .no-gl .sub-gl{display:none}
+
+.menu{overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-height:519px){
+  .menu{padding-top:66px;gap:10px}
+  .menu-links{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+  .menu-links a{font-size:28px;padding:6px 0;min-height:44px;display:flex;align-items:center}
+}
+@media (min-resolution:2dppx) and (min-width:561px){
+  .up-ph{height:auto;max-height:min(84vh,572px);width:min(468px,100%);aspect-ratio:720/880}
+}

@@ -29,10 +29,12 @@ export async function start({ soft = false } = {}) {
   // small pre-baked studio environment, cheap to filter
   {
     const pm = new THREE.PMREMGenerator(renderer);
-    const c = document.createElement('canvas'); c.width = 128; c.height = 64;
-    const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 64);
-    gr.addColorStop(0, '#3a3a3c'); gr.addColorStop(.5, '#141416'); gr.addColorStop(1, '#0a0a0b'); g.fillStyle = gr; g.fillRect(0, 0, 128, 64);
-    g.fillStyle = '#fff'; g.fillRect(52, 4, 24, 10); g.fillStyle = '#e8e4dc'; g.fillRect(8, 18, 14, 22); g.fillStyle = '#dfe8ff'; g.fillRect(100, 20, 12, 18);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, '#4a4a4d'); gr.addColorStop(.45, '#18181a'); gr.addColorStop(1, '#0a0a0b'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+    // studio soft boxes: a long top strip, two side panels and a warm kicker give crisp highlights on edges and glass
+    const box = (x, y, w, h, col, blur) => { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = col; g.fillRect(x, y, w, h); g.restore(); };
+    box(70, 6, 116, 14, '#ffffff', 2); box(12, 30, 26, 52, '#f3efe6', 3); box(214, 34, 24, 44, '#dfe8ff', 3); box(120, 96, 60, 8, '#ffb27a', 4); box(150, 40, 10, 40, '#ffffff', 1);
     const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose();
   }
@@ -45,15 +47,15 @@ export async function start({ soft = false } = {}) {
   /* ---------- geometry ---------- */
   const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
   const rrPath = (w, h, r, cx = 0, cy = 0) => { const p = new THREE.Path(), x = cx - w / 2, y = cy - h / 2; p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r); p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h); p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r); p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y); return p; };
-  const extrude = (shape, depth, bevel) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: PHONE ? 8 : 12 }); g.translate(0, 0, -depth / 2); return g; };
+  const extrude = (shape, depth, bevel) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: LOW ? 4 : 6, curveSegments: PHONE ? 8 : 12 }); g.translate(0, 0, -depth / 2); return g; };
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const W = 4.3, H = 7.3, SCR_W = 3.3, SCR_H = SCR_W * 502 / 410, SCR_Y = H / 2 - .5 - SCR_H / 2;
 
-  const phys = (o) => LOW ? new THREE.MeshStandardMaterial(o) : new THREE.MeshPhysicalMaterial({ ...o, clearcoat: .3, clearcoatRoughness: .45 });
-  const mShell = phys({ color: 0xe9e4d8, roughness: .6, metalness: 0 });
+  const phys = (o) => LOW ? new THREE.MeshStandardMaterial({ ...o, envMapIntensity: 1.1 }) : new THREE.MeshPhysicalMaterial({ ...o, clearcoat: .55, clearcoatRoughness: .28, envMapIntensity: 1.15 });
+  const mShell = phys({ color: 0xe9e4d8, roughness: .5, metalness: 0 });
   const mFront = phys({ color: 0xeeeae0, roughness: .56, metalness: 0 });
   const mBlack = new THREE.MeshStandardMaterial({ color: 0x111214, roughness: .45, metalness: .05 });
-  const mGlass = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: .1, metalness: 0 });
+  const mGlass = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: .06, metalness: .2, envMapIntensity: 1.4 });
   const mBlue = new THREE.MeshStandardMaterial({ color: 0x1f8ed8, roughness: .35 });
   const mRed = new THREE.MeshStandardMaterial({ color: 0xd8352a, roughness: .35 });
   const mGold = new THREE.MeshStandardMaterial({ color: 0xd9b35a, roughness: .3, metalness: 1 });
@@ -108,6 +110,10 @@ export async function start({ soft = false } = {}) {
   const scrTex = new THREE.CanvasTexture(SC); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = 4;
   const panelBack = new THREE.Mesh(extrude(rr(SCR_W + .62, SCR_H + .7, .5), .06, 0), mGlass); panelBack.position.set(0, -.08, -.04); scr.add(panelBack);
   const scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCR_W, SCR_H), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false })); scrMesh.position.z = .002; scr.add(scrMesh);
+  // cover glass: a thin reflective layer over the panel picks up the studio lights
+  const coverMat = LOW ? new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .04, metalness: 1, transparent: true, opacity: .08, depthWrite: false, envMapIntensity: 2 })
+    : new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .03, metalness: 0, transmission: 0, transparent: true, opacity: .18, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.4, depthWrite: false });
+  const cover = new THREE.Mesh(extrude(rr(SCR_W + .5, SCR_H + .58, .46), .02, 0), coverMat); cover.position.set(0, -.04, .04); cover.renderOrder = 4; scr.add(cover);
   { const fx = new THREE.Mesh(new THREE.BoxGeometry(1.1, .7, .02), mKapton); fx.position.set(0, -SCR_H / 2 - .3, -.05); scr.add(fx); }
   scr.position.y = SCR_Y;
 
