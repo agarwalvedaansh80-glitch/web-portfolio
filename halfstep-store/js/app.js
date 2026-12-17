@@ -1,4 +1,4 @@
-// Halfstep static preview — wires data + cart (localStorage) to the 3D scenes and the fx kit.
+// Halfstep storefront: wires data + cart (localStorage) to the 3D scenes and the fx kit.
 // The Shopify theme runs the same fx/3D modules with its own glue (hs-app.js) on the AJAX Cart API.
 import { COLOURWAYS, PRICE, FREE_SHIP, SIZES, SOLD_OUT, byId } from './data.js';
 import { createStage, createAnatomy } from './shoe3d.js';

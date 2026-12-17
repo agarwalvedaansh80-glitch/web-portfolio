@@ -1,4 +1,4 @@
-// Halfstep — motion + interaction kit. Data-agnostic: used by the static preview and the Shopify theme (as hs-fx.js).
+// Halfstep motion + interaction kit. Data-agnostic: used by the static storefront and the Shopify theme (as hs-fx.js).
 // Everything time-based runs on GSAP's ticker (requestAnimationFrame), so it stays smooth and deterministic.
 const { gsap } = window;
 const $ = (s, r = document) => r.querySelector(s);

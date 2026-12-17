@@ -1,4 +1,4 @@
-// Product data for the static preview. In the Shopify theme this comes from the product object + theme settings.
+// Product data for the static storefront. In the Shopify theme this comes from the product object + theme settings.
 // sw = swatch (the knit colour), acid = the accent that floods the UI when this colourway is picked, ink = text on acid.
 export const PRICE = 140;
 export const FREE_SHIP = 120;

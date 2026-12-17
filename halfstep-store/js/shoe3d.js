@@ -8,7 +8,7 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// ?capture: deterministic demo recording — render at most once per 30 fps video frame
+// ?capture: deterministic recording, render at most once per 30 fps video frame
 const CAPTURE = /[?&]capture/.test(location.search);
 const RENDERERS = [];
 if (CAPTURE) window.__hsSync = () => { const b = new Uint8Array(4); RENDERERS.forEach((r) => { const gl = r.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); }); return RENDERERS.length; };
