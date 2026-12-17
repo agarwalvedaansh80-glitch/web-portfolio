@@ -260,7 +260,7 @@ export function start() {
       // keep callouts clear of the step copy on the left
       let right = 0;
       for (const s of steps.slice(1, 3)) { const r = s.querySelector('.step-inner').getBoundingClientRect(); right = Math.max(right, r.right); }
-      minX = right + 16;
+      minX = right + 40;
     }
     for (const c of CALLS) c.w = 0;
     dirty = true;

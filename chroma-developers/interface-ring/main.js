@@ -146,12 +146,11 @@ function onScroll() {
     if (ar.bottom <= 0 || ar.top >= vh) continue;
     const p = clamp(-ar.top / Math.max(1, ar.height - vh), 0, 1);
     const open = ease(clamp(p / 0.6, 0, 1));
-    a.disc.style.transform = `scale(${(tall ? 0.86 + open * 0.14 : 0.62 + open * 0.38).toFixed(4)})`;
+    a.disc.style.transform = `scale(${(tall ? 0.86 + open * 0.14 : 0.88 + open * 0.12).toFixed(4)})`;
     a.img.style.transform = `scale(${(1.08 - open * 0.08).toFixed(4)})`;
-    const t = clamp((p - (tall ? 0.15 : 0.42)) / 0.25, 0, 1);
+    const t = clamp((p - 0.15) / 0.25, 0, 1);
     a.text.style.opacity = t.toFixed(3);
     a.text.style.transform = `translate3d(0,${((1 - t) * 24).toFixed(1)}px,0)`;
-    if (!tall && a.darkPhoto && open > 0.6 && ar.top <= 30 && ar.bottom > 30) dark = true;
   }
   // nav turns light over dark surfaces
   for (const el of darkEls) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.top <= 30 && r.bottom > 30) dark = true; }

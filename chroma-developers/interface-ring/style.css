@@ -131,13 +131,23 @@ html.go .kin-fade{opacity:1;transform:none}
 .ap-text.dark::before{background:radial-gradient(closest-side,rgba(246,247,247,.88),rgba(246,247,247,0))}
 .ap-text.dark h2{text-shadow:0 2px 30px rgba(255,255,255,.6)}
 .ap-text.dark p{color:var(--graphite);text-shadow:none}
-/* wide screens: words sit beside or below the subject, never across a face or the ring */
+/* wide screens: the photograph sits in a large frame on the left and the words on plain ground to its right, never on the photo */
 @media (min-aspect-ratio:1/1){
-  .aperture:not(.ap-two) .ap-text{justify-self:end;text-align:left;max-width:min(560px,44vw);margin-right:max(var(--gut),4vw)}
-  .aperture:not(.ap-two) .ap-text p{margin-left:0}
-  .ap-two .ap-pin{place-items:end center}
-  .ap-two .ap-text{margin-bottom:clamp(28px,6vh,64px)}
-  .ap-two .ap-text h2{font-size:clamp(32px,3.6vw,58px)}
+  .ap-pin{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4.5vw,80px);padding:calc(60px + 4vh) var(--gut) 5vh;place-items:stretch}
+  .ap-disc{position:relative;inset:auto;width:100%;height:calc(100svh - 60px - 9vh);transform:scale(.88);border-radius:14px}
+  .aperture:not(.ap-two) .ap-disc img{object-position:38% 40%}
+  .ap-two .ap-disc{height:auto;max-height:calc(100svh - 60px - 9vh);aspect-ratio:5/3;align-self:center;background:#ebddcf}
+  .ap-two .ap-disc img{object-fit:cover;object-position:50% 50%}
+  .ap-text,.ap-text.dark{align-self:center;text-align:left;color:var(--ink);padding:0;max-width:520px}
+  .ap-text::before{display:none}
+  .ap-text h2,.ap-text.dark h2{text-shadow:none;font-size:clamp(32px,3.6vw,60px)}
+  .ap-text p,.ap-text.dark p{margin:18px 0 0;color:var(--graphite);text-shadow:none}
+}
+@media (min-aspect-ratio:1/1) and (max-height:519px){
+  .ap-pin{padding:calc(56px + 3vh) var(--gut) 4vh;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
+  .ap-disc{height:calc(100svh - 56px - 7vh)}
+  .ap-text h2,.ap-text.dark h2{font-size:24px}
+  .ap-text p,.ap-text.dark p{font-size:14px;margin-top:10px}
 }
 /* tall screens: the whole photograph stays in a square frame with the words beneath, nobody is cropped */
 @media (max-aspect-ratio:1/1){
@@ -363,8 +373,6 @@ main>section{position:relative;z-index:3}
   .card p{font-size:14px}
   .hud{display:none}
   .strip-head p{display:none}
-  .ap-two .ap-text p{display:none}
-  .ap-two .ap-text h2{font-size:26px}
 }
 /* ---------- touch: no live blur, calmer motion ---------- */
 @media (hover:none),(pointer:coarse){
