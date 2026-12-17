@@ -7,7 +7,8 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = s => document.querySelector(s);
 
 /* layout vars for the 3D ring stage and its still image */
-const setVars = () => applyLayoutVars(root, innerWidth, sticky.clientHeight || innerHeight);
+let ringBottom = 0;
+const setVars = () => { const L = applyLayoutVars(root, innerWidth, sticky.clientHeight || innerHeight); ringBottom = L.cy * (sticky.clientHeight || innerHeight) + L.size / 2; };
 setVars();
 addEventListener('resize', setVars, { passive: true });
 
@@ -63,7 +64,9 @@ const afterIntro = [], onReveal = [];
     if (done) return;
     if (!root.classList.contains('intro')) { finish(true); return; } // the failsafe already lifted it
     const t0 = window.__op0 || now;
-    const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3);
+    // a slow first paint shortens the run, so the page is always clear within 2.8 s of opening the link
+    const dur = Math.max(1100, Math.min(DUR, 2300 - t0));
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     bar.style.transform = `scaleX(${e.toFixed(4)})`;
     if (k >= 1) { finish(false); return; }
     requestAnimationFrame(tick);
@@ -85,9 +88,12 @@ if (introDone) afterIntro.splice(0).forEach(f => f());
 /* still fan for screens without a GPU: centred between the name and the copy */
 const fitFan = () => {
   const hero = $('#top'), w = $('.hero-word').getBoundingClientRect(), f = $('.hero-foot').getBoundingClientRect(), h = hero.getBoundingClientRect();
-  const mid = ((w.bottom + f.top) / 2 - h.top) / h.height * 100;
+  // the name's box carries empty space under its letters (no descenders), so the fan may use it
+  const top = w.bottom - w.height * 0.12;
+  const mid = ((top + f.top) / 2 - h.top) / h.height * 100;
   hero.style.setProperty('--fanY', mid.toFixed(2) + '%');
-  hero.style.setProperty('--fanH', Math.round(Math.max(70, Math.min(340, (f.top - w.bottom) * 0.62))) + 'px');
+  // the fanned photos stand about 1.22 times their own height, so this fills roughly 85 percent of the space
+  hero.style.setProperty('--fanH', Math.round(Math.max(96, Math.min(380, (f.top - top) * 0.7))) + 'px');
 };
 fitFan(); addEventListener('resize', fitFan, { passive: true }); if (document.fonts) document.fonts.ready.then(fitFan);
 
@@ -126,6 +132,7 @@ const nav = $('#nav');
 const darkEls = ['#stage', '#agents', '#battery', '#reserve', '.foot'].map(s => $(s));
 const aps = [...document.querySelectorAll('.aperture')].map(el => ({ el, disc: el.querySelector('.ap-disc'), img: el.querySelector('.ap-disc img'), text: el.querySelector('.ap-text'), darkPhoto: !el.classList.contains('ap-two') }));
 const strip = $('#strip'), track = $('#stripTrack');
+const stepCards = [...document.querySelectorAll('.step .card')];
 let trackSpan = 0, lastLit = -1, ticking = false;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = t => 1 - Math.pow(1 - t, 3);
@@ -160,6 +167,21 @@ function onScroll() {
   if (sr.bottom > 0 && sr.top < vh) {
     const p = clamp(-sr.top / Math.max(1, sr.height - vh), 0, 1);
     track.style.transform = `translate3d(${(-p * trackSpan).toFixed(1)}px,0,0)`;
+  }
+  // tall screens: each step card fades fully out before it can rise onto the ring, so no text ever sits on it
+  if (innerWidth <= vh) {
+    const edge = sticky.getBoundingClientRect().top + ringBottom;
+    for (const c of stepCards) {
+      const r = c.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > vh + 40) continue;
+      const rest = vh - 16 - r.height;
+      const fade = clamp(rest - edge, 12, 64);
+      const o = clamp((r.top - edge) / fade, 0, 1);
+      c.style.opacity = o < 1 ? o.toFixed(3) : '';
+      c.style.visibility = o <= 0 ? 'hidden' : '';
+    }
+  } else {
+    for (const c of stepCards) if (c.style.opacity || c.style.visibility) { c.style.opacity = ''; c.style.visibility = ''; }
   }
   // statement lights word by word
   if (say && sayWords.length) {

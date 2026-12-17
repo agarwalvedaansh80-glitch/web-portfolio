@@ -23,7 +23,7 @@
   <div class="op-line"><i id="introBar"></i></div>
   <p class="op-skip">Tap to skip</p>
 </div>
-<script>/* the opening is timed from its first painted frame, so slow phones see all of it, and it can never stay past 2.6 s */requestAnimationFrame(function(){window.__op0=performance.now();setTimeout(function(){document.documentElement.classList.remove("intro")},2600)});</script>
+<script>/* the opening is timed from its first painted frame, and it can never stay past 2.9 s from opening the link */requestAnimationFrame(function(){window.__op0=performance.now();setTimeout(function(){document.documentElement.classList.remove("intro")},Math.max(1500,2900-performance.now()))});</script>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
 
 <header class="nav" id="nav">
