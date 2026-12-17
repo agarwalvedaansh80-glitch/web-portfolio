@@ -22,7 +22,8 @@ export function start() {
   const sticky = document.getElementById('sticky');
   const labelsEl = document.getElementById('labels');
   const hudK = document.getElementById('hudK'), hudN = document.getElementById('hudN'), hudOf = document.getElementById('hudOf'), hudBar = document.getElementById('hudBar');
-  const tapHint = document.getElementById('tapHint');
+  const tapHint = document.getElementById('tapHint'), swipeHint = document.getElementById('swipeHint');
+  const partItems = [...document.querySelectorAll('.parts-list li')];
   const coarse = matchMedia('(pointer: coarse)').matches;
   const fail = () => { root.classList.add('no3d'); root.classList.remove('gl-on'); };
 
@@ -221,8 +222,22 @@ export function start() {
   const glow = new THREE.Color(0xb33a4b);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let tapped = false, downX = 0, downY = 0, downT = 0;
-  canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = performance.now(); });
+  // phones: a finger sliding sideways travels along the keyboard
+  const HALF = 0.95;                                    // half the width of the zoomed window: about 8 white keys
+  let zk = 0, dragOff = 0, dragging = false, dragX = 0, swiped = false;
+  canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = performance.now(); dragging = true; dragX = e.clientX; });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging || zk < 0.5) return;
+    const dx = e.clientX - dragX; dragX = e.clientX;
+    if (Math.abs(e.clientX - downX) < 6) return;
+    dragOff -= dx * (2 * HALF / Math.max(1, rect.w));
+    if (!swiped && Math.abs(e.clientX - downX) > 30) swiped = true;
+    need();
+  }, { passive: true });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerup', e => {
+    endDrag();
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10 || performance.now() - downT > 600) return;
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -295,8 +310,20 @@ export function start() {
       );
       const qq = pose[FOCUS];
       fb.translate(v.set(qq.x + L / 2 - cx, qq.y - cy, 0));
-      const fbv = fitDist(fb, d1, portrait() ? 0.4 : 0.6, 0.78);
+      const fbv = fitDist(fb, d1, portrait() ? 0.96 : 0.6, portrait() ? 0.92 : 0.78);
       c = c.clone().lerp(fbv.c, e); dd = lerp(dd, fbv.d, e);
+    }
+    // phones: while the board lies open, the camera comes down to about eight keys and travels along them
+    zk = portrait() ? sm(cl((p - 0.44) / 0.05)) * (1 - sm(cl((p - 0.59) / 0.05))) : 0;
+    if (zk > 0) {
+      const X0 = 3.5 * L + 0.05 - HALF;
+      const q = cl((p - 0.47) / 0.12);
+      const lo = -X0 - lerp(-X0, X0, q), hi = X0 - lerp(-X0, X0, q);
+      dragOff = cl(dragOff, lo, hi);
+      const panX = lerp(-X0, X0, q) + dragOff;
+      const zb = new THREE.Box3(new THREE.Vector3(panX - HALF, -0.05, -D / 2), new THREE.Vector3(panX + HALF, 0.17, D / 2));
+      const fz = fitDist(zb, d1, 1, 0.9);
+      c = c.clone().lerp(fz.c, zk); dd = lerp(dd, fz.d, zk);
     }
     tgt.copy(c); camPos.copy(c).addScaledVector(d1, dd);
     camera.position.copy(camPos); camera.lookAt(tgt);
@@ -345,8 +372,11 @@ export function start() {
     if (st !== hudState) {
       hudState = st; const [a, n, o, f] = st.split('|');
       hudK.textContent = a; hudN.textContent = n; hudOf.textContent = o; hudBar.style.setProperty('--p', (+f).toFixed(3));
+      const lit6 = a === 'Parts' ? Math.round(+f * 6) : 0;
+      partItems.forEach((li, k) => li.classList.toggle('on', k < lit6));
     }
     tapHint.classList.toggle('on', !tapped && p > 0.47 && p < 0.62);
+    if (swipeHint) swipeHint.classList.toggle('on', !swiped && zk > 0.6);
 
     if (busy) raf = requestAnimationFrame(frame); else last = 0;
   }

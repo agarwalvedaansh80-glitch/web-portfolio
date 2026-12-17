@@ -22,17 +22,16 @@ const setVars = () => applyLayoutVars(root, innerWidth, sticky.clientHeight || i
 setVars();
 addEventListener('resize', setVars, { passive: true });
 
-/* nav turns solid once the hero is behind it */
+/* nav: clear over the hero, ivory over light sections, ebony over dark ones */
 const nav = $('#nav');
-const navState = () => nav.classList.toggle('solid', scrollY > innerHeight * 0.6);
+const darkSecs = [...document.querySelectorAll('.stage,.gal,.back,.foot')];
+const navState = () => {
+  const y = 30;
+  const dark = darkSecs.some(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+  nav.classList.toggle('dark', dark);
+  nav.classList.toggle('solid', !dark && scrollY > 40);
+};
 navState();
-
-/* headings rise word by word */
-document.querySelectorAll('[data-kin]').forEach(el => {
-  let i = 0;
-  el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
-  el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w" aria-hidden="true"><span style="--i:${i++}">${w}</span></span>`).join(' ');
-});
 
 /* statement: words darken as it scrolls through */
 const say = $('[data-say]');
@@ -68,58 +67,43 @@ function kinUpdate() {
 /* reveals */
 function startReveals() {
   root.classList.add('go');
-  const els = document.querySelectorAll('.rv,[data-kin]');
+  const els = [...document.querySelectorAll('.rv,[data-kin]')];
   if (reduce || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
+  // a clipped element has no visible area of its own, so each one is watched through its parent
+  const map = new Map();
+  els.forEach(el => { const p = el.parentElement; if (!map.has(p)) map.set(p, []); map.get(p).push(el); });
   const io = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-  els.forEach(el => io.observe(el));
+    for (const e of es) if (e.isIntersecting) {
+      const list = map.get(e.target) || [];
+      list.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.94) el.classList.add('in'); });
+      if (list.every(el => el.classList.contains('in'))) io.unobserve(e.target);
+    }
+  }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+  map.forEach((_, p) => io.observe(p));
+  // tall parents: children further down are revealed as they arrive
+  addEventListener('scroll', () => { for (const el of els) if (!el.classList.contains('in')) { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.94 && r.bottom > 0) el.classList.add('in'); } }, { passive: true });
 }
 
-/* opening: lifts by itself at about 2.3 s, or at once on any tap, key or wheel */
+/* opening: the hero keyboard opens from a block (CSS, about 1.8 s); the head script ends it, or any tap skips it */
 let introDone = false;
 const afterIntro = [];
 const flush = () => { if (introDone) afterIntro.splice(0).forEach(f => f()); };
-(function runIntro() {
-  const intro = $('#intro');
-  const end = () => { introDone = true; flush(); };
-  if (!intro || !root.classList.contains('intro')) { if (intro) intro.remove(); startReveals(); end(); return; }
-  const t0 = performance.now(), DUR = reduce ? 700 : 2050;
-  let done = false;
-  const finish = instant => {
-    if (done) return; done = true;
-    root.classList.add(instant ? 'intro-skip' : 'intro-out');
-    root.classList.remove('intro');
-    startReveals();
-    setTimeout(() => { root.classList.remove('intro-out', 'intro-skip'); intro.remove(); end(); }, instant ? 0 : 600);
-  };
-  intro.addEventListener('pointerdown', () => finish(true));
-  const tick = now => {
-    if (done) return;
-    if (!root.classList.contains('intro')) { finish(root.classList.contains('intro-skip')); return; }
-    if (now - t0 >= DUR) { finish(false); return; }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+(function watchIntro() {
+  const end = () => { if (introDone) return; introDone = true; startReveals(); flush(); };
+  if (!root.classList.contains('intro')) { end(); return; }
+  new MutationObserver((_, mo) => { if (!root.classList.contains('intro')) { mo.disconnect(); end(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { root.classList.remove('intro'); }, reduce ? 300 : 1850);
 })();
 
-/* hero ring of photographs: fetched and decoded off the main thread during the opening, built after it */
-const HERO = ['r-block', 'r-desk', 'r-fold', 'r-studio', 'r-white', 'r-laptop', 'r-zigzag', 'r-phones', 'r-keys', 'r-plinth'];
-const heroBitmaps = (!reduce && typeof createImageBitmap === 'function')
-  ? Promise.all(HERO.map(n => fetch(`img/${n}.webp`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none' })).catch(() => null)))
-  : Promise.resolve(null);
-if (!reduce) afterIntro.push(() => import('./ring.js').then(m => heroBitmaps.then(bm => m.start(HERO, bm))).catch(() => root.classList.add('no-hero3d')));
-flush();
-
-/* still arrangement for screens without a GPU, centred between the name and the copy */
-const fitFan = () => {
-  const hero = $('#top'), w = $('.hero-word').getBoundingClientRect(), f = $('.hero-foot').getBoundingClientRect(), h = hero.getBoundingClientRect();
-  hero.style.setProperty('--fanY', (((w.bottom + f.top) / 2 - h.top) / h.height * 100).toFixed(2) + '%');
-  const shown = [...document.querySelectorAll('.hero-still img')].filter(i => getComputedStyle(i).display !== 'none').length || 1;
-  const byW = (innerWidth - 32 - (shown - 1) * 12) / (shown * 1.6);
-  hero.style.setProperty('--fanH', Math.round(Math.max(70, Math.min(420, (f.top - w.bottom) * 0.72, byW))) + 'px');
-};
-fitFan(); addEventListener('resize', fitFan, { passive: true }); if (document.fonts) document.fonts.ready.then(fitFan);
+/* hero keyboard: keys light under the pointer or a finger sliding along it (visual only) */
+const kb = $('#kb');
+if (kb) {
+  const light = el => { if (!el || !kb.contains(el) || (el.tagName !== 'B' && el.tagName !== 'I')) return; el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 260); };
+  kb.addEventListener('pointerover', e => light(e.target));
+  kb.addEventListener('pointerdown', e => light(document.elementFromPoint(e.clientX, e.clientY)));
+  kb.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') light(document.elementFromPoint(e.clientX, e.clientY)); }, { passive: true });
+  kb.style.touchAction = 'pan-y';
+}
 
 /* the 3D piano loads only once the opening has cleared and its section comes near */
 const stage = $('#stage');
@@ -139,13 +123,22 @@ afterIntro.push(() => {
 });
 flush();
 
-/* flowing photo strip: a second copy makes the loop seamless; it only runs on screen */
-const strip = $('#strip');
-if (strip) {
-  [...strip.children].forEach(f => { const c = f.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('img').alt = ''; strip.appendChild(c); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { strip.parentElement.classList.toggle('run', es[0].isIntersecting && !reduce); }).observe(strip.parentElement);
-  const pre = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; pre.disconnect(); strip.querySelectorAll('img').forEach(i => { i.loading = 'eager'; i.decode && i.decode().catch(() => {}); }); }, { rootMargin: '150% 0px' });
-  pre.observe(strip.parentElement);
+/* gallery: the vertical scroll carries the photographs sideways */
+const gal = $('#gal'), track = $('#galTrack');
+let galMax = 0;
+const galSize = () => { if (track) galMax = Math.max(0, track.scrollWidth - innerWidth); };
+function galUpdate() {
+  if (!gal) return;
+  const r = gal.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  const k = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+  track.style.transform = `translate3d(${(-k * galMax).toFixed(1)}px,0,0)`;
+}
+if (gal) {
+  galSize(); addEventListener('resize', () => { galSize(); galUpdate(); }, { passive: true });
+  track.querySelectorAll('img').forEach(i => i.addEventListener('load', galSize));
+  const pre = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; pre.disconnect(); track.querySelectorAll('img').forEach(i => { i.loading = 'eager'; i.decode && i.decode().then(galSize).catch(() => {}); }); }, { rootMargin: '150% 0px' });
+  pre.observe(gal);
 }
 
 /* everyday: the item nearest the middle of the screen picks the photograph */
@@ -167,13 +160,29 @@ if (list && view) {
   pre.observe(list);
 }
 
+/* tall screens: a copy card fades once it is pushed up off its resting place, so it never passes over the piano */
+const portraitMQ = matchMedia('(max-aspect-ratio: 1/1)');
+const cards = [...document.querySelectorAll('.stage .card')];
+let cardsFaded = false;
+function cardFade() {
+  if (!portraitMQ.matches) { if (cardsFaded) { cards.forEach(c => { c.style.opacity = ''; }); cardsFaded = false; } return; }
+  const r = stage.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  cardsFaded = true;
+  const rest = innerHeight - parseFloat(getComputedStyle(cards[0]).bottom || 20) ;
+  for (const c of cards) {
+    const b = c.getBoundingClientRect().bottom;
+    c.style.opacity = Math.max(0, Math.min(1, 1 - (rest - b - 2) / 90)).toFixed(3);
+  }
+}
+
 /* scroll work, batched to one frame */
 let ticking = false;
 addEventListener('scroll', () => {
   if (ticking) return; ticking = true;
-  requestAnimationFrame(() => { ticking = false; navState(); sayUpdate(); kinUpdate(); if (everyNear) everyNear(); });
+  requestAnimationFrame(() => { ticking = false; navState(); sayUpdate(); kinUpdate(); galUpdate(); cardFade(); if (everyNear) everyNear(); });
 }, { passive: true });
-sayUpdate(); kinUpdate();
+sayUpdate(); kinUpdate(); cardFade();
 
 /* cursor: a dot inside a ring, on fine pointers only */
 if (fine && !reduce) {
@@ -191,6 +200,6 @@ if (fine && !reduce) {
     dot.style.transform = `translate3d(${x}px,${y}px,0)`;
     if (!raf) raf = requestAnimationFrame(loop);
   }, { passive: true });
-  document.addEventListener('pointerover', e => { if (e.target.id !== 'gl') cur.classList.toggle('hot', !!e.target.closest('a,button,#heroGL')); });
+  document.addEventListener('pointerover', e => { if (e.target.id !== 'gl') cur.classList.toggle('hot', !!e.target.closest('a,button,.kb')); });
   document.addEventListener('pointerleave', () => { root.classList.remove('has-cursor'); shown = false; });
 }

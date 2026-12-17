@@ -6,55 +6,42 @@
 <meta name="robots" content="noindex,nofollow">
 <title>PLIAVO | The Fold-and-Go Piano</title>
 <meta name="description" content="PLIAVO, the Fold-and-Go Piano from Denver: 84 rigid keys across seven octaves that fold accordion style from 113 cm into a 16 cm block. USB-C and Bluetooth MIDI, 128 voices, about five hours of play.">
-<meta name="theme-color" content="#14110f">
+<meta name="theme-color" content="#ece5d6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>/* any tap, click, key or wheel skips the opening at once, even before the page scripts load */(function(){var d=document.documentElement;function s(){if(d.classList.contains("intro")){d.classList.add("intro-skip");d.classList.remove("intro");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("intro")},2900);})();</script>
+<script>/* any tap, click, key or wheel skips the opening at once, even before the page scripts load */(function(){var d=document.documentElement;function s(){if(d.classList.contains("intro")){d.classList.add("intro-skip");d.classList.remove("intro");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("intro")},1900);})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div class="opening" id="intro" role="presentation">
-  <div class="op-fold" aria-hidden="true">
-    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-  </div>
-  <p class="op-word">PLIAVO</p>
-  <p class="op-skip">Tap to skip</p>
-</div>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
 
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="PLIAVO, back to top">PLIAVO</a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#unfold">Unfold</a><a href="#play">Play</a><a href="#sizes">Sizes</a><a href="#specs">Specifications</a>
+    <a href="#unfold">Unfold</a><a href="#everyday">Play</a><a href="#sizes">Sizes</a><a href="#specs">Specifications</a>
   </nav>
-  <a class="btn btn-line" href="https://www.kickstarter.com/projects/pliavo/pliavo-the-84-key-piano-that-goes-with-you" target="_blank" rel="noopener" data-ks-short>Back it</a>
+  <a class="nav-back" href="https://www.kickstarter.com/projects/pliavo/pliavo-the-84-key-piano-that-goes-with-you" target="_blank" rel="noopener" data-ks-short>Back it</a>
 </header>
 
 <main>
   <section class="hero" id="top">
+    <div class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <h1 class="hero-word" aria-label="PLIAVO, the Fold-and-Go Piano"><span class="hw" aria-hidden="true"><span>P</span><span>L</span><span>I</span><span>A</span><span>V</span><span>O</span></span></h1>
-    <canvas id="heroGL" aria-hidden="true"></canvas>
-    <div class="hero-still" id="heroStill" aria-hidden="true">
-      <img src="img/r-block.webp" alt=""><img src="img/r-desk.webp" alt=""><img src="img/r-zigzag.webp" alt="">
-    </div>
-    <div class="hero-foot">
+    <div class="hero-mid">
       <div class="hero-claim">
-        <p class="claim kin-fade">The Fold-and-Go Piano.</p>
-        <p class="lede kin-fade">Eighty-four rigid keys across seven octaves. Fold it accordion style and the whole keyboard closes into a block 16 cm long.</p>
+        <p class="claim">The Fold-and-Go Piano.</p>
+        <p class="lede">Eighty-four rigid keys across seven octaves. Fold it accordion style and the whole keyboard closes into a block 16 cm long.</p>
+        <div class="hero-act">
+          <a class="btn btn-solid" href="https://www.kickstarter.com/projects/pliavo/pliavo-the-84-key-piano-that-goes-with-you" target="_blank" rel="noopener" data-ks-long>Back PLIAVO on Kickstarter</a>
+          <p class="tally" id="tally"><b>US$539,256</b> pledged by <b>3,384</b> backers on a US$3,000 goal, as of 17 December 2026.</p>
+        </div>
       </div>
-      <div class="hero-act kin-fade">
-        <a class="btn btn-solid" href="https://www.kickstarter.com/projects/pliavo/pliavo-the-84-key-piano-that-goes-with-you" target="_blank" rel="noopener" data-ks-long>Back PLIAVO on Kickstarter</a>
-        <p class="tally" id="tally"><b>US$539,256</b> pledged by <b>3,384</b> backers on a US$3,000 goal, as of 17 December 2026.</p>
-      </div>
+      <figure class="hero-shot"><img src="img/e-white-m.webp" srcset="img/e-white-m.webp 1200w, img/e-white.webp 2400w" sizes="(max-width:760px) 92vw, 48vw" width="1200" height="712" alt="PLIAVO folded into a block beside its speaker" fetchpriority="high" decoding="async"></figure>
     </div>
-    <p class="drag-hint" aria-hidden="true">Drag to turn</p>
-  </section>
-
-  <section class="say" aria-label="Statement">
-    <p class="say-text" data-say>A full keyboard used to mean a room built around it. This one waits on a shelf, slips into a bag, and opens wherever you are.</p>
+    <div class="kb" id="kb" aria-hidden="true"><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span><span class="oct"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--k:1"></i><i style="--k:2"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span></div>
   </section>
 
   <section class="stage" id="stage">
@@ -68,6 +55,7 @@
         <span class="hud-bar"><b id="hudBar"></b></span>
       </div>
       <p class="tap-hint" id="tapHint" aria-hidden="true">Tap the keys</p>
+      <p class="tap-hint swipe-hint" id="swipeHint" aria-hidden="true">Swipe along the board</p>
     </div>
     <div class="step" data-step="0" id="unfold">
       <div class="step-inner card">
@@ -78,13 +66,13 @@
     <div class="step" data-step="1">
       <div class="step-inner card">
         <h2>Each section is one octave.</h2>
-        <p>C through B on every panel, joined by accordion hinges. Open them in sequence, no tools, and each octave lands flat beside the last.</p>
+        <p>C through B on every panel, joined by accordion hinges. They open together like the bellows of an accordion, no tools needed, until every octave lies flat.</p>
       </div>
     </div>
     <div class="step" data-step="2" id="play">
       <div class="step-inner card">
         <h2>Open, 113 cm and 84 keys.</h2>
-        <p>Seven full octaves on a rigid keybed, standing on rubberized feet. Tap any key to see it lit.</p>
+        <p>Seven full octaves on a rigid keybed, standing on rubberized feet. Tap any key to see it lit.<span class="only-phone"> Swipe along the board to travel the octaves.</span></p>
       </div>
     </div>
     <div class="step" data-step="3">
@@ -92,25 +80,15 @@
         <h2>One octave, taken apart.</h2>
         <p>Individual keys, not a printed surface. White keys 22 mm wide, every key with 3 mm of real travel, carried by its own rigid section.</p>
         <ul class="parts-list">
-          <li>Black keys</li><li>White keys, 22 mm wide</li><li>3 mm key travel</li><li>Rigid octave section</li><li>Accordion hinge</li><li>Rubberized feet</li>
+          <li>Black keys</li><li>White keys, 22 mm wide</li><li>Key travel, 3 mm</li><li>Rigid octave section</li><li>Accordion hinge</li><li>Rubberized feet</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="strip-wrap" aria-label="Photographs">
-    <div class="strip" id="strip">
-      <figure><img src="img/e-top-m.webp" width="900" height="506" alt="PLIAVO open in front of a laptop running a music production app" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/e-hinge-m.webp" width="1200" height="650" alt="A hand folding one PLIAVO section onto the next" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/e-block-m.webp" width="900" height="675" alt="PLIAVO folded into a block on a wooden desk beside its speaker" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/e-keys-m.webp" width="900" height="506" alt="Close view of PLIAVO keys and the control strip" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/e-fold-m.webp" width="1200" height="670" alt="A graphite PLIAVO folded and half open on a marble counter" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/e-desk-m.webp" width="1200" height="792" alt="PLIAVO open across a wooden desk by a window" loading="lazy" decoding="async"></figure>
-    </div>
-  </section>
-
-  <section class="kin" aria-label="From 113 cm to 16 cm">
-    <p class="kin-line" data-kinline><span>113 cm</span><span class="kin-to">folds to</span><span>16 cm</span></p>
+  <section class="say" aria-label="Statement">
+    <div class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="say-text" data-say>A full keyboard used to mean a room built around it. This one waits on a shelf, slips into a bag, and opens wherever you are.</p>
   </section>
 
   <section class="every" id="everyday">
@@ -118,7 +96,7 @@
       <h2 class="big" data-kin>Plays the room you are in.</h2>
       <ol class="every-list" id="everyList">
         <li class="on"><h3>Into your software</h3><p>Plug in over USB-C, or pair over Bluetooth 5.1 MIDI, and it plays your music production and learning apps as a controller.</p></li>
-        <li><h3>On its own</h3><p>128 instrument voices, 128 rhythm patterns and a built-in metronome, through the small wireless speaker that comes in the box.</p></li>
+        <li><h3>On its own</h3><p>128 instrument voices, 128 rhythm patterns and a built-in metronome, played through the speaker that comes in the box.</p></li>
         <li><h3>Quietly, at night</h3><p>A 3.5 mm headphone jack for practice no one else hears. Earphones are included.</p></li>
         <li><h3>Away from the wall</h3><p>About five hours on a charge, around 90 minutes to refill over USB-C, and it keeps playing while it charges.</p></li>
       </ol>
@@ -129,6 +107,23 @@
       <img src="img/e-phones.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
       <img src="img/e-duo.webp" width="2400" height="1526" alt="" loading="lazy" decoding="async">
     </div>
+  </section>
+
+  <section class="gal" id="gal" aria-label="Photographs">
+    <div class="gal-pin">
+    <div class="gal-track" id="galTrack">
+      <figure><img src="img/e-top-m.webp" width="900" height="506" alt="PLIAVO open in front of a laptop running a music production app" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/e-hinge-m.webp" width="1200" height="650" alt="A hand folding one PLIAVO section onto the next" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/e-block-m.webp" width="900" height="675" alt="PLIAVO folded into a block on a wooden desk beside its speaker" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/e-keys-m.webp" width="900" height="506" alt="Close view of PLIAVO keys and the control strip" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/e-fold-m.webp" width="1200" height="670" alt="A graphite PLIAVO folded and half open on a marble counter" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/e-desk-m.webp" width="1200" height="792" alt="PLIAVO open across a wooden desk by a window" loading="lazy" decoding="async"></figure>
+    </div>
+    </div>
+  </section>
+
+  <section class="kin" aria-label="From 113 cm to 16 cm">
+    <p class="kin-line" data-kinline><span>113 cm</span><span class="kin-to">folds to</span><span>16 cm</span></p>
   </section>
 
   <section class="sizes" id="sizes">
@@ -169,7 +164,7 @@
       <div class="rv"><dt>Keys</dt><dd>84 individual rigid keys, seven octaves</dd></div>
       <div class="rv"><dt>White key width</dt><dd>22 mm</dd></div>
       <div class="rv"><dt>Key travel</dt><dd>3 mm</dd></div>
-      <div class="rv"><dt>Touch</dt><dd>Unweighted, fixed velocity</dd></div>
+      <div class="rv"><dt>Touch</dt><dd>Unweighted keys</dd></div>
       <div class="rv"><dt>Construction</dt><dd>Seven hinged octave sections, rubberized feet</dd></div>
       <div class="rv"><dt>Open length</dt><dd>113 cm (44.5 in)</dd></div>
       <div class="rv"><dt>Folded</dt><dd>16 x 11.4 x 8.7 cm (6.3 x 4.5 x 3.4 in)</dd></div>
@@ -177,7 +172,7 @@
       <div class="rv"><dt>Sounds</dt><dd>128 voices, 128 rhythms, metronome</dd></div>
       <div class="rv"><dt>Sustain</dt><dd>SUS button, input for an optional pedal</dd></div>
       <div class="rv"><dt>MIDI</dt><dd>USB-C, and Bluetooth 5.1 BLE MIDI</dd></div>
-      <div class="rv"><dt>Audio</dt><dd>3 W wireless speaker, 3.5 mm headphone jack</dd></div>
+      <div class="rv"><dt>Audio</dt><dd>Speaker included, 3.5 mm headphone jack</dd></div>
       <div class="rv"><dt>Battery</dt><dd>About 5 hours, about 90 minutes to charge</dd></div>
       <div class="rv"><dt>Charging</dt><dd>USB-C, playable while charging</dd></div>
       <div class="rv"><dt>In the box</dt><dd>Speaker, earphones, USB-A to USB-C cable</dd></div>
@@ -204,12 +199,10 @@
   </section>
 </main>
 <footer class="foot">
-  <p class="foot-mark">PLIAVO</p>
-  <div class="foot-cols">
-    <p>PLIAVO, the Fold-and-Go Piano. Denver, Colorado.</p>
-    <p class="foot-links">
-      <a href="https://www.kickstarter.com/projects/pliavo/pliavo-the-84-key-piano-that-goes-with-you" target="_blank" rel="noopener">Kickstarter</a>
-    </p>
+  <div class="foot-row">
+    <p class="foot-mark">PLIAVO</p>
+    <p>The Fold-and-Go Piano. Denver, Colorado.</p>
+    <p class="foot-links"><a href="https://www.kickstarter.com/projects/pliavo/pliavo-the-84-key-piano-that-goes-with-you" target="_blank" rel="noopener">Kickstarter</a></p>
   </div>
 </footer>
 <script type="module" src="main.js"></script>
