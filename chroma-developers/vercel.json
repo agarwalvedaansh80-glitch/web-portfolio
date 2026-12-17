@@ -179,6 +179,11 @@
       "source": "/eva-nixie",
       "destination": "/eva-nixie/",
       "permanent": false
+    },
+    {
+      "source": "/pliavo",
+      "destination": "/pliavo/",
+      "permanent": false
     }
   ]
 }
