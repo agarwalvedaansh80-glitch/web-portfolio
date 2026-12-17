@@ -123,7 +123,7 @@ export function start() {
   const anchor = (parent, x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o); return o; };
   const LABELS = [
     { t: 'Black keys', s: 'five to the octave', o: anchor(F.blacks, 0.035 + 2 * 0.22, KEY_TOP + 0.045, 0.02), side: -1 },
-    { t: 'White keys', s: '22 mm wide', o: anchor(F.whites, 0.035 + 0.11 + 5 * 0.22, KEY_TOP, 0.42), side: 1 },
+    { t: 'White keys', s: '22 mm wide', o: anchor(F.whites, 0.035 + 0.215 + 6 * 0.22, KEY_TOP - 0.01, D / 2 - 0.05), side: 1 },
     { t: 'Key travel', s: '3 mm on every key', o: anchor(F.whites, 0.06, KEY_TOP - 0.02, D / 2 - 0.02), side: -1 },
     { t: 'Rigid octave section', s: 'C through B', o: anchor(F.shell, 0.05, SHELL_H * 0.5, D / 2), side: -1 },
     { t: 'Accordion hinge', s: 'joins one octave to the next', o: anchor(F.hinge, L, 0.004, 0.32), side: 1 },
@@ -204,7 +204,9 @@ export function start() {
     rect = stageRect(W, H);
     renderer.setSize(W, H, false);
     setView();
-    for (const lb of LABELS) lb.w = lb.el.offsetWidth;
+    for (const lb of LABELS) { lb.el.style.setProperty('--len', '46px'); lb.w = lb.el.offsetWidth; }
+    HALF = cl((rect.w / 48) * 0.22 / 2, 0.95, 2.2);
+    root.classList.toggle('zoomy', coarse || rect.mode === 'portrait');
     need();
   }
 
@@ -219,11 +221,13 @@ export function start() {
 
   // ---------- tapping keys ----------
   const lit = new Map();
-  const glow = new THREE.Color(0xb33a4b);
+  const glow = new THREE.Color(0xd2364c);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let tapped = false, downX = 0, downY = 0, downT = 0;
   // phones: a finger sliding sideways travels along the keyboard
-  const HALF = 0.95;                                    // half the width of the zoomed window: about 8 white keys
+  // touch screens and tall screens: half the width of the zoomed window, so a white key is about 48 px wide
+  let HALF = 0.95;
+  const zoomDev = () => coarse || portrait();
   let zk = 0, dragOff = 0, dragging = false, dragX = 0, swiped = false;
   canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = performance.now(); dragging = true; dragX = e.clientX; });
   canvas.addEventListener('pointermove', e => {
@@ -239,18 +243,27 @@ export function start() {
   canvas.addEventListener('pointerup', e => {
     endDrag();
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10 || performance.now() - downT > 600) return;
+    // picked inside the next frame, with exactly the camera, zoom and swipe offset that frame draws
     const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(keys, false)[0];
-    if (!hit) return;
-    const m = hit.object;
-    let s = lit.get(m);
-    if (!s) { const mat = m.material.clone(); s = { mat, base: m.material, t: 0 }; m.material = mat; lit.set(m, s); }
-    s.t = 1;
-    if (!tapped) { tapped = true; tapHint.classList.remove('on'); }
+    taps.push([((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]);
     need();
   });
+  const taps = [];
+  function pick() {
+    camera.updateMatrixWorld(true);
+    scene.updateMatrixWorld(true);
+    for (const [x, y] of taps.splice(0)) {
+      ndc.set(x, y);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(keys, false).find(h => h.object.parent.parent.visible);
+      if (!hit) continue;
+      const m = hit.object;
+      let s = lit.get(m);
+      if (!s) { const mat = m.material.clone(); s = { mat, base: m.material, t: 0 }; m.material = mat; lit.set(m, s); }
+      s.t = 1.4;
+      if (!tapped) { tapped = true; tapHint.classList.remove('on'); }
+    }
+  }
   let hoverKey = false;
   if (!coarse) canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
@@ -314,7 +327,7 @@ export function start() {
       c = c.clone().lerp(fbv.c, e); dd = lerp(dd, fbv.d, e);
     }
     // phones: while the board lies open, the camera comes down to about eight keys and travels along them
-    zk = portrait() ? sm(cl((p - 0.44) / 0.05)) * (1 - sm(cl((p - 0.59) / 0.05))) : 0;
+    zk = zoomDev() ? sm(cl((p - 0.44) / 0.05)) * (1 - sm(cl((p - 0.59) / 0.05))) : 0;
     if (zk > 0) {
       const X0 = 3.5 * L + 0.05 - HALF;
       const q = cl((p - 0.47) / 0.12);
@@ -328,13 +341,14 @@ export function start() {
     tgt.copy(c); camPos.copy(c).addScaledVector(d1, dd);
     camera.position.copy(camPos); camera.lookAt(tgt);
 
+    if (taps.length) pick();
     // lit keys fade back
     let busy = Math.abs(pT - p) > 0;
     for (const [m, s] of lit) {
       s.t = Math.max(0, s.t - dt / 1.1);
-      const k = s.t * s.t;
-      s.mat.color.copy(s.base.color).lerp(glow, k * 0.85);
-      s.mat.emissive.copy(glow).multiplyScalar(k * 0.55);
+      const k = Math.min(1, s.t); const kk = k * k * (3 - 2 * k);    // held full for a moment, then fades
+      s.mat.color.copy(s.base.color).lerp(glow, kk);
+      s.mat.emissive.copy(glow).multiplyScalar(kk * 0.75);
       if (s.t <= 0) { m.material = s.base; s.mat.dispose(); lit.delete(m); } else busy = true;
     }
 
@@ -344,16 +358,27 @@ export function start() {
     // labels follow the parts they name
     const shown = e > 0.02;
     const placed = [];
+    // the octave's outline on screen: every leader line reaches past it, so no text sits on the model
+    let bl = 1e9, br = -1e9;
+    if (shown) {
+      const mw = sections[FOCUS].g.matrixWorld;
+      for (const x of [0, L]) for (const y of [-0.32, 0.8]) for (const z of [-D / 2, D / 2]) {
+        v.set(x, y, z).applyMatrix4(mw).project(camera);
+        const sx = (v.x * 0.5 + 0.5) * W; bl = Math.min(bl, sx); br = Math.max(br, sx);
+      }
+    }
     LABELS.forEach((lb, i) => {
       const on = shown && e > 0.3 + i * 0.1;
       lb.el.classList.toggle('on', on);
       if (!shown) return;
       lb.o.getWorldPosition(v); v.project(camera);
       const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
-      const len = portrait() ? 10 : 46;
       const left = lb.side < 0;
-      let tx = left ? x - lb.w + 3.5 : x - 3.5;
-      tx = Math.max(6, Math.min(W - lb.w - 6, tx));
+      const base = portrait() ? 10 : 46;
+      const len = portrait() ? base : Math.round(Math.max(base, left ? x - (bl - 14) : (br + 14) - x));
+      const w = lb.w - 46 + len;
+      let tx = left ? x - w + 3.5 : x - 3.5;
+      tx = Math.max(6, Math.min(W - w - 6, tx));
       lb.el.style.setProperty('--len', len + 'px');
       placed.push({ lb, tx, y: y - 14, left });
     });

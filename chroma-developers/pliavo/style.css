@@ -139,6 +139,9 @@ html.no3d .hud,html.no3d .tap-hint{display:none}
 .tap-hint{position:absolute;left:50%;top:calc(var(--nav) + 22px);transform:translateX(-50%);font:400 13px/1 var(--sans);color:var(--mist);padding:10px 16px;border:1px solid var(--rule-d);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 .tap-hint.on{opacity:1}
 .swipe-hint{display:none}
+html.zoomy .only-phone{display:inline}
+html.zoomy .tap-hint:not(.swipe-hint){display:none}
+html.zoomy .swipe-hint{display:block}
 .labels{position:absolute;inset:0;pointer-events:none}
 .lb{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;font:400 13.5px/1.25 var(--sans);color:var(--ivory);white-space:nowrap;opacity:0;transition:opacity .35s;will-change:transform}
 .lb.on{opacity:1}
@@ -147,7 +150,6 @@ html.no3d .hud,html.no3d .tap-hint{display:none}
 .lb.left{flex-direction:row-reverse}
 .lb small{display:block;color:var(--mist);font-size:12px}
 @media (max-aspect-ratio:1/1){
-  .only-phone{display:inline}
   .step{align-items:flex-end;padding-bottom:max(20px,3vh)}
   .step[data-step="0"]{margin-top:-60vh;height:110vh}
   .step-inner{position:sticky;bottom:max(20px,3vh);max-width:520px;background:rgba(20,17,15,.9);padding:16px 18px;border:1px solid var(--rule-d)}
@@ -157,14 +159,12 @@ html.no3d .hud,html.no3d .tap-hint{display:none}
   .hud-n b{font-size:42px}
   .hud-bar{width:64px}
   .tap-hint{top:auto;bottom:auto;top:calc(var(--nav) + 70px)}
-  .tap-hint:not(.swipe-hint){display:none}
-  .swipe-hint{display:block}
   .labels{display:none}
   .parts-list{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:10px;font-size:13px}
   .parts-list li{padding:8px 0}
 }
 @media (max-height:520px) and (orientation:landscape){
-  .step-inner{max-width:300px}
+  .step-inner{max-width:300px;background:rgba(20,17,15,.92);padding:14px 16px;border:1px solid var(--rule-d)}
   .card h2{font-size:24px;margin-bottom:8px}
   .card p{font-size:14px;line-height:1.5}
   .hud{display:none}
@@ -199,9 +199,9 @@ html.no3d .hud,html.no3d .tap-hint{display:none}
 .gal{position:relative;height:260vh;background:var(--ebony)}
 .gal-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
 .gal-track{display:flex;gap:clamp(12px,2vw,28px);padding:0 var(--pad);will-change:transform}
-.gal-track figure{flex:none;height:min(62vh,560px)}
+.gal-track figure{flex:none;height:min(58vh,440px)}
 .gal-track img{height:100%;width:auto}
-@media (max-aspect-ratio:1/1){.gal-track figure{height:min(46vh,300px)}}
+@media (max-aspect-ratio:1/1){.gal-track figure{height:min(44vh,280px)}}
 
 /* ---------- kinetic line ---------- */
 .kin{height:190vh;position:relative}
