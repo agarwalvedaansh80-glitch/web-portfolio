@@ -235,7 +235,7 @@ html.fine .cursor{display:block}
 .ct-note{font-size:13px;color:rgba(236,230,220,.6)}
 .ct-note.ok{color:#9fd8b2}.ct-note.bad{color:#f0a48f}
 .ct-map{position:relative;margin:0 var(--gut) clamp(50px,6vw,90px);height:clamp(280px,40vw,440px);border-radius:6px;overflow:hidden;border:1px solid rgba(236,230,220,.14);background:#2b2520}
-.map-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(192,138,85,.16),transparent 60%),repeating-linear-gradient(0deg,rgba(236,230,220,.05) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(236,230,220,.05) 0 1px,transparent 1px 48px),#241e19;transition:opacity .6s}
+.map-face{position:absolute;inset:0;padding-bottom:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(192,138,85,.16),transparent 60%),repeating-linear-gradient(0deg,rgba(236,230,220,.05) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(236,230,220,.05) 0 1px,transparent 1px 48px),#241e19;transition:opacity .6s}
 .map-face b{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--bone)}
 .map-face small{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(236,230,220,.6);margin-bottom:14px}
 .map-pin{width:18px;height:18px;border-radius:50% 50% 50% 0;background:var(--bronze2);transform:rotate(-45deg);margin-bottom:12px;box-shadow:0 0 0 10px rgba(192,138,85,.18)}
@@ -283,7 +283,7 @@ html.fine .cursor{display:block}
   .hero-title .ln{white-space:normal}
   .ring-label{top:auto;bottom:auto;display:none}
   .hero-copy{flex-direction:column;align-items:flex-start;gap:20px}
-  .hero-title{font-size:clamp(40px,11.5vw,72px)}
+  .hero-title{font-size:clamp(34px,min(11.5vw,12.5svh),72px)}
   .hero-side{max-width:520px;gap:16px}
   .hero-lead{font-size:14px}
   .studio-grid{grid-template-columns:1fr;gap:34px}
@@ -336,9 +336,10 @@ html.fine .cursor{display:block}
   #ring{height:52svh}
   .hero-eyebrow{top:76px}
 }
-@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
-  .hero{padding-top:calc(70svh + 10px)}
-  #ring{height:70svh}
+@media (max-width:950px) and (orientation:landscape) and (max-height:500px){
+  .hero{padding-top:calc(62svh + 10px)}
+  #ring{height:62svh;top:40px}
+  .hero-eyebrow{top:64px}
 }
 @media (prefers-reduced-motion:reduce){
   .ticker-track{animation:none}

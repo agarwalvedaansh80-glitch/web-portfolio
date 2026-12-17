@@ -84,7 +84,7 @@ const rr = new THREE.WebGLRenderer({ canvas: rc, antialias: FINE && !LOW, alpha:
 rc.addEventListener('webglcontextlost', e => { e.preventDefault(); $('#hero').classList.add('nogl'); }, false);
 rc.addEventListener('webglcontextrestored', () => { $('#hero').classList.remove('nogl'); rSize(); }, false);
 rr.setClearColor(0x000000, 0);
-const DPR = () => Math.min(devicePixelRatio || 1, LOW ? 1 : FINE ? 1.75 : innerWidth > 700 ? 1.25 : 1.4);
+const DPR = () => Math.min(devicePixelRatio || 1, LOW ? 1.25 : FINE ? 1.75 : innerWidth > 700 ? 1.25 : 1.4);
 rr.setPixelRatio(DPR());
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(32, 1, .1, 100);
@@ -188,10 +188,10 @@ gsap.ticker.add(() => {
   const mob = MOBILE(), w = innerWidth;
   group.rotation.x = .16 + tilt.x + heroP * .35;
   group.rotation.z = tilt.y * .3;
-  group.position.y = (mob ? .35 : 1.25) + heroP * 1.4;
+  group.position.y = (mob ? (innerHeight < 500 ? .75 : .35) : 1.25) + heroP * 1.4;
   group.position.x = mob ? 0 : (w > 1200 ? .4 : .2);
   const sc = (mob ? 1 : .9) + heroP * .25; group.scale.set(sc, sc, sc);
-  cam.position.set(0, 1.5, (w < 600 ? 8.6 : mob ? 9.4 : 12.2) - heroP * 2);
+  cam.position.set(0, 1.5, (w < 600 ? 8.6 : mob ? (innerHeight < 500 ? 8.8 : 9.4) : w > 1700 ? 10.8 : 12.2) - heroP * 2);
   cam.lookAt(0, .45, 0);
   panels.forEach(pm => pm.userData.u.inn.value = gsap.utils.clamp(0, 1, intro.v * 1.7 - (pm.userData.th / (Math.PI * 2)) * .7));
   if (FINE && !dragging && overCanvas && (++tick % 3 === 0)) {
