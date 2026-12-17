@@ -449,3 +449,14 @@ img{display:block;max-width:100%}
 @media (min-resolution:2dppx) and (min-width:561px){
   .up-ph{height:auto;max-height:min(84vh,572px);width:min(468px,100%);aspect-ratio:720/880}
 }
+
+/* a tap skips at once: quick shutter, no stagger */
+.intro.skip .intro-shutter i{transition:transform .2s ease-in!important;transition-delay:0s!important}
+.intro.skip .intro-in{transition:opacity .15s!important}
+/* zoom captions always sit on dark */
+.zoom-notes li{background:rgba(8,9,10,.82);padding:16px 18px;border-radius:12px;max-width:min(420px,calc(100vw - 2 * var(--g)))}
+@media (max-aspect-ratio:1/1){
+  .zoom-pin{align-items:flex-start;padding-top:72px}
+  .zoom-frame{height:min(60svh,760px);max-width:88vw}
+  .zoom-notes{bottom:max(24px,env(safe-area-inset-bottom))}
+}

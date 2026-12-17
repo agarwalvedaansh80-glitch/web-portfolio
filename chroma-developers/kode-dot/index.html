@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/dot-side.webp" imagesrcset="img/dot-side-m.webp 920w, img/dot-side.webp 1241w" imagesizes="(max-width:860px) 80vw, 700px">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <script>document.documentElement.classList.add('js','loading');
-(function(){var d=document,done=0;function skip(){if(done)return;done=1;window.__kdSkip=1;var i=d.getElementById('intro');if(i)i.classList.add('out');d.documentElement.classList.remove('loading');setTimeout(function(){if(i)i.classList.add('gone')},1100);try{window.dispatchEvent(new Event('kd-skip'))}catch(e){}}
-d.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#intro'))skip()},{capture:true,passive:true});d.addEventListener('keydown',skip,{once:true});setTimeout(skip,2300);})();</script>
+(function(){var d=document,done=0;function skip(user){if(done)return;done=1;window.__kdSkip=1;var i=d.getElementById('intro');if(i){if(user===true)i.classList.add('skip');i.classList.add('out')}d.documentElement.classList.remove('loading');setTimeout(function(){if(i)i.classList.add('gone')},user===true?260:1100);try{window.dispatchEvent(new Event('kd-skip'))}catch(e){}}
+d.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#intro'))skip(true)},{capture:true,passive:true});d.addEventListener('keydown',function(){skip(true)},{once:true});setTimeout(skip,2300);})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -263,6 +263,6 @@ d.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.close
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="main.js?v=19"></script>
+<script src="main.js?v=20"></script>
 </body>
 </html>

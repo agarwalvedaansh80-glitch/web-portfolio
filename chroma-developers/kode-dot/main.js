@@ -306,7 +306,7 @@ addEventListener('resize', () => { ringSize(); kick(); });
     const near = new IntersectionObserver(es => {
       if (started || !es.some(e => e.isIntersecting)) return;
       started = true; near.disconnect();
-      const go = () => import('./device.js?v=19').then(m => m.start({ soft })).catch(fallback);
+      const go = () => import('./device.js?v=20').then(m => m.start({ soft })).catch(fallback);
       ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 200);
     }, { rootMargin: '1200px 0px' });
     near.observe($('#play')); near.observe($('#inside'));
@@ -328,15 +328,16 @@ const intro = $('#intro'), bar = $('#introBar'), num = $('#introNum'), line = $(
 const LINES = ['ESP32-P4 / 400 MHz', 'AMOLED / 410 x 502', 'NFC 13.56 MHz / RFID 125 kHz', '20-pin header / 14 GPIO', 'KodeOS / ready'];
 const DUR = REDUCED ? 300 : 1000, t0 = performance.now();
 let finished = false;
-function finish() {
+function finish(e) {
   if (finished) return; finished = true;
+  if (e && (e.type === 'pointerdown' || e.type === 'click' || e.type === 'keydown')) intro.classList.add('skip');
   bar.style.transform = 'scaleX(1)'; num.textContent = '100';
   intro.classList.add('out');
   root.classList.remove('loading');
   if (lenis) lenis.start();
   introDone = true;
   setTimeout(() => { $('.hero-h').classList.add('in'); root.classList.add('ready'); }, REDUCED ? 0 : 380);
-  setTimeout(() => intro.classList.add('gone'), 1200);
+  setTimeout(() => intro.classList.add('gone'), intro.classList.contains('skip') ? 260 : 1200);
   kick();
 }
 { const zi = $('#zoomImg'); if (zi && zi.decode) zi.decode().catch(() => {}); }
@@ -354,6 +355,6 @@ if (window.__kdSkip) finish();
 window.addEventListener('kd-skip', finish);
 $('#introSkip').addEventListener('click', finish);
 intro.addEventListener('pointerdown', finish, { passive: true });
-addEventListener('keydown', function k() { finish(); removeEventListener('keydown', k); });
+addEventListener('keydown', function k(e) { finish(e); removeEventListener('keydown', k); });
 kick();
 })();
