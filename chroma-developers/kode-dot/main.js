@@ -286,6 +286,42 @@ addEventListener('scroll', kick, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 addEventListener('resize', () => { ringSize(); kick(); });
 
+/* ---------- 3D device for Play and Inside, loaded only when near ---------- */
+{
+  let soft = false, ok = false;
+  try {
+    const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl');
+    if (g) {
+      ok = true;
+      const ext = g.getExtension('WEBGL_debug_renderer_info');
+      soft = /swiftshader|llvmpipe|software|basic render/i.test(ext ? String(g.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '');
+      const lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    }
+  } catch (e) {}
+  if (/[?&]gl=force/.test(location.search)) soft = false;
+  const fallback = () => root.classList.add('no-gl');
+  if (!ok || soft) fallback();
+  else {
+    let started = false;
+    const near = new IntersectionObserver(es => {
+      if (started || !es.some(e => e.isIntersecting)) return;
+      started = true; near.disconnect();
+      const go = () => import('./device.js?v=18').then(m => m.start({ soft })).catch(fallback);
+      ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 200);
+    }, { rootMargin: '1200px 0px' });
+    near.observe($('#play')); near.observe($('#inside'));
+  }
+  // without 3D, the Inside labels still follow the scroll
+  const insSec = $('#inside'), items = $$('#insList li');
+  let li = -1;
+  addEventListener('scroll', () => {
+    if (!root.classList.contains('no-gl')) return;
+    const r = insSec.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    const i = Math.min(items.length - 1, Math.max(0, Math.floor(p * items.length)));
+    if (i !== li) { li = i; $('#insN').textContent = String(i + 1).padStart(2, '0'); $('#insT').textContent = items[i].textContent; $('#insD').textContent = items[i].dataset.d; }
+  }, { passive: true });
+}
+
 /* ---------- opening: every visit, about two seconds, skippable ---------- */
 let introDone = false;
 const intro = $('#intro'), bar = $('#introBar'), num = $('#introNum'), line = $('#introLine');
