@@ -93,22 +93,22 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.0,a=0.5;for(int k=0;k<4;k++){v+=a*vnoise(p);p*=2.03;a*=0.5;}return v;}
 `;
-const HERO_FS = COMMON + `uniform ${S2D} uTex;uniform float uImgA;uniform vec2 uFocus;uniform float uReveal;uniform float uScroll;uniform vec2 uMouse;
+const HERO_FS = COMMON + `uniform ${S2D} uTex;uniform float uImgA;uniform vec2 uFocus;uniform float uReveal;uniform float uScroll;uniform vec2 uMouse;uniform vec2 uCrop;
 void main(){
   float zoom=1.02+0.1*(1.0-uReveal)+0.014*sin(uTime*0.09)+0.08*uScroll;
   vec2 iuv=coverUv(vUv,uImgA,uFocus,zoom);
-  float vy=1.0-iuv.y;
+  float vy=1.0-iuv.y;float fx=uCrop.x+iuv.x*uCrop.y;
   float near=smoothstep(0.62,1.0,vy);
-  float tower=smoothstep(0.50,0.56,iuv.x)*(1.0-smoothstep(0.74,0.80,iuv.x))*(1.0-smoothstep(0.84,0.9,vy));
-  float palms=smoothstep(0.8,0.92,iuv.x);
+  float tower=smoothstep(0.50,0.56,fx)*(1.0-smoothstep(0.74,0.80,fx))*(1.0-smoothstep(0.84,0.9,vy));
+  float palms=smoothstep(0.8,0.92,fx);
   float depth=max(max(near*0.9,tower*0.55),palms*0.75);
-  iuv+=uMouse*(depth-0.25)*0.012;
-  float water=smoothstep(0.6,0.68,vy)*(1.0-smoothstep(0.42,0.56,iuv.x));
-  iuv.x+=sin(vy*260.0-uTime*1.3)*0.0011*water*(0.4+vy);
-  iuv.y+=sin(iuv.x*120.0+uTime*0.9)*0.0006*water;
+  iuv+=uMouse*(depth-0.25)*0.012*vec2(1.0/uCrop.y,1.0);
+  float water=smoothstep(0.6,0.68,vy)*(1.0-smoothstep(0.42,0.56,fx));
+  iuv.x+=sin(vy*260.0-uTime*1.3)*0.0011*water*(0.4+vy)/uCrop.y;
+  iuv.y+=sin(fx*120.0+uTime*0.9)*0.0006*water;
   vec3 col=texture2D(uTex,iuv).rgb;
   float lum=dot(col,vec3(0.299,0.587,0.114));
-  float diag=iuv.x*0.75+vy*0.45;
+  float diag=fx*0.75+vy*0.45;
   float pp=mod(uTime*0.05,2.2)-0.5;
   float band=exp(-pow((diag-pp)/0.06,2.0));
   col+=band*smoothstep(0.3,0.85,lum)*vec3(1.0,0.78,0.5)*0.2;
@@ -122,11 +122,11 @@ void main(){
 
 
 function loadImg(src) {
-  return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => res(im), () => res(im)); im.onerror = rej; im.src = src; });
 }
 const PHONE_W = Math.min(innerWidth, innerHeight) <= 640;
 const HI_DPR = (devicePixelRatio || 1) >= 2.5;
-const texSrc = n => `img/${n}${PHONE_W ? (HI_DPR ? '' : '-l') : SMALL_TEX ? '-m' : ''}.webp`;
+const texSrc = n => /-p$/.test(n) ? `img/${n}.webp` : `img/${n}${PHONE_W ? (HI_DPR ? '' : '-l') : SMALL_TEX ? '-m' : ''}.webp`;
 
 function makeStage(canvas, fs, texNames, setUniforms, opts) {
   const st = { canvas, gl: null, prog: null, tex: [], imgs: [], loc: {}, running: false, visible: false, lost: false, raf: 0,
@@ -144,7 +144,7 @@ function makeStage(canvas, fs, texNames, setUniforms, opts) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     st.loc = {};
-    for (const u of ['uRes', 'uTime', 'uTex', 'uA', 'uB', 'uImgA', 'uFocus', 'uReveal', 'uScroll', 'uMouse', 'uProg']) st.loc[u] = gl.getUniformLocation(p, u);
+    for (const u of ['uRes', 'uTime', 'uTex', 'uA', 'uB', 'uImgA', 'uFocus', 'uReveal', 'uScroll', 'uMouse', 'uProg', 'uCrop']) st.loc[u] = gl.getUniformLocation(p, u);
     st.tex = st.imgs.map(im => upload(im));
   }
   function upload(im) {
@@ -206,12 +206,13 @@ function makeStage(canvas, fs, texNames, setUniforms, opts) {
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 if (FINE) addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
 let heroStage = null;
-function heroFocus() { return innerWidth / innerHeight < 0.8 ? [0.8, 0.5] : [0.72, 0.5]; }
+const HERO_P = matchMedia('(orientation:portrait) and (max-width:1100px)').matches;
+function heroFocus() { return HERO_P ? [0.5, 0.5] : innerWidth / innerHeight < 0.8 ? [0.8, 0.5] : [0.72, 0.5]; }
 const heroImgEl = $('.hero-img');
 function readyWhenImg() { if (heroImgEl.complete) ready(); else heroImgEl.addEventListener('load', ready, { once: true }); heroImgEl.addEventListener('error', ready, { once: true }); }
 
 if (!REDUCED) {
-  heroStage = makeStage($('#heroGl'), HERO_FS, ['tower-hero'], (gl, st, now) => {
+  heroStage = makeStage($('#heroGl'), HERO_FS, [HERO_P ? 'tower-hero-p' : 'tower-hero'], (gl, st, now) => {
     mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
     const f = heroFocus();
     gl.uniform2f(st.loc.uFocus, f[0], 1 - f[1]);
@@ -219,6 +220,7 @@ if (!REDUCED) {
     gl.uniform1f(st.loc.uReveal, 1 - Math.pow(1 - rv, 3));
     gl.uniform1f(st.loc.uScroll, heroScroll);
     gl.uniform2f(st.loc.uMouse, mouse.x, mouse.y);
+    gl.uniform2f(st.loc.uCrop, HERO_P ? 690 / 1344 : 0, HERO_P ? 451 / 1344 : 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.tex[0]); gl.uniform1i(st.loc.uTex, 0);
   }, { observe: $('#hero'), onReady: () => part('hero'), onFail: () => part('hero') });
   /* compile the hero shader once the opening screen has gone, so the opening stays light */
@@ -442,7 +444,8 @@ void main(){
       for (let i = 0; i < N; i++) {
         bms[i] = await all[i]; up(i);
         if (i === 1) { ok = true; canvas.classList.add('on'); read(); cur = target; draw(cur); }
-        if (performance.now() > 2300) { part('flight'); await new Promise(r => idle(r)); }
+        /* one upload per task, so a tap on the opening is answered at once */
+        if (performance.now() > 2000) { part('flight'); await new Promise(r => idle(r)); } else await new Promise(r => setTimeout(r, 0));
       }
       part('flight');
       dispatchEvent(new Event('qamira-flight-done'));

@@ -10,28 +10,33 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090c'/%3E%3Cpath d='M40 14a19 19 0 1 0 10 32A16 16 0 1 1 40 14Z' fill='none' stroke='%23c9a46a' stroke-width='2.4'/%3E%3C/svg%3E">
 <script>
 (function(){
-  var d=document,r=d.documentElement,seen=false,done=false,ready=false,t0=Date.now();
+  var d=document,r=d.documentElement,seen=false,done=false,ready=false,t0=Date.now(),CAP=1950;
   try{seen=sessionStorage.getItem('qamira-intro')==='1';}catch(e){}
   if(seen){r.className+=' revealed no-intro';return;}
   r.className+=' intro-on';
   function finish(){if(done)return;done=true;clearInterval(iv);window.__introAt=Math.round(performance.now());
+    if(window.__introAt>CAP+40)r.classList.add('intro-late');
     try{sessionStorage.setItem('qamira-intro','1');}catch(e){}
     r.classList.add('intro-out','revealed');r.classList.remove('intro-on');
     window.dispatchEvent(new Event('qamira-reveal'));
-    setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},1300);}
-  setTimeout(finish,Math.max(300,(Math.min(innerWidth,innerHeight)<=640?2750:2500)-(window.performance&&performance.now?performance.now():0)));
-  var iv=setInterval(function(){if(ready&&Date.now()-t0>1200)finish();},100);
+    setTimeout(function(){var el=d.getElementById('intro');if(el&&el.parentNode)el.parentNode.removeChild(el);},r.classList.contains('intro-skip')&&!r.classList.contains('intro-late')?500:1300);}
+  setTimeout(finish,Math.max(300,CAP-(window.performance&&performance.now?performance.now():0)));
+  var iv=setInterval(function(){if(ready&&Date.now()-t0>1100)finish();},100);
   window.addEventListener('qamira-ready',function(){ready=true;});
-  d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#intro'))finish();});
-  d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')finish();});
+  function skip(){if(done)return;window.__skipAt=Math.round(performance.now());r.classList.add('intro-skip');finish();}
+  d.addEventListener('pointerdown',skip,{passive:true});
+  d.addEventListener('touchstart',skip,{passive:true});
+  window.addEventListener('wheel',skip,{passive:true});
+  d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape'||e.key==='ArrowDown'||e.key==='PageDown')skip();});
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="preload" as="image" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="preload" as="image" href="img/tower-hero-p.webp" media="(orientation:portrait) and (max-width:1100px)">
+<link rel="preload" as="image" media="not all and (orientation:portrait) and (max-width:1100px)" href="img/tower-hero.webp" imagesrcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" imagesizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -74,7 +79,7 @@
   <!-- ===== hero ===== -->
   <section class="hero" id="hero" aria-label="Qamira Residences">
     <div class="hero-media">
-      <img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high">
+      <picture><source media="(orientation:portrait) and (max-width:1100px)" srcset="img/tower-hero-p.webp"><img class="hero-img" src="img/tower-hero.webp" srcset="img/tower-hero-m.webp 1000w, img/tower-hero-l.webp 1200w, img/tower-hero.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="Qamira Residences tower on the waterfront at golden hour" fetchpriority="high"></picture>
       <canvas class="gl" id="heroGl" aria-hidden="true"></canvas>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
@@ -138,7 +143,7 @@
   <section class="cafe" id="cafe" aria-label="The Cafe">
     <div class="pz" id="cafeZoom">
       <div class="pz-stage">
-        <div class="pz-frame" id="cafeFrame"><img src="img/cafe-m.webp" srcset="img/cafe-m.webp 900w, img/cafe-l.webp 1400w, img/cafe.webp 2688w" sizes="(max-width:1100px) and (min-resolution:2.5dppx) 466px, (max-width:1100px) and (min-resolution:1.75dppx) 700px, (max-width:640px) 900px, (max-width:1100px) 1400px, 100vw" alt="The residents' cafe and lounge with sunset views over the marina" loading="lazy" decoding="async"></div>
+        <div class="pz-frame" id="cafeFrame"><picture><source media="(orientation:portrait) and (max-width:1100px)" srcset="img/cafe-p.webp"><img src="img/cafe-m.webp" srcset="img/cafe-m.webp 900w, img/cafe-l.webp 1400w, img/cafe.webp 2688w" sizes="100vw" alt="The residents' cafe and lounge with sunset views over the marina" loading="lazy" decoding="async"></picture></div>
         <div class="am-full-txt" id="cafeTxt">
           <p class="eyebrow"><span class="ln"></span>Ground level, on the promenade</p>
           <h2 class="display">The Cafe</h2>
@@ -346,7 +351,7 @@
 
   <!-- ===== register (closing, no form) ===== -->
   <section class="reg" id="register">
-    <picture class="reg-pic"><source media="(max-width:760px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2000w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
+    <picture class="reg-pic"><source media="(orientation:portrait) and (max-width:1100px)" srcset="img/reg-portrait.webp"><img class="reg-bg" src="img/lounge-m.webp" srcset="img/lounge-m.webp 1000w, img/lounge-l.webp 1200w, img/lounge.webp 2400w" sizes="(max-width:640px) and (min-resolution:2.5dppx) 667px, (max-width:640px) and (min-resolution:1.75dppx) 600px, (max-width:640px) 400px, 100vw" alt="" loading="lazy" decoding="async" data-par></picture>
     <div class="reg-shade" aria-hidden="true"></div>
     <div class="wrap reg-inner">
       <svg class="reg-mark reveal" viewBox="0 0 40 40" aria-hidden="true"><path d="M25 6a14.5 14.5 0 1 0 8.6 24.6A12 12 0 1 1 25 6Z"/></svg>
@@ -401,6 +406,6 @@
   </div>
 </footer>
 
-<script src="main.js?v=15" defer></script>
+<script src="main.js?v=16" defer></script>
 </body>
 </html>
