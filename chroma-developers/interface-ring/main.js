@@ -40,7 +40,7 @@ function startReveals() {
 }
 
 /* opening: every visit, timed from its first painted frame so slow phones see all of it.
-   Light sweeps the steel, the name sets in platinum, then the ring photo grows toward the hero ring. */
+   The lit ring fades in, one soft light sweep, the name sets in platinum, then the screen fades and lifts away. */
 let introDone = false;
 const afterIntro = [], onReveal = [];
 (function runIntro() {
@@ -124,7 +124,7 @@ if (counts && 'IntersectionObserver' in window && !reduce) {
 /* scroll: nav tone, aperture, photo strip, statement. One rAF per scroll burst, transforms only. */
 const nav = $('#nav');
 const darkEls = ['#stage', '#agents', '#battery', '#reserve', '.foot'].map(s => $(s));
-const aps = [...document.querySelectorAll('.aperture')].map(el => ({ el, disc: el.querySelector('.ap-disc'), text: el.querySelector('.ap-text'), darkPhoto: !el.classList.contains('ap-two') }));
+const aps = [...document.querySelectorAll('.aperture')].map(el => ({ el, disc: el.querySelector('.ap-disc'), img: el.querySelector('.ap-disc img'), text: el.querySelector('.ap-text'), darkPhoto: !el.classList.contains('ap-two') }));
 const strip = $('#strip'), track = $('#stripTrack');
 let trackSpan = 0, lastLit = -1, ticking = false;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -138,18 +138,20 @@ function onScroll() {
   ticking = false;
   const y = scrollY, vh = innerHeight;
   nav.classList.toggle('solid', y > 40);
-  // round windows open into the photographs
+  // framed photographs open to full bleed; the photo itself only eases from 1.08 to 1
   let dark = false;
+  const tall = innerWidth < vh;
   for (const a of aps) {
     const ar = a.el.getBoundingClientRect();
     if (ar.bottom <= 0 || ar.top >= vh) continue;
     const p = clamp(-ar.top / Math.max(1, ar.height - vh), 0, 1);
-    const open = ease(clamp(p / 0.62, 0, 1));
-    a.disc.style.transform = `scale(${(0.2 + open * 0.8).toFixed(4)})`;
-    const t = clamp((p - 0.42) / 0.25, 0, 1);
+    const open = ease(clamp(p / 0.6, 0, 1));
+    a.disc.style.transform = `scale(${(tall ? 0.86 + open * 0.14 : 0.62 + open * 0.38).toFixed(4)})`;
+    a.img.style.transform = `scale(${(1.08 - open * 0.08).toFixed(4)})`;
+    const t = clamp((p - (tall ? 0.15 : 0.42)) / 0.25, 0, 1);
     a.text.style.opacity = t.toFixed(3);
     a.text.style.transform = `translate3d(0,${((1 - t) * 24).toFixed(1)}px,0)`;
-    if (a.darkPhoto && open > 0.6 && ar.top <= 30 && ar.bottom > 30) dark = true;
+    if (!tall && a.darkPhoto && open > 0.6 && ar.top <= 30 && ar.bottom > 30) dark = true;
   }
   // nav turns light over dark surfaces
   for (const el of darkEls) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.top <= 30 && r.bottom > 30) dark = true; }
