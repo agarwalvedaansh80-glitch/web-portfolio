@@ -40,7 +40,7 @@
     <h1 class="hero-word" aria-label="EVA Nixie"><span class="hw" aria-hidden="true"><span>E</span><span>V</span><span>A</span></span><span class="hw-sub" aria-hidden="true">Nixie Watch</span></h1>
     <canvas id="heroGL" aria-hidden="true"></canvas>
     <div class="hero-still" id="heroStill" aria-hidden="true">
-      <img src="img/r-dark66.webp" alt=""><img src="img/r-silver22.webp" alt=""><img src="img/r-glow56.webp" alt=""><img src="img/r-wrist29.webp" alt=""><img src="img/r-black00.webp" alt="">
+      <img src="img/r-dark66.webp" alt=""><img src="img/r-black00.webp" alt=""><img src="img/r-glow56.webp" alt=""><img src="img/r-44.webp" alt=""><img src="img/r-blue.webp" alt="">
     </div>
     <div class="hero-foot">
       <div class="hero-claim">
@@ -49,7 +49,7 @@
       </div>
       <div class="hero-act kin-fade">
         <a class="btn btn-solid" href="https://www.kickstarter.com/projects/ultranixie01/eva-nixie-a-real-nixie-glow-reimagined-for-the-wrist" target="_blank" rel="noopener" data-ks-long>Back EVA on Kickstarter</a>
-        <p class="tally" id="tally"><b>US$163,477</b> pledged by <b>246</b> backers on a goal of about US$3,800, as of 17 December 2026.</p>
+        <p class="tally" id="tally"><b>HK$1,280,575</b>, about US$164,000, pledged by <b>246</b> backers on a HK$30,000 goal, as of 17 December 2026.</p>
       </div>
     </div>
     <p class="drag-hint" aria-hidden="true">Drag to turn</p>
@@ -61,7 +61,7 @@
 
   <section class="stage" id="stage">
     <div class="stage-sticky" id="sticky">
-      <img class="fallback" id="fallback" src="img/w-glow56.webp" width="1280" height="594" alt="EVA Nixie Watch with both tubes lit" decoding="async" loading="lazy">
+      <img class="fallback fit" style="--nw:1280px" id="fallback" src="img/w-glow56.webp" width="1280" height="594" alt="EVA Nixie Watch with both tubes lit" decoding="async" loading="lazy">
       <canvas id="gl" aria-hidden="true"></canvas>
       <div class="labels" id="labels" aria-hidden="true"></div>
       <div class="hud" aria-hidden="true">
@@ -95,14 +95,14 @@
 
   <section class="strip" aria-label="EVA in photographs">
     <div class="strip-track" id="strip">
-      <figure><img src="img/s-desk.webp" width="680" height="413" alt="EVA glowing on a wrist at a desk" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-silver.webp" width="680" height="382" alt="EVA in a light case showing 22" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-cafe.webp" width="680" height="407" alt="EVA worn while typing at a cafe table" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-module.webp" width="680" height="382" alt="The tube module of EVA on a cutting mat" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-wrist29.webp" width="680" height="388" alt="EVA on a bare wrist showing 29" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-strapline.webp" width="680" height="388" alt="Two EVA watches on brown and amber straps" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-phone.webp" width="680" height="388" alt="EVA beside a phone for Bluetooth time sync" loading="lazy" decoding="async"></figure>
-      <figure><img src="img/s-straps.webp" width="680" height="330" alt="EVA on an espresso brown strap among letters" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-rider.webp" width="1280" height="594" alt="A rider in leathers beside her motorcycle at dusk" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/w-glow56.webp" width="1280" height="594" alt="EVA with both tubes lit, showing 56" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-bike.webp" width="1280" height="594" alt="A motorcycle at speed on a tree lined road" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/w-raise.webp" width="1280" height="594" alt="EVA in a light case on a gloved wrist" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-road.webp" width="1280" height="594" alt="A rider leaning into a corner" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/w-carbon.webp" width="1280" height="594" alt="EVA on a brown strap over carbon fibre" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/s-front.webp" width="1280" height="594" alt="The front of a motorcycle on a bridge" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/w-44.webp" width="900" height="594" alt="EVA glowing 44 in the dark" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -111,38 +111,40 @@
       <h2 class="big" data-kin>It started with the NL5870.</h2>
       <p class="tube-lede rv">An American tube from the golden age of glowing electronics, no longer made. UltraNixie works from a pre-secured stock of original National and Burroughs 5870 tubes, and every one is voltage tested and aged by hand in their workshop before it goes into a watch.</p>
     </div>
-    <figure class="tube-shot rv"><img src="img/w-macro.webp" width="1280" height="594" alt="Close view of a lit NL5870 tube inside the EVA case" loading="lazy" decoding="async"></figure>
+    <div class="tube-body">
+    <figure class="tube-shot rv fit" style="--nw:1280px"><img src="img/w-macro.webp" width="1280" height="594" alt="Close view of a lit NL5870 tube inside the EVA case" loading="lazy" decoding="async"></figure>
     <dl class="figs">
       <div class="fig rv"><dt><span data-count="34">34</span><small>mm</small></dt><dd>Tube height. Compact enough for a wrist, where the common IN-16 stands taller.</dd></div>
       <div class="fig rv"><dt><span data-count="13">13</span><small>mm</small></dt><dd>Physical numerals. Smaller tube, digits that still read clearly.</dd></div>
       <div class="fig rv"><dt><span data-count="200000" data-sep>200,000</span><small>h</small></dt><dd>Dynamic life in the tube's historical specifications, against about 5,000 hours for the IN-16.</dd></div>
     </dl>
+    </div>
   </section>
 
   <section class="every" id="everyday">
     <h2 class="big" data-kin>Simple things, done in light.</h2>
     <div class="every-grid">
       <ol class="every-list" id="everyList">
-        <li data-shot="0" class="on"><h3>Raise to wake</h3><p>A built in 3-axis accelerometer follows your wrist. Lift it and the tubes glow. Prefer the buttons? Switch it off.</p><img class="every-inline" src="img/w-ride.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
-        <li data-shot="1"><h3>A 99 second stopwatch</h3><p>Start it with a single press. A workout, a coffee brew, a quick challenge, counted in Nixie light.</p><img class="every-inline" src="img/f-stop.webp" width="440" height="382" alt="" loading="lazy" decoding="async"></li>
-        <li data-shot="2"><h3>12 or 24 hour</h3><p>Read the time the way you already do. Same glow, your format.</p><img class="every-inline" src="img/w-glove.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
-        <li data-shot="3"><h3>Four backlight colours</h3><p>A quiet layer of light beneath the tubes. The orange glow stays; the mood around it changes.</p><img class="every-inline" src="img/f-colors.webp" width="680" height="388" alt="" loading="lazy" decoding="async"></li>
-        <li data-shot="4"><h3>Magnetic wireless charging</h3><p>A dedicated Qi cradle, about two hours to full. No exposed port anywhere on the case.</p><img class="every-inline" src="img/f-charge.webp" width="530" height="318" alt="" loading="lazy" decoding="async"></li>
-        <li data-shot="5"><h3>Sapphire crystal</h3><p>Scratch resistant and clear, so the glow stays vivid through workdays and weekends.</p><img class="every-inline" src="img/f-case.webp" width="680" height="388" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="0" class="on"><h3>Raise to wake</h3><p>A built in 3-axis accelerometer follows your wrist. Lift it and the tubes glow. Prefer the buttons? Switch it off.</p><img class="every-inline" style="--nw:1280px;--nh:594px" src="img/w-raise.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="1"><h3>A 99 second stopwatch</h3><p>Start it with a single press. A workout, a coffee brew, a quick challenge, counted in Nixie light.</p><img class="every-inline" style="--nw:1280px;--nh:505px" src="img/w-stop.webp" width="1280" height="505" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="2"><h3>12 or 24 hour</h3><p>Read the time the way you already do. Same glow, your format.</p><img class="every-inline" style="--nw:1280px;--nh:594px" src="img/w-glove.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="3"><h3>Four backlight colours</h3><p>A quiet layer of light beneath the tubes. The orange glow stays; the mood around it changes.</p><img class="every-inline" style="--nw:1280px;--nh:594px" src="img/w-ride.webp" width="1280" height="594" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="4"><h3>Magnetic wireless charging</h3><p>A dedicated Qi cradle, about two hours to full. No exposed port anywhere on the case.</p><img class="every-inline" style="--nw:530px;--nh:318px" src="img/f-charge.webp" width="530" height="318" alt="" loading="lazy" decoding="async"></li>
+        <li data-shot="5"><h3>Sapphire crystal</h3><p>Scratch resistant and clear, so the glow stays vivid through workdays and weekends.</p><img class="every-inline" style="--nw:1280px;--nh:484px" src="img/w-sapphire.webp" width="1280" height="484" alt="" loading="lazy" decoding="async"></li>
       </ol>
       <div class="every-view" aria-hidden="true">
-        <img class="on" src="img/w-ride.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
-        <img src="img/f-stop.webp" width="440" height="382" alt="" loading="lazy" decoding="async">
-        <img src="img/w-glove.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
-        <img src="img/f-colors.webp" width="680" height="388" alt="" loading="lazy" decoding="async">
-        <img src="img/f-charge.webp" width="530" height="318" alt="" loading="lazy" decoding="async">
-        <img src="img/f-case.webp" width="680" height="388" alt="" loading="lazy" decoding="async">
+        <img class="on" style="--nw:1280px;--nh:594px" src="img/w-raise.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
+        <img style="--nw:1280px;--nh:505px" src="img/w-stop.webp" width="1280" height="505" alt="" loading="lazy" decoding="async">
+        <img style="--nw:1280px;--nh:594px" src="img/w-glove.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
+        <img style="--nw:1280px;--nh:594px" src="img/w-ride.webp" width="1280" height="594" alt="" loading="lazy" decoding="async">
+        <img style="--nw:530px;--nh:318px" src="img/f-charge.webp" width="530" height="318" alt="" loading="lazy" decoding="async">
+        <img style="--nw:1280px;--nh:484px" src="img/w-sapphire.webp" width="1280" height="484" alt="" loading="lazy" decoding="async">
       </div>
     </div>
   </section>
 
   <section class="night" aria-label="EVA at night">
-    <img src="img/w-black00.webp" width="1280" height="594" alt="EVA glowing 00 in the dark" loading="lazy" decoding="async">
+    <img class="fit" style="--nw:1280px" src="img/w-black00.webp" width="1280" height="594" alt="EVA glowing 00 in the dark" loading="lazy" decoding="async">
     <p class="night-line" data-kin>No pixels. Just real glow.</p>
   </section>
 
@@ -150,18 +152,18 @@
     <h2 class="big" data-kin>Two metals. One glow.</h2>
     <div class="ed-pair">
       <article class="ed rv">
-        <figure><img src="img/r-dark66.webp" width="518" height="598" alt="EVA in a dark case on a brown strap" loading="lazy" decoding="async"></figure>
+        <figure class="fit" style="--nw:518px"><img src="img/r-dark66.webp" width="518" height="598" alt="EVA in a dark case on a brown strap" loading="lazy" decoding="async"></figure>
         <h3>Zinc alloy</h3>
         <p>Solid and substantial on the wrist, about 85 g. Retail price US$999.</p>
       </article>
       <article class="ed rv">
-        <figure><img src="img/r-silver22.webp" width="331" height="382" alt="EVA in a light metal case showing 22" loading="lazy" decoding="async"></figure>
+        <figure class="fit" style="--nw:515px"><img src="img/r-black00.webp" width="515" height="594" alt="EVA with silver sides glowing 00 in the dark" loading="lazy" decoding="async"></figure>
         <h3>Titanium</h3>
         <p>Strong, corrosion resistant and lighter, about 70 g. Retail price US$1,299.</p>
       </article>
     </div>
     <div class="ed-more">
-      <figure class="ed-red rv"><img src="img/s-red.webp" width="380" height="369" alt="EVA Red and Gold Edition with a red case and gold faceplate" loading="lazy" decoding="async"></figure>
+      <figure class="ed-red rv fit" style="--nw:380px"><img src="img/s-red.webp" width="380" height="369" alt="EVA Red and Gold Edition with a red case and gold faceplate" loading="lazy" decoding="async"></figure>
       <div class="ed-notes rv">
         <h3>Make it yours</h3>
         <dl>
@@ -182,9 +184,9 @@
       <blockquote class="rv">Built from curiosity. Refined through obsession.</blockquote>
     </div>
     <div class="story-plates">
-      <figure class="rv"><img src="img/m-draft.webp" width="680" height="420" alt="Pencil design drawings of the EVA case from several angles" loading="lazy" decoding="async"><figcaption>Design drawings</figcaption></figure>
-      <figure class="rv"><img src="img/m-circuit.webp" width="680" height="387" alt="Circuit board layout for EVA" loading="lazy" decoding="async"><figcaption>Circuit layout</figcaption></figure>
-      <figure class="rv"><img src="img/m-model.webp" width="680" height="268" alt="3D model renders of the EVA case in two finishes" loading="lazy" decoding="async"><figcaption>Case model</figcaption></figure>
+      <figure class="rv fit" style="--nw:680px"><img src="img/m-draft.webp" width="680" height="420" alt="Pencil design drawings of the EVA case from several angles" loading="lazy" decoding="async"><figcaption>Design drawings</figcaption></figure>
+      <figure class="rv fit" style="--nw:680px"><img src="img/m-circuit.webp" width="680" height="387" alt="Circuit board layout for EVA" loading="lazy" decoding="async"><figcaption>Circuit layout</figcaption></figure>
+      <figure class="rv fit" style="--nw:680px"><img src="img/m-model.webp" width="680" height="268" alt="3D model renders of the EVA case in two finishes" loading="lazy" decoding="async"><figcaption>Case model</figcaption></figure>
     </div>
   </section>
 
@@ -225,7 +227,7 @@
           <a class="btn btn-line" href="https://ultranixie.increwavejp.com/" target="_blank" rel="noopener">UltraNixie website</a>
         </div>
       </div>
-      <figure class="back-shot rv"><img src="img/m-box.webp" width="680" height="431" alt="EVA with its Qi charging pad and user manual" loading="lazy" decoding="async"></figure>
+      <figure class="back-shot rv fit" style="--nw:680px"><img src="img/m-box.webp" width="680" height="431" alt="EVA with its Qi charging pad and user manual" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 </main>

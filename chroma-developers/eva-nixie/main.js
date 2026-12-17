@@ -93,7 +93,7 @@ const afterIntro = [];
 })();
 
 /* hero ring of photographs: photos are fetched and decoded off the main thread during the opening, the ring is built after */
-const HERO = ['r-dark66', 'r-glow56', 'r-silver22', 'r-wrist29', 'r-macro00', 'r-blue', 'r-glove', 'r-case', 'r-black00', 'r-papers'];
+const HERO = ['r-dark66', 'r-glow56', 'r-silver', 'r-44', 'r-macro00', 'r-blue', 'r-glove', 'r-rider', 'r-black00', 'r-glove96'];
 const heroBitmaps = (!reduce && typeof createImageBitmap === 'function')
   ? Promise.all(HERO.map(n => fetch(`img/${n}.webp`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none' })).catch(() => null)))
   : Promise.resolve(null);
@@ -107,7 +107,9 @@ const fitFan = () => {
   // the visible photos (about 0.87 wide for 1 tall each, 12 px apart) must fit across the screen
   const shown = [...document.querySelectorAll('.hero-still img')].filter(i => getComputedStyle(i).display !== 'none').length || 1;
   const byW = (innerWidth - 32 - (shown - 1) * 12) / (shown * 0.87);
-  hero.style.setProperty('--fanH', Math.round(Math.max(70, Math.min(380, (f.top - w.bottom) * 0.7, byW))) + 'px');
+  // never taller than the photos' own 594 px on a sharp screen
+  const sharp = 594 / Math.min(2, devicePixelRatio || 1);
+  hero.style.setProperty('--fanH', Math.round(Math.max(70, Math.min(380, sharp, (f.top - w.bottom) * 0.7, byW))) + 'px');
 };
 fitFan(); addEventListener('resize', fitFan, { passive: true }); if (document.fonts) document.fonts.ready.then(fitFan);
 

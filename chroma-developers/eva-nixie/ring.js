@@ -19,8 +19,8 @@ export function start(PHOTOS, preloaded) {
     if (/swiftshader|llvmpipe|software|basic render/i.test(name) && !/[?&]gl=force/.test(location.search)) { renderer.dispose(); fallback(); return; }
   } catch (e) {}
 
-  // the smallest photo is 382 px tall: cap the pixel ratio so a panel is never drawn much larger than its photo
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  // every photo is at least 594 px tall; a panel is never drawn taller than that in device pixels (see maxPanel)
+  const dpr = Math.min(devicePixelRatio || 1, touch ? 1.5 : 2);
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -92,8 +92,8 @@ export function start(PHOTOS, preloaded) {
     };
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     group.rotation.set(0.12, 0, -0.03);
-    // front panels are never drawn taller than their photographs allow (about 1.3x)
-    const maxPanel = 385 * 1.3 / dpr;
+    // on a 2x screen a 594 px photo is sharp up to 297 css px tall
+    const maxPanel = 594 / Math.min(2, devicePixelRatio || 1);
     const maxW = portrait ? W * 1.7 : W * 0.66;
     let z = 12, y = 0;
     for (let it = 0; it < 6; it++) {
