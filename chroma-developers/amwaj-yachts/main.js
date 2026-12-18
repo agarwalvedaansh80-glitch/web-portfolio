@@ -1,0 +1,142 @@
+(function(){
+  'use strict';
+  var doc=document.documentElement;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* smooth scroll */
+  var lenis=null;
+  if(window.Lenis && !reduce){
+    try{
+      lenis=new Lenis({duration:1.1,smoothWheel:true});
+      if(window.gsap && window.ScrollTrigger){
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll',ScrollTrigger.update);
+        gsap.ticker.add(function(t){lenis.raf(t*1000)});
+        gsap.ticker.lagSmoothing(0);
+      }else{
+        (function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now());
+      }
+    }catch(e){lenis=null}
+  }
+  function go(target){
+    var el=typeof target==='string'?document.querySelector(target):target;
+    if(!el)return;
+    if(lenis)lenis.scrollTo(el,{offset:-70});else el.scrollIntoView({behavior:reduce?'auto':'smooth'});
+  }
+
+  /* menu */
+  var mbtn=document.querySelector('.menu-btn'),mnav=document.getElementById('mnav');
+  function closeMenu(){mnav.hidden=true;mbtn.setAttribute('aria-expanded','false');mbtn.setAttribute('aria-label','Open menu');if(lenis)lenis.start();document.body.style.overflow=''}
+  mbtn.addEventListener('click',function(){
+    var open=mnav.hidden;
+    if(open){mnav.hidden=false;mbtn.setAttribute('aria-expanded','true');mbtn.setAttribute('aria-label','Close menu');if(lenis)lenis.stop();document.body.style.overflow='hidden';hdr.classList.remove('hide')}
+    else closeMenu();
+  });
+
+  /* anchors */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var id=a.getAttribute('href');if(id.length<2)return;
+      var el=document.querySelector(id);if(!el)return;
+      e.preventDefault();
+      if(!mnav.hidden)closeMenu();
+      var y=a.getAttribute('data-yacht');
+      if(y){var r=document.querySelector('input[name="yacht"][value="'+y+'"]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}
+      go(el);
+    });
+  });
+
+  /* header state */
+  var hdr=document.getElementById('hdr'),wa=document.querySelector('.wa-float'),lastY=0,heroH=window.innerHeight;
+  function onScroll(){
+    var y=window.scrollY||window.pageYOffset;
+    hdr.classList.toggle('solid',y>heroH-80);
+    if(mnav.hidden)hdr.classList.toggle('hide',y>lastY+4&&y>heroH);
+    if(y<lastY-4)hdr.classList.remove('hide');
+    wa.classList.toggle('show',y>heroH*.6);
+    lastY=y;
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',function(){heroH=window.innerHeight},{passive:true});
+  onScroll();
+
+  /* reveals */
+  var els=document.querySelectorAll('.reveal,.reveal-img');
+  if('IntersectionObserver' in window && !reduce){
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    els.forEach(function(el){io.observe(el)});
+  }else els.forEach(function(el){el.classList.add('in')});
+
+  /* fleet tabs highlight */
+  var tabs=document.querySelectorAll('.ft');
+  if('IntersectionObserver' in window){
+    var to=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){tabs.forEach(function(t){t.classList.toggle('on',t.getAttribute('href')==='#'+x.target.id)})}})},{rootMargin:'-45% 0px -45% 0px'});
+    document.querySelectorAll('.yacht').forEach(function(y){to.observe(y)});
+  }
+
+  /* experiences image swap */
+  var frame=document.querySelector('.exp-frame'),cap=document.getElementById('expCap');
+  var items=document.querySelectorAll('.pk li');
+  function show(li){
+    var k=li.getAttribute('data-k');
+    frame.querySelectorAll('img').forEach(function(im){im.classList.toggle('on',im.getAttribute('data-k')===k)});
+    items.forEach(function(x){x.classList.toggle('on',x===li)});
+    cap.textContent=li.getAttribute('data-cap');
+  }
+  items.forEach(function(li){
+    li.addEventListener('mouseenter',function(){show(li)});
+    li.addEventListener('click',function(){show(li)});
+  });
+  if(!fine && 'IntersectionObserver' in window){
+    var po=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)show(x.target)})},{rootMargin:'-40% 0px -50% 0px'});
+    items.forEach(function(li){po.observe(li)});
+  }
+
+  /* booking */
+  var PRICES={'45':{2:1190,3:2100,4:2800,cap:12},'50':{2:1600,3:2400,4:3200,cap:20},'75':{2:1990,3:2985,4:3980,cap:30}};
+  var form=document.getElementById('bform'),est=document.getElementById('est'),estUsd=document.getElementById('estUsd'),err=document.getElementById('ferr');
+  var fdate=document.getElementById('fdate'),fh=document.getElementById('fhours'),fg=document.getElementById('fguests');
+  var today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());fdate.min=today.toISOString().slice(0,10);
+  function fmt(n){return n.toLocaleString('en-US')}
+  function yacht(){return form.querySelector('input[name="yacht"]:checked').value}
+  function update(){
+    var y=yacht(),p=PRICES[y],h=fh.value;
+    fg.max=p.cap;
+    if(+fg.value>p.cap)fg.value=p.cap;
+    if(h==='more'){est.textContent='On request';estUsd.textContent='longer charters are quoted on WhatsApp'}
+    else{var a=p[h];est.textContent='AED '+fmt(a);estUsd.textContent='about US$'+fmt(Math.round(a/3.6725))+', VAT included'}
+  }
+  form.addEventListener('change',update);fg.addEventListener('input',function(){err.textContent=''});
+  update();
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var y=yacht(),p=PRICES[y],g=parseInt(fg.value,10);
+    if(!fdate.value){err.textContent='Please choose a date.';fdate.focus();return}
+    if(!g||g<1){err.textContent='Please add the number of guests.';fg.focus();return}
+    if(g>p.cap){err.textContent='The '+y+' ft yacht takes up to '+p.cap+' guests.';fg.focus();return}
+    err.textContent='';
+    var d=new Date(fdate.value+'T12:00:00');
+    var ds=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+    var F=form.elements,name=(F['name'].value||'').trim();
+    var lines=['Hello Amwaj Yachts, I would like to book a yacht.','','Yacht: Amwaj '+y+' ft','Date: '+ds,'Start: '+F['time'].value,'Duration: '+(fh.value==='more'?'More than 4 hours':fh.value+' hours'),'Guests: '+g,'Occasion: '+F['occ'].value];
+    if(name)lines.push('Name: '+name);
+    window.open('https://wa.me/971544948989?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
+  });
+
+  /* cursor */
+  if(fine){
+    doc.classList.add('has-cursor');
+    var cur=document.querySelector('.cursor'),ring=cur.querySelector('.c-ring'),dot=cur.querySelector('.c-dot');
+    var mx=-100,my=-100,rx=-100,ry=-100,raf=0;
+    function tick(){
+      rx+=(mx-rx)*.22;ry+=(my-ry)*.22;
+      ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';
+      dot.style.transform='translate3d('+mx+'px,'+my+'px,0)';
+      raf=(Math.abs(mx-rx)>.1||Math.abs(my-ry)>.1)?requestAnimationFrame(tick):0;
+    }
+    window.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;if(rx<-50){rx=mx;ry=my}cur.classList.add('live');if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+    document.addEventListener('mouseover',function(e){cur.classList.toggle('big',!!e.target.closest('a,button,label,select,input,.pk li'))});
+    document.addEventListener('mouseleave',function(){mx=my=-100;if(!raf)raf=requestAnimationFrame(tick)});
+  }
+})();

@@ -194,6 +194,11 @@
       "source": "/upcreative7",
       "destination": "/upcreative7/",
       "permanent": false
+    },
+    {
+      "source": "/amwaj-yachts",
+      "destination": "/amwaj-yachts/",
+      "permanent": false
     }
   ]
 }
