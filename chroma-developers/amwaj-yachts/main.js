@@ -55,10 +55,16 @@
     if(mnav.hidden)hdr.classList.toggle('hide',y>lastY+4&&y>heroH);
     if(y<lastY-4)hdr.classList.remove('hide');
     wa.classList.toggle('show',y>heroH*.6);
+    var vb=y+window.innerHeight-90,away=false;
+    for(var i=0;i<awayEls.length;i++){var r=awayEls[i];if(vb>r.top&&y+90<r.bottom){away=true;break}}
+    wa.classList.toggle('away',away);
     lastY=y;
   }
+  var awayEls=[];
+  function measureAway(){awayEls=['book','visit'].map(function(id){var el=document.getElementById(id);var r=el.getBoundingClientRect(),sy=window.scrollY||0;return{top:r.top+sy,bottom:r.bottom+sy+2000}})}
+  measureAway();window.addEventListener('load',measureAway);
   window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',function(){heroH=window.innerHeight},{passive:true});
+  window.addEventListener('resize',function(){heroH=window.innerHeight;measureAway()},{passive:true});
   onScroll();
 
   /* reveals */
@@ -93,6 +99,31 @@
     items.forEach(function(li){po.observe(li)});
   }
 
+  /* galleries: arrows, drag, wheel */
+  document.querySelectorAll('.y-gal').forEach(function(wrap){
+    var g=wrap.querySelector('.y-gallery'),prev=wrap.querySelector('.prev'),next=wrap.querySelector('.next');
+    function step(){var f=g.querySelector('figure');return f?f.getBoundingClientRect().width+16:300}
+    function state(){var max=g.scrollWidth-g.clientWidth;wrap.classList.toggle('static',max<4);prev.disabled=g.scrollLeft<4;next.disabled=g.scrollLeft>max-4}
+    prev.addEventListener('click',function(){g.scrollBy({left:-step(),behavior:'smooth'})});
+    next.addEventListener('click',function(){g.scrollBy({left:step(),behavior:'smooth'})});
+    g.addEventListener('scroll',state,{passive:true});window.addEventListener('resize',state);window.addEventListener('load',state);state();
+    g.addEventListener('wheel',function(e){
+      if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+      var max=g.scrollWidth-g.clientWidth,d=e.deltaY;
+      if(max<4||(d<0&&g.scrollLeft<=1)||(d>0&&g.scrollLeft>=max-1))return;
+      e.preventDefault();e.stopPropagation();
+      var now=performance.now();if(now<lock)return;
+      acc+=e.deltaMode===1?d*16:d;
+      if(Math.abs(acc)>=30){g.scrollBy({left:(acc>0?1:-1)*step(),behavior:'smooth'});acc=0;lock=now+420}
+    },{passive:false});
+    var acc=0,lock=0;
+    var down=false,sx=0,sl=0,moved=false;
+    g.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=g.scrollLeft});
+    window.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>4&&!moved){moved=true;g.classList.add('drag')}if(moved)g.scrollLeft=sl-dx});
+    window.addEventListener('pointerup',function(){if(!down)return;down=false;if(moved){var w=step(),target=Math.round(g.scrollLeft/w)*w;g.classList.remove('drag');g.scrollTo({left:target,behavior:'smooth'})}});
+    g.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();next.click()}else if(e.key==='ArrowLeft'){e.preventDefault();prev.click()}});
+  });
+
   /* booking */
   var PRICES={'45':{2:1190,3:2100,4:2800,cap:12},'50':{2:1600,3:2400,4:3200,cap:20},'75':{2:1990,3:2985,4:3980,cap:30}};
   var form=document.getElementById('bform'),est=document.getElementById('est'),estUsd=document.getElementById('estUsd'),err=document.getElementById('ferr');
@@ -100,14 +131,19 @@
   var today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());fdate.min=today.toISOString().slice(0,10);
   function fmt(n){return n.toLocaleString('en-US')}
   function yacht(){return form.querySelector('input[name="yacht"]:checked').value}
+  var hint=document.getElementById('fhint');
   function update(){
-    var y=yacht(),p=PRICES[y],h=fh.value;
+    var y=yacht(),p=PRICES[y],h=fh.value,asked=+fg.value;
     fg.max=p.cap;
-    if(+fg.value>p.cap)fg.value=p.cap;
+    if(asked>p.cap){
+      fg.value=p.cap;
+      hint.textContent=asked>30?'Our largest yacht, the 75 ft, takes up to 30 guests, so we set it to '+p.cap+'. For a group of '+asked+', message us on WhatsApp and we will plan it with you.':'The '+y+' ft yacht takes up to '+p.cap+' guests, so we set it to '+p.cap+'. For '+asked+' guests, choose the '+(asked<=20?'50':'75')+' ft.';
+    }else hint.textContent='';
     if(h==='more'){est.textContent='On request';estUsd.textContent='longer charters are quoted on WhatsApp'}
     else{var a=p[h];est.textContent='AED '+fmt(a);estUsd.textContent='about US$'+fmt(Math.round(a/3.6725))+', VAT included'}
   }
   form.addEventListener('change',update);fg.addEventListener('input',function(){err.textContent=''});
+  form.querySelectorAll('input[name="yacht"]').forEach(function(r){r.addEventListener('change',function(){hint.textContent=''})});
   update();
   form.addEventListener('submit',function(e){
     e.preventDefault();
