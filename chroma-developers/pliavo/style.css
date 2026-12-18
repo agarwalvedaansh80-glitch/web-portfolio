@@ -268,3 +268,4 @@ html.no-js .rv,html.no-js [data-kin]{clip-path:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .rv,[data-kin]{clip-path:none}
 }
+@media (min-width:861px){.gal-track .gal-narrow{display:none}}
