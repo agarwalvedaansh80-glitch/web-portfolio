@@ -184,6 +184,11 @@
       "source": "/pliavo",
       "destination": "/pliavo/",
       "permanent": false
+    },
+    {
+      "source": "/newbury",
+      "destination": "/newbury/",
+      "permanent": false
     }
   ]
 }
