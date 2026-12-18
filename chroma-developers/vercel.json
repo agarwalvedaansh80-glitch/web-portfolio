@@ -189,6 +189,11 @@
       "source": "/newbury",
       "destination": "/newbury/",
       "permanent": false
+    },
+    {
+      "source": "/upcreative7",
+      "destination": "/upcreative7/",
+      "permanent": false
     }
   ]
 }
