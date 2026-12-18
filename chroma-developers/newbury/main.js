@@ -8,18 +8,14 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /* ---------- intro (under 3 s, skippable) ---------- */
 const intro = document.getElementById('intro');
 let introDone = false;
-function endIntro() {
+function onEnter() {
   if (introDone) return;
   introDone = true;
-  intro.classList.add('out');
   body.classList.remove('is-loading');
   body.classList.add('ready');
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => removeEventListener(e, endIntro, true));
-  setTimeout(() => intro.remove(), 700);
-  window.dispatchEvent(new Event('nb:enter'));
+  setTimeout(() => intro && intro.remove(), 700);
 }
-['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, endIntro, { capture: true, passive: true }));
-setTimeout(endIntro, reduce ? 300 : 2000);
+if (window.__nbEnter) onEnter(); else addEventListener('nb:enter', onEnter, { once: true });
 
 /* ---------- smooth scroll (desktop only) ---------- */
 let lenis = null;
@@ -78,7 +74,7 @@ if (fine) {
   const ring = cur.querySelector('.c-ring'), dot = cur.querySelector('.c-dot');
   let mx = -100, my = -100, rx = -100, ry = -100, run = false;
   addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || (e.clientX === 0 && e.clientY === 0)) return;
     mx = e.clientX; my = e.clientY;
     if (!cur.classList.contains('live')) { rx = mx; ry = my; cur.classList.add('live'); }
     dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
@@ -138,6 +134,11 @@ function setupTrack() {
   track.style.setProperty('--th', (innerHeight + trackDist) + 'px');
 }
 
+/* ---------- keep the WhatsApp button clear of key content ---------- */
+const fabBlock = new Set();
+const fio = new IntersectionObserver(ents => { ents.forEach(en => en.isIntersecting ? fabBlock.add(en.target) : fabBlock.delete(en.target)); onScroll(); }, { rootMargin: '0px 0px -0px 0px' });
+['.plans', '#enquire', '.ftr', '.form'].forEach(q => { const el = document.querySelector(q); if (el) fio.observe(el); });
+
 /* ---------- location line ---------- */
 const line = document.getElementById('line');
 
@@ -154,7 +155,7 @@ function update() {
   hdr.classList.toggle('solid', y > 40);
   if (!body.classList.contains('menu-open')) hdr.classList.toggle('hide', y > lastY && y > vh * 0.8);
   lastY = y;
-  fab.classList.toggle('on', y > vh * 0.6);
+  fab.classList.toggle('on', y > vh * 0.6 && fabBlock.size === 0);
 
   if (!reduce) {
     visible.forEach(el => {
@@ -203,6 +204,7 @@ const canvas = document.getElementById('gl');
 const storey = document.getElementById('storey');
 function noGL() { doc.classList.add('no-gl'); }
 
+const LOW = isPhone && ((navigator.deviceMemory || 4) <= 4 || (navigator.hardwareConcurrency || 4) <= 4);
 (async function initGL() {
   let THREE;
   try {
@@ -213,10 +215,11 @@ function noGL() { doc.classList.add('no-gl'); }
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { noGL(); return; }
-  const DPR = Math.min(devicePixelRatio || 1, isPhone ? 1.5 : 1.75);
+  const DPR = Math.min(devicePixelRatio || 1, LOW ? 1.25 : (isPhone ? 1.5 : 1.75));
   renderer.setPixelRatio(DPR);
+  window.__nbGL = renderer;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -271,7 +274,6 @@ function noGL() { doc.classList.add('no-gl'); }
   const finMat = new THREE.MeshStandardMaterial({ color: 0xd9cfc3, roughness: 0.6 });
   const copperMat = new THREE.MeshStandardMaterial({ color: 0xb0714c, roughness: 0.35, metalness: 0.75, emissive: 0x3a1a0c, emissiveIntensity: 0.4 });
   const glowMat = new THREE.LineBasicMaterial({ color: 0xf0b37c, transparent: true, opacity: 0.9 });
-  const railMat = new THREE.LineBasicMaterial({ color: 0x8c5536, transparent: true, opacity: 0.55 });
 
   const slabShape = plan(4.4, 2.7, 1.05, 0.14);
   const slabGeo = new THREE.ExtrudeGeometry(slabShape, { depth: SLAB_H, bevelEnabled: false, curveSegments: 10 });
@@ -297,23 +299,42 @@ function noGL() { doc.classList.add('no-gl'); }
   lobby.position.y = 0.25; lobby.scale.set(1.12, 1, 1.12);
   building.add(lobby);
 
+  const coreI = new THREE.InstancedMesh(coreGeo, coreMat, FLOORS);
+  const slabI = new THREE.InstancedMesh(slabGeo, slabMat, FLOORS);
+  coreI.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  slabI.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  coreI.frustumCulled = slabI.frustumCulled = false;
+  building.add(coreI, slabI);
+  const CORE_Y = (FLOOR_H - SLAB_H) / 2 + SLAB_H;
   for (let i = 0; i < FLOORS; i++) {
     const f = new THREE.Group();
-    const core = new THREE.Mesh(coreGeo, coreMat);
-    core.position.y = (FLOOR_H - SLAB_H) / 2 + SLAB_H;
-    const slab = new THREE.Mesh(slabGeo, slabMat);
-    const glow = new THREE.LineLoop(outlineGeo, glowMat);
-    glow.position.y = -0.005;
-    const rail = new THREE.LineLoop(outlineGeo, railMat);
-    rail.position.y = SLAB_H + 0.2;
-    f.add(core, slab, glow, rail);
     // setbacks on the upper floors
     const s = i >= FLOORS - 2 ? 0.94 - (i - (FLOORS - 2)) * 0.04 : 1;
-    slab.scale.set(s, 1, s); glow.scale.set(s, 1, s); rail.scale.set(s, 1, s);
+    f.userData.s = s;
+    if (!LOW) {
+      const glow = new THREE.LineLoop(outlineGeo, glowMat);
+      glow.position.y = -0.005;
+      glow.scale.set(s, 1, s);
+      f.add(glow);
+    }
     f.userData.base = 0.5 + i * FLOOR_H;
     f.position.y = f.userData.base;
     building.add(f);
     floors.push(f);
+  }
+  const dummy = new THREE.Object3D();
+  function syncInstances() {
+    for (let i = 0; i < FLOORS; i++) {
+      const f = floors[i], k = f.visible ? f.scale.x : 0.0001, s = f.userData.s;
+      dummy.position.set(0, f.position.y + CORE_Y * k, 0);
+      dummy.scale.set(k, k, k);
+      dummy.updateMatrix(); coreI.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(0, f.position.y, 0);
+      dummy.scale.set(s * k, k, s * k);
+      dummy.updateMatrix(); slabI.setMatrixAt(i, dummy.matrix);
+    }
+    coreI.instanceMatrix.needsUpdate = true;
+    slabI.instanceMatrix.needsUpdate = true;
   }
   // roof slab and copper crown arc
   const roof = new THREE.Mesh(slabGeo, slabMat);
@@ -344,11 +365,11 @@ function noGL() { doc.classList.add('no-gl'); }
   const rg = sg.createRadialGradient(64, 64, 4, 64, 64, 64);
   rg.addColorStop(0, 'rgba(58,21,32,.32)'); rg.addColorStop(1, 'rgba(58,21,32,0)');
   sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 5.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002;
   scene.add(shadow);
   // ground ring
-  const ringGeo = new THREE.RingGeometry(3.9, 3.92, 96);
+  const ringGeo = new THREE.RingGeometry(3.3, 3.32, 96);
   const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xb0714c, transparent: true, opacity: 0.35 }));
   ring.rotation.x = -Math.PI / 2;
   scene.add(ring);
@@ -364,10 +385,10 @@ function noGL() { doc.classList.add('no-gl'); }
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     // fit the tallest (exploded) state, no deep zoom
-    const maxH = H_TOTAL + EXPLODE * FLOORS * 0.45 + 0.4;
+    const maxH = H_TOTAL + EXPLODE * FLOORS * 0.45 + 2.4;
     const vfov = camera.fov * Math.PI / 180;
     const distH = (maxH / 2) / Math.tan(vfov / 2);
-    const distW = (6.4 / 2) / (Math.tan(vfov / 2) * camera.aspect);
+    const distW = (7.4 / 2) / (Math.tan(vfov / 2) * camera.aspect);
     camera.userData.dist = Math.max(distH, distW) * 1.04;
     camera.updateProjectionMatrix();
     dirty = true;
@@ -409,7 +430,9 @@ function noGL() { doc.classList.add('no-gl'); }
     });
     fins.forEach(fn => { fn.visible = bt > 0.9; fn.position.y = 0.5 + (FLOOR_H * FLOORS) / 2 + hp * EXPLODE * FLOORS / 2; fn.scale.y = 1 + hp * EXPLODE * FLOORS / (FLOOR_H * FLOORS); });
     const n = Math.max(1, Math.min(FLOORS, built));
-    if (n !== shownStorey && storey) { shownStorey = n; storey.textContent = bt >= 1 ? (hp > 0.15 ? 'Every storey, considered' : 'Al Warsan 4 · Dubai') : 'Storey ' + String(n).padStart(2, '0'); }
+    const label = bt >= 1 ? (hp > 0.15 ? 'Every storey, considered' : 'Smart living, built well') : 'Storey ' + String(n).padStart(2, '0');
+    if (label !== shownStorey && storey) { shownStorey = label; storey.textContent = label; }
+    syncInstances();
 
     building.rotation.y = -0.55 + spin + hp * 0.9 + px * 0.25;
     ring.rotation.z = spin * 0.5;
@@ -417,7 +440,7 @@ function noGL() { doc.classList.add('no-gl'); }
     const elev = 0.32 + py * 0.06;
     const midY = (H_TOTAL + hp * EXPLODE * FLOORS) / 2;
     camera.position.set(0, midY + Math.sin(elev) * d, Math.cos(elev) * d);
-    camera.lookAt(0, midY - 0.15, 0);
+    camera.lookAt(0, midY - 0.75, 0);
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
   }

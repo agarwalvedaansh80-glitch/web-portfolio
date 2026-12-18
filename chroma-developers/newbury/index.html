@@ -8,13 +8,14 @@
 <meta name="description" content="Newbury Developments builds smart, well made apartments in Al Warsan 4, Dubai. Chapter 02 is now open: studios, one and two bedroom residences near the Blue Line Metro.">
 <meta name="theme-color" content="#f3eee7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a1118'/%3E%3Cpath d='M20 46V18l24 28V18' fill='none' stroke='%23c78a62' stroke-width='3'/%3E%3C/svg%3E">
+<script>(function(){var d=document.documentElement,f=0;function e(){if(f)return;f=1;d.classList.add('intro-done');window.__nbEnter=1;window.dispatchEvent(new Event('nb:enter'));}['pointerdown','keydown','wheel','touchstart'].forEach(function(t){addEventListener(t,e,{capture:true,passive:true})});setTimeout(e,1000);})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/logo-light.webp">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </head>
 <body class="is-loading">
 
@@ -82,7 +83,7 @@
     </div>
     <div class="hero-stage" id="stage">
       <canvas id="gl" aria-label="Three dimensional model of a Newbury residential building" role="img"></canvas>
-      <img class="hero-fallback" id="fallback" src="img/c2-day-s.webp" srcset="img/c2-day-s.webp 800w, img/c2-day.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="Chapter 02 by Newbury Developments in daylight" width="800" height="590">
+      <img class="hero-fallback" id="fallback" src="img/c2-day-s.webp" srcset="img/c2-day-s.webp 800w, img/c2-day.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="Chapter 02 by Newbury Developments in daylight" width="800" height="590" loading="lazy">
       <p class="stage-cap" aria-hidden="true"><span id="storey">Storeys rising</span></p>
     </div>
   </div>
@@ -111,7 +112,7 @@
     <div class="ch-num" aria-hidden="true">02</div>
     <div class="ch-intro">
       <p class="eyebrow"><span class="ln"></span>Chapter I · Now open</p>
-      <h2 class="display" id="c2-h">Chapter 02. <em>The next story in Al Warsan 4.</em></h2>
+      <h2 class="display" id="c2-h">Chapter <span class="num">02</span>. <em>The next story in Al Warsan <span class="num">4</span>.</em></h2>
       <p class="lead">The second residential building by Newbury Developments, built on the delivery standards set by Chapter 01. Studios, one bedroom and two bedroom apartments, with flexible payment plans and a two year post handover option.</p>
     </div>
   </div>
@@ -126,8 +127,8 @@
       <div class="stat"><b data-count="2">2</b><span>Two bedroom</span></div>
     </div>
     <div class="split">
-      <figure class="frame frame-md rv">
-        <div class="px"><img loading="lazy" decoding="async" src="img/c2-podium.webp" srcset="img/c2-podium-s.webp 800w, img/c2-podium.webp 1600w" sizes="(max-width: 900px) 100vw, 55vw" alt="Chapter 02 elevation with its landscaped podium" width="1600" height="1013"></div>
+      <figure class="frame frame-md rv" id="c2day">
+        <div class="px"><img loading="lazy" decoding="async" src="img/c2-day.webp" srcset="img/c2-day-s.webp 800w, img/c2-day.webp 1600w" sizes="(max-width: 900px) 100vw, 55vw" alt="Chapter 02 in daylight, with its copper crown and glazed balconies" width="1600" height="1180"></div>
       </figure>
       <div class="facts">
         <div class="fact"><span>Starting price</span><b>Studios from AED 525,000</b></div>
@@ -147,10 +148,10 @@
       <h2 class="display sm" id="in2-h">Calm, warm and <em>ready to live in.</em></h2>
     </div>
     <div class="track-rail" id="rail">
-      <figure class="tcard"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-lobby-s.webp" srcset="img/c2-lobby-s.webp 800w, img/c2-lobby.webp 1600w" sizes="(max-width: 900px) 50vw, 30vw" alt="Double height lobby with sculpted pendant light" width="800" height="924"></div><figcaption><span>01</span>The lobby</figcaption></figure>
-      <figure class="tcard wide"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-studio-s.webp" srcset="img/c2-studio-s.webp 800w, img/c2-studio.webp 1600w" sizes="(max-width: 900px) 100vw, 45vw" alt="Studio apartment with bed, lounge chairs and wall mounted screen" width="800" height="666"></div><figcaption><span>02</span>Studio living</figcaption></figure>
-      <figure class="tcard wide"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-kitchen-s.webp" srcset="img/c2-kitchen-s.webp 800w, img/c2-kitchen.webp 1600w" sizes="(max-width: 900px) 100vw, 45vw" alt="Fitted studio kitchen in warm oak and stone" width="800" height="666"></div><figcaption><span>03</span>Fitted kitchen</figcaption></figure>
-      <figure class="tcard"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-bath-s.webp" srcset="img/c2-bath-s.webp 800w, img/c2-bath.webp 1600w" sizes="(max-width: 900px) 50vw, 30vw" alt="Walk in shower and backlit mirror in a studio bathroom" width="800" height="889"></div><figcaption><span>04</span>The bathroom</figcaption></figure>
+      <figure class="tcard"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-lobby-s.webp" srcset="img/c2-lobby-s.webp 800w, img/c2-lobby.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 34vw" alt="Double height lobby with sculpted pendant light" width="800" height="924"></div><figcaption><span>01</span>The lobby</figcaption></figure>
+      <figure class="tcard wide"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-studio-s.webp" srcset="img/c2-studio-s.webp 800w, img/c2-studio.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 45vw" alt="Studio apartment with bed, lounge chairs and wall mounted screen" width="800" height="666"></div><figcaption><span>02</span>Studio living</figcaption></figure>
+      <figure class="tcard wide"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-kitchen-s.webp" srcset="img/c2-kitchen-s.webp 800w, img/c2-kitchen.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 45vw" alt="Fitted studio kitchen in warm oak and stone" width="800" height="666"></div><figcaption><span>03</span>Fitted kitchen</figcaption></figure>
+      <figure class="tcard"><div class="tc-img"><img loading="lazy" decoding="async" src="img/c2-bath-s.webp" srcset="img/c2-bath-s.webp 800w, img/c2-bath.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 34vw" alt="Walk in shower and backlit mirror in a studio bathroom" width="800" height="889"></div><figcaption><span>04</span>The bathroom</figcaption></figure>
     </div>
   </div>
 </section>
@@ -160,7 +161,7 @@
     <div class="ch-num" aria-hidden="true">01</div>
     <div class="ch-intro">
       <p class="eyebrow"><span class="ln"></span>Chapter II · Almost sold out</p>
-      <h2 class="display" id="c1-h">Chapter 01. <em>Where the story began.</em></h2>
+      <h2 class="display" id="c1-h">Chapter <span class="num">01</span>. <em>Where the story began.</em></h2>
       <p class="lead">Newbury's first residential project in Dubai: 126 apartments on a green corner of Al Warsan 4, with smart home technology, energy efficient building design and layouts planned around natural light.</p>
     </div>
   </div>
@@ -188,10 +189,10 @@
       <h2 class="display sm" id="in1-h">Rooms planned for <em>everyday comfort.</em></h2>
     </div>
     <div class="rooms-grid">
-      <figure class="room r1 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-lounge-s.webp" srcset="img/c1-lounge-s.webp 800w, img/c1-lounge.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Open lounge and dining area with floor to ceiling glazing" width="800" height="566"></div><figcaption>Lounge and dining</figcaption></figure>
-      <figure class="room r2 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-kitchen-s.webp" srcset="img/c1-kitchen-s.webp 800w, img/c1-kitchen.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Fully fitted kitchen with built in oven and washer" width="800" height="566"></div><figcaption>Fully fitted kitchen</figcaption></figure>
-      <figure class="room r3 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-living-s.webp" srcset="img/c1-living-s.webp 800w, img/c1-living.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Living room with marble feature wall" width="800" height="566"></div><figcaption>Living room</figcaption></figure>
-      <figure class="room r4 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-bedroom-s.webp" srcset="img/c1-bedroom-s.webp 800w, img/c1-bedroom.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Bedroom and study corner with smart wall display" width="800" height="450"></div><figcaption>Bedroom and study</figcaption></figure>
+      <figure class="room r1 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-lounge-s.webp" srcset="img/c1-lounge-s.webp 800w, img/c1-lounge.webp 1600w" sizes="(max-width: 900px) 100vw, 60vw" alt="Open lounge and dining area with floor to ceiling glazing" width="800" height="566"></div><figcaption>Lounge and dining</figcaption></figure>
+      <figure class="room r2 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-kitchen-s.webp" srcset="img/c1-kitchen-s.webp 800w, img/c1-kitchen.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 45vw" alt="Fully fitted kitchen with built in oven and washer" width="800" height="566"></div><figcaption>Fully fitted kitchen</figcaption></figure>
+      <figure class="room r3 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-living-s.webp" srcset="img/c1-living-s.webp 800w, img/c1-living.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 45vw" alt="Living room with marble feature wall" width="800" height="566"></div><figcaption>Living room</figcaption></figure>
+      <figure class="room r4 rv"><div class="px"><img loading="lazy" decoding="async" src="img/c1-bedroom-s.webp" srcset="img/c1-bedroom-s.webp 800w, img/c1-bedroom.webp 1600w" sizes="(max-width: 900px) 100vw, 60vw" alt="Bedroom and study corner with smart wall display" width="800" height="450"></div><figcaption>Bedroom and study</figcaption></figure>
     </div>
   </div>
 </section>
@@ -231,7 +232,7 @@
   <div class="wrap">
     <div class="loc-head">
       <p class="eyebrow"><span class="ln"></span>Chapter IV · Location</p>
-      <h2 class="display" id="loc-h">Al Warsan 4, <em>connected.</em></h2>
+      <h2 class="display" id="loc-h">Al Warsan <span class="num">4</span>, <em>connected.</em></h2>
       <p class="lead">A two minute walk to the upcoming Blue Line Metro station, five minutes to Sheikh Mohammed Bin Zayed Road, and Dragon Mart 1 and 2 close by.</p>
     </div>
     <div class="loc-grid">
@@ -254,7 +255,7 @@
   <div class="wrap">
     <div class="pay-head">
       <p class="eyebrow light"><span class="ln"></span>Chapter V · Payment</p>
-      <h2 class="display light" id="pay-h">Pay as it rises, <em>with 0% interest.</em></h2>
+      <h2 class="display light" id="pay-h">Pay as it rises, <em>with <span class="num">0%</span> interest.</em></h2>
       <p class="lead light">Buy directly from the developer with no bank mortgage. Every instalment is held in a RERA project escrow account and released only when independent engineers certify construction milestones.</p>
     </div>
     <div class="plans">
