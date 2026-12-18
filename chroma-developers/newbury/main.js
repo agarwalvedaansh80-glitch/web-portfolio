@@ -205,7 +205,7 @@ const storey = document.getElementById('storey');
 function noGL() { doc.classList.add('no-gl'); }
 
 const LOW = isPhone && ((navigator.deviceMemory || 4) <= 4 || (navigator.hardwareConcurrency || 4) <= 4);
-(async function initGL() {
+async function initGL() {
   let THREE;
   try {
     const t = document.createElement('canvas');
@@ -455,4 +455,8 @@ const LOW = isPhone && ((navigator.deviceMemory || 4) <= 4 || (navigator.hardwar
   resize();
   try { renderer.compile(scene, camera); } catch (e) {}
   start();
-})();
+}
+// start WebGL only after the opening screen so its timer is never blocked
+const startGL = () => setTimeout(initGL, 80);
+if (window.__nbEnter) startGL(); else addEventListener('nb:enter', startGL, { once: true });
+
