@@ -269,3 +269,25 @@ html.no-js .rv,html.no-js [data-kin]{clip-path:none}
   .rv,[data-kin]{clip-path:none}
 }
 @media (min-width:861px){.gal-track .gal-narrow{display:none}}
+
+/* ---------- opening page: a folded block opens into seven octaves, then the curtain lifts ---------- */
+.opening{position:fixed;inset:0;z-index:200;background:var(--ebony);color:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,30px);transition:transform .7s cubic-bezier(.7,0,.2,1),visibility 0s .7s;will-change:transform}
+html:not(.op) .opening{transform:translateY(-100%);visibility:hidden;pointer-events:none}
+html.intro-skip .opening{transition:none}
+.op-fold{display:flex;width:min(84vw,560px);height:clamp(38px,6vh,54px)}
+.op-fold span{flex:1;position:relative;background:#f4efe5;border-right:1px solid var(--rule-l);
+  background-image:linear-gradient(90deg,transparent calc(14.28% - 1px),var(--rule-l) calc(14.28% - 1px) 14.28%,transparent 14.28% calc(28.57% - 1px),var(--rule-l) calc(28.57% - 1px) 28.57%,transparent 28.57% calc(42.85% - 1px),var(--rule-l) calc(42.85% - 1px) 42.85%,transparent 42.85% calc(57.14% - 1px),var(--rule-l) calc(57.14% - 1px) 57.14%,transparent 57.14% calc(71.42% - 1px),var(--rule-l) calc(71.42% - 1px) 71.42%,transparent 71.42% calc(85.71% - 1px),var(--rule-l) calc(85.71% - 1px) 85.71%,transparent 85.71%);
+  transform:translateX(calc((3 - var(--o)) * 100%));opacity:0;animation:opIn .25s ease forwards,opFan .85s .2s cubic-bezier(.65,0,.2,1) forwards}
+.op-fold span::after{content:"";position:absolute;left:0;right:0;top:0;height:60%;
+  background:linear-gradient(90deg,transparent 10.2%,var(--ink) 10.2% 18.4%,transparent 18.4% 24.5%,var(--ink) 24.5% 32.7%,transparent 32.7% 53%,var(--ink) 53% 61.2%,transparent 61.2% 67.3%,var(--ink) 67.3% 75.5%,transparent 75.5% 81.6%,var(--ink) 81.6% 89.8%,transparent 89.8%)}
+.op-fold span:nth-child(4){z-index:2}
+@keyframes opIn{to{opacity:1}}
+@keyframes opFan{to{transform:none}}
+.op-word{font:400 clamp(44px,9vw,104px)/1 var(--serif);letter-spacing:.06em;display:flex;overflow:hidden}
+.op-word span{display:block;transform:translateY(40%);opacity:0;animation:rise .7s cubic-bezier(.2,.75,.15,1) forwards}
+.op-word span:nth-child(1){animation-delay:.5s}.op-word span:nth-child(2){animation-delay:.55s}.op-word span:nth-child(3){animation-delay:.6s}.op-word span:nth-child(4){animation-delay:.65s}.op-word span:nth-child(5){animation-delay:.7s}.op-word span:nth-child(6){animation-delay:.75s}
+.op-tag{font:400 12px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mist);opacity:0;animation:fadeIn .6s .85s ease forwards}
+.op-skip{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));font:400 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--graphite)}
+/* hold the hero's own entrance until the curtain has lifted */
+html.op .oct,html.op .hw span,html.op .hero .staff i,html.op .hero-claim,html.op .hero-shot{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.op-fold span,.op-word span,.op-tag{animation:none;opacity:1;transform:none}.opening{transition:none}}

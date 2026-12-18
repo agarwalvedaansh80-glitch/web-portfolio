@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="intro">
+<html lang="en" class="intro op">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,10 +12,16 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>/* any tap, click, key or wheel skips the opening at once, even before the page scripts load */(function(){var d=document.documentElement;function s(){if(d.classList.contains("intro")){d.classList.add("intro-skip");d.classList.remove("intro");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("intro")},1900);})();</script>
+<script>/* opening page: any tap, click, key or wheel skips it at once, even before the page scripts load */(function(){var d=document.documentElement,r=matchMedia("(prefers-reduced-motion: reduce)").matches;function s(){if(d.classList.contains("intro")||d.classList.contains("op")){d.classList.add("intro-skip");d.classList.remove("intro");d.classList.remove("op");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("op")},r?200:1500);setTimeout(function(){d.classList.remove("intro")},r?300:3300);})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div class="opening" aria-hidden="true">
+  <div class="op-fold"><span style="--o:0"></span><span style="--o:1"></span><span style="--o:2"></span><span style="--o:3"></span><span style="--o:4"></span><span style="--o:5"></span><span style="--o:6"></span></div>
+  <p class="op-word"><span>P</span><span>L</span><span>I</span><span>A</span><span>V</span><span>O</span></p>
+  <p class="op-tag">Seven octaves. One fold.</p>
+  <p class="op-skip">Tap to skip</p>
+</div>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring" id="cRing"></div><div class="cursor-dot" id="cDot"></div></div>
 
 <header class="nav" id="nav">

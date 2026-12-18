@@ -92,7 +92,7 @@ const flush = () => { if (introDone) afterIntro.splice(0).forEach(f => f()); };
   const end = () => { if (introDone) return; introDone = true; startReveals(); flush(); };
   if (!root.classList.contains('intro')) { end(); return; }
   new MutationObserver((_, mo) => { if (!root.classList.contains('intro')) { mo.disconnect(); end(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
-  setTimeout(() => { root.classList.remove('intro'); }, reduce ? 300 : 1850);
+  setTimeout(() => { root.classList.remove('intro'); }, reduce ? 300 : 3300);
 })();
 
 /* hero keyboard: keys light under the pointer or a finger sliding along it (visual only) */
