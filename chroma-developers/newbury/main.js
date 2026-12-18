@@ -80,6 +80,7 @@ if (fine) {
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     mx = e.clientX; my = e.clientY;
+    if (!cur.classList.contains('live')) { rx = mx; ry = my; cur.classList.add('live'); }
     dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
     if (!run) { run = true; requestAnimationFrame(loop); }
   }, { passive: true });
@@ -91,8 +92,7 @@ if (fine) {
   document.addEventListener('pointerover', e => {
     cur.classList.toggle('hov', !!e.target.closest('a,button,select,input,textarea,label'));
   });
-  document.addEventListener('mouseleave', () => { cur.style.opacity = 0; });
-  document.addEventListener('mouseenter', () => { cur.style.opacity = 1; });
+  document.addEventListener('mouseleave', () => cur.classList.remove('live'));
 }
 
 /* ---------- reveals and counters ---------- */

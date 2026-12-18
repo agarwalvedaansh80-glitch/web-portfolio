@@ -59,7 +59,8 @@ ul,ol{list-style:none}
 @keyframes introAuto{to{opacity:0;visibility:hidden}}
 
 /* cursor */
-.cursor{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;display:none}
+.cursor{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;display:none;opacity:0;transition:opacity .3s}
+.cursor.live{opacity:1}
 .c-ring,.c-dot{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
 .c-ring{width:36px;height:36px;margin:-18px 0 0 -18px;border:1px solid var(--copper);transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s}
 .c-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--copper)}
