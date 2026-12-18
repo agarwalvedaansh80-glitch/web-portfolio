@@ -30,7 +30,7 @@ function init() {
   const dprMax = touch ? Math.min(dev, low ? 1.25 : 1.5) : Math.min(dev, 1.75);
   const dprMin = touch ? Math.min(dev, 1.25) : 1;
   let dpr = dprMax;
-  let rtScale = low ? 0.4 : 0.5;
+  let rtScale = 0.75;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr);
@@ -72,13 +72,14 @@ function init() {
   scene.add(fill);
   scene.add(new THREE.HemisphereLight(C('#dfe9ef'), C('#24535c'), 0.6));
 
-  const yacht = buildYacht();
-  yacht.rotation.y = -0.32;
+  const built = buildYacht(touch);
+  const yacht = built.g;
+  yacht.rotation.y = 0.3;
   scene.add(yacht);
   yacht.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(yacht);
+  // known extents of the finished yacht (local space), so framing works before every part exists
   const corners = [];
-  for (const x of [box.min.x, box.max.x]) for (const y of [0, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+  for (const x of [-12.3, 11.7]) for (const y of [0, 7.6]) for (const z of [-2.8, 2.8]) corners.push(new THREE.Vector3(x, y, z).applyMatrix4(yacht.matrixWorld));
 
   let water = null, wu = null;
   const waterShader = {
@@ -103,7 +104,8 @@ function init() {
         vec3 n = normalize(vec3(-dh.x, 1.0, -dh.y));
         n = normalize(mix(n, vec3(0.0,1.0,0.0), smoothstep(60.0, 260.0, dist)*0.85));
         vec3 V = normalize(cameraPosition - vW);
-        vec4 uv = vUv; uv.xy += n.xz * 0.045 * uv.w;
+        vec2 dl = wv(p, normalize(vec2(1.0,0.35)), 0.32, 0.16, 0.7) + wv(p, normalize(vec2(-0.45,1.0)), 0.57, 0.09, 0.95);
+        vec4 uv = vUv; uv.xy += vec2(-dl.x, -dl.y) * 0.03 * uv.w;
         vec3 refl = texture2DProj(tDiffuse, uv).rgb;
         float fres = 0.02 + 0.98*pow(1.0 - max(dot(n,V),0.0), 5.0);
         fres = clamp(0.22 + fres*0.9, 0.0, 0.96);
@@ -144,9 +146,10 @@ function init() {
     const top = 76, copyR = cr.right - hr.left, copyT = cr.top - hr.top;
     const gut = Math.max(16, Math.min(72, W * 0.045));
     let rx0, rx1, ry0, ry1;
-    if (W - copyR >= W * 0.34) { rx0 = copyR + 36; rx1 = W - gut; ry0 = top; ry1 = (fr ? fr.top - hr.top : H) - 28; }
+    if (W / H >= 0.9 && W - copyR >= W * 0.34) { rx0 = copyR + 36; rx1 = W - gut; ry0 = top; ry1 = (fr ? fr.top - hr.top : H) - 28; }
     else { rx0 = gut; rx1 = W - gut; ry0 = top; ry1 = copyT - 22; }
-    const maxW = Math.max(60, (rx1 - rx0) * 1.0), maxH = Math.max(40, (ry1 - ry0) * 0.9);
+    const side = W / H >= 0.9 && W - copyR >= W * 0.34;
+    const maxW = Math.min(Math.max(60, (rx1 - rx0) * 1.0), side ? Math.max(520, W * 0.4) : 1e9, side ? 860 : 1e9), maxH = Math.max(40, (ry1 - ry0) * 0.9);
     dist = 60;
     for (let i = 0; i < 3; i++) { const m = measure(dist); dist *= Math.max(m.w / maxW, m.h / maxH); }
     dist = THREE.MathUtils.clamp(dist, 24, 260);
@@ -154,7 +157,7 @@ function init() {
     const tx = (rx0 + rx1) / 2, ty = (ry0 + ry1) / 2 + Math.min(10, (ry1 - ry0) * 0.04);
     camera.setViewOffset(W, H, m.cx - tx, m.cy - ty, W, H);
     camera.updateProjectionMatrix();
-    if (water) water.getRenderTarget().setSize(Math.round(W * dpr * rtScale), Math.round(H * dpr * rtScale));
+    if (water && water.isReflector) water.getRenderTarget().setSize(Math.round(W * dpr * rtScale), Math.round(H * dpr * rtScale));
   }
 
   let px = 0, pxs = 0;
@@ -176,7 +179,7 @@ function init() {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     if (!reduce) t += dt;
-    wu.time.value = t;
+    if (wu) wu.time.value = t;
     pxs += (px - pxs) * Math.min(1, dt * 2.5);
     const ang = Math.sin(t * 0.06) * 0.035 + pxs * 0.035; // horizontal only
     camera.position.copy(dir).applyAxisAngle(axis, ang).multiplyScalar(dist).add(target);
@@ -200,38 +203,79 @@ function init() {
   resize();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 
-  // spread the expensive steps over idle frames
-  idle(() => {
+  // spread the expensive steps over idle frames: one yacht part, environment, water and compile per idle slot
+  const queue = built.steps.map((fn) => () => { fn(); renderer.compile(scene, camera); });
+  queue.push(() => {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
     envScene.add(new THREE.Mesh(new THREE.SphereGeometry(400, 24, 12), skyMat));
     envScene.add(new THREE.Mesh(new THREE.SphereGeometry(390, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ color: C('#1d4b55'), side: THREE.BackSide })));
     scene.environment = pmrem.fromScene(envScene, 0.02).texture;
     pmrem.dispose();
-    idle(() => {
-      water = new Reflector(new THREE.PlaneGeometry(900, 900), { shader: waterShader, textureWidth: 512, textureHeight: 512, clipBias: 0.002 });
-      water.rotation.x = -Math.PI / 2;
-      scene.add(water);
-      wu = water.material.uniforms;
-      resize();
-      idle(() => {
-        const go = () => { readyGL = true; kick(); };
-        if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, camera).then(go, go); else { renderer.compile(scene, camera); go(); }
-      });
-    });
   });
+  queue.push(() => {
+    if (!touch) {
+      water = new Reflector(new THREE.PlaneGeometry(900, 900), { shader: waterShader, textureWidth: 512, textureHeight: 512, clipBias: 0.002, multisample: 4 });
+      wu = water.material.uniforms;
+    } else {
+      // phones: no second render pass; a mirrored copy of the yacht seen through semi transparent water
+      const mirror = yacht.clone();
+      mirror.scale.y = -1;
+      scene.add(mirror);
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        uniforms: { time: { value: 0 }, sunDir: { value: sunDir }, sunCol: { value: C('#ffe2b8') }, deep: { value: C('#0e3b46') }, shallow: { value: C('#2e7378') }, horizon: { value: C('#e9d2b6') }, skyc: { value: C('#c9c6bb') } },
+        vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+        fragmentShader: `uniform float time; uniform vec3 sunDir,sunCol,deep,shallow,horizon,skyc; varying vec3 vW;
+          vec2 wv(vec2 p, vec2 d, float f, float a, float s){ float ph = dot(p,d)*f + time*s; return d*cos(ph)*a*f; }
+          void main(){
+            vec2 p = vW.xz;
+            vec2 dh = wv(p, normalize(vec2(1.0,0.35)), 0.32, 0.16, 0.7) + wv(p, normalize(vec2(-0.45,1.0)), 0.57, 0.09, 0.95) + wv(p, normalize(vec2(0.75,-0.6)), 1.25, 0.035, 1.4);
+            float dist = length(cameraPosition - vW);
+            vec3 n = normalize(vec3(-dh.x, 1.0, -dh.y));
+            vec3 V = normalize(cameraPosition - vW);
+            float fres = clamp(0.25 + 0.9*pow(1.0 - max(dot(n,V),0.0), 5.0), 0.0, 0.95);
+            vec3 col = mix(mix(deep, shallow, clamp(0.5 + n.x*2.0, 0.0, 1.0)*0.45), skyc, fres*0.8);
+            vec3 H = normalize(sunDir + V);
+            col += sunCol * pow(max(dot(n,H),0.0), 520.0) * 7.0;
+            col = mix(col, horizon, smoothstep(90.0, 380.0, dist));
+            float a = clamp(0.5 + n.x*1.2 + smoothstep(25.0, 90.0, dist)*0.5, 0.35, 1.0);
+            gl_FragColor = vec4(col, a);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`
+      });
+      water = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat);
+      wu = mat.uniforms;
+    }
+    water.rotation.x = -Math.PI / 2;
+    scene.add(water);
+    resize();
+  });
+  queue.push(() => {
+    const go = () => { readyGL = true; kick(); };
+    if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, camera).then(go, go); else { renderer.compile(scene, camera); go(); }
+  });
+  const runNext = () => { const fn = queue.shift(); if (!fn) return; try { fn(); } catch (e) { console.warn('hero', e); fail(); return; } if (queue.length) idle(runNext); };
+  idle(runNext);
 }
 
 /* ---------- yacht: lofted hull plus layered superstructure ---------- */
-function buildYacht() {
+function buildYacht(mobile) {
   const g = new THREE.Group();
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xf4f3ef, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 });
-  const ivory = new THREE.MeshPhysicalMaterial({ color: 0xece8e0, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  const navy = new THREE.MeshPhysicalMaterial({ color: 0x163a6b, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x0a1f42, emissiveIntensity: 0.55, envMapIntensity: 0.35 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0a1824, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, emissive: 0x050d16, emissiveIntensity: 0.6, envMapIntensity: 0.55 });
-  const sideGlass = new THREE.MeshStandardMaterial({ color: 0x0c1c2a, roughness: 0.3, metalness: 0, emissive: 0x07121c, emissiveIntensity: 0.8, envMapIntensity: 0.18 });
+  const steps = [];
+  const PM = (o) => { if (mobile) { delete o.clearcoat; delete o.clearcoatRoughness; return new THREE.MeshStandardMaterial(o); } return new THREE.MeshPhysicalMaterial(o); };
+  const white = PM({ color: 0xf6f5f1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.35 });
+  const ivory = PM({ color: 0xece8e0, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const navy = PM({ color: 0x163a6b, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x0a1f42, emissiveIntensity: 0.55, envMapIntensity: 0.35 });
+  const glass = PM({ color: 0x0a1824, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, emissive: 0x050d16, emissiveIntensity: 0.6, envMapIntensity: 0.55 });
+  const sideGlass = new THREE.MeshStandardMaterial({ color: 0x0c1c2a, roughness: 0.3, metalness: 0, emissive: 0x07121c, emissiveIntensity: 0.8, envMapIntensity: 0.18, side: THREE.DoubleSide });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe4e6e8, roughness: 0.16, metalness: 1 });
-  const teak = new THREE.MeshStandardMaterial({ color: 0x6e4c30, roughness: 0.78, envMapIntensity: 0.4 });
+  const tc = document.createElement('canvas'); tc.width = 256; tc.height = 64;
+  const tx = tc.getContext('2d'); tx.fillStyle = '#a2734a'; tx.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 8; i++) { tx.fillStyle = i % 2 ? '#9a6c44' : '#a8784e'; tx.fillRect(0, i * 8, 256, 7); tx.fillStyle = '#3b2a1c'; tx.fillRect(0, i * 8 + 7, 256, 1); }
+  const teakTex = new THREE.CanvasTexture(tc); teakTex.colorSpace = THREE.SRGBColorSpace; teakTex.anisotropy = 4;
+  const teak = new THREE.MeshStandardMaterial({ map: teakTex, roughness: 0.7, envMapIntensity: 0.5 });
 
   function dense(pts) { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; const n = Math.max(1, Math.ceil(a.distanceTo(b) / 0.4)); for (let k = 0; k < n; k++) out.push(new THREE.Vector2(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)); } return new THREE.Shape(out); }
   function extrude(shape, depth, bevel, taper, mat, segs, keep) {
@@ -279,6 +323,7 @@ function buildYacht() {
     geo.setIndex(idx); geo.computeVertexNormals();
     return geo;
   }
+  steps.push(() => {
   g.add(new THREE.Mesh(loft(XS, XB, 0, 1, 90, 24, 1, [1, -1]), white));
   // deck surface
   {
@@ -297,6 +342,8 @@ function buildYacht() {
     const tm = white.clone(); tm.side = THREE.DoubleSide; const m = new THREE.Mesh(geo, tm); m.rotation.y = -Math.PI / 2; m.position.x = XS; g.add(m);
   }
 
+  });
+  steps.push(() => {
   // stripes and hull glazing hugging the hull
   g.add(new THREE.Mesh(loft(XS + 0.01, 10.6, 0.80, 0.87, 90, 2, 1.008, [1, -1]), navy));
   g.add(new THREE.Mesh(loft(XS + 0.01, 9.2, 0.205, 0.25, 90, 2, 1.008, [1, -1]), navy));
@@ -309,12 +356,14 @@ function buildYacht() {
     const port = new THREE.Mesh(portG, glass); port.position.set(q[0], q[1], q[2]); port.rotation.y = side > 0 ? 0 : Math.PI; g.add(port);
     const rim = new THREE.Mesh(rimG, chrome); rim.position.copy(port.position); rim.rotation.y = port.rotation.y; g.add(rim);
   }
-  // swim platform attached to the transom, with a white step riser
+  // teak swim platform fixed to the transom, on a white step
   const pw = Math.abs(hp(XS, (0.45 - yk(XS)) / (ys(XS) - yk(XS)), 1)[2]) - 0.05;
-  const plat = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, pw * 2), teak);
-  plat.position.set(XS - 0.5, 0.5, 0); g.add(plat);
-  const riser = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.22, pw * 2), white);
-  riser.position.set(XS - 0.5, 0.33, 0); g.add(riser);
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, pw * 2), teak);
+  plat.position.set(XS - 0.66, 0.56, 0); g.add(plat);
+  const riser = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.26, pw * 2 - 0.1), white);
+  riser.position.set(XS - 0.62, 0.36, 0); g.add(riser);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, pw * 2), chrome);
+  lip.position.set(XS - 1.34, 0.6, 0); g.add(lip);
   // aft cockpit bulwark rail
   for (const side of [1, -1]) {
     const pts = [];
@@ -323,6 +372,8 @@ function buildYacht() {
     for (let i = 0; i < 4; i++) { const x = XS + 0.2 + i * 0.9; const st = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.85, 6), chrome); st.position.set(x, ys(x) + 0.42, side * (wt(x) - 0.12)); g.add(st); }
   }
 
+  });
+  steps.push(() => {
   // main deck saloon
   const ss = new THREE.Shape();
   ss.moveTo(-8.2, 1.5); ss.lineTo(-8.2, 3.45); ss.lineTo(1.4, 3.45);
@@ -332,7 +383,14 @@ function buildYacht() {
   // side glazing
   const sw = new THREE.Shape();
   sw.moveTo(-7.6, 2.45); sw.lineTo(-7.6, 3.08); sw.lineTo(0.9, 3.08); sw.lineTo(2.6, 2.45); sw.lineTo(-7.6, 2.45);
-  g.add(extrude(sw, 4.1 + 0.5, 0, (x) => cabW(x), sideGlass, 8));
+  {
+    const sg = new THREE.Shape(); sg.moveTo(-7.6, 2.45); sg.lineTo(0.42, 2.45); sg.lineTo(0.42, 3.08); sg.lineTo(-7.6, 3.08); sg.lineTo(-7.6, 2.45);
+    const sgeo = new THREE.ShapeGeometry(sg);
+    for (const side of [1, -1]) {
+      const m = new THREE.Mesh(sgeo, sideGlass); m.position.z = side * (2.05 + 0.16 + 0.012); if (side < 0) m.rotation.y = Math.PI; if (side < 0) m.scale.x = -1; g.add(m);
+      for (const x of [-5.0, -2.4]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.63, 0.02), white); bar.position.set(x, 2.765, side * (2.05 + 0.16 + 0.02)); g.add(bar); }
+    }
+  }
   // wraparound tinted windscreen following the front slope, set just proud of the saloon
   const wsS = new THREE.Shape();
   const P0 = [1.45, 3.64], CP = [3.56, 3.6], P2 = [5.58, 2.0];
@@ -346,6 +404,8 @@ function buildYacht() {
   g.add(extrude(wsS, 4.1 + 0.3, 0, (x) => cabW(x), glass, 8));
   g.children[g.children.length - 1].geometry.computeVertexNormals();
 
+  });
+  steps.push(() => {
   // flybridge deck, extended aft as a shade over the cockpit (layered decks)
   const fb = new THREE.Shape();
   fb.moveTo(-10.3, 3.42); fb.lineTo(-10.3, 3.7); fb.lineTo(1.2, 3.7); fb.quadraticCurveTo(2.4, 3.68, 2.95, 3.42); fb.lineTo(-10.3, 3.42);
@@ -385,6 +445,8 @@ function buildYacht() {
   ant.position.set(-3.9, 7.0, 1.1); g.add(ant);
   const ant2 = ant.clone(); ant2.position.z = -1.1; g.add(ant2);
 
+  });
+  steps.push(() => {
   // flybridge seating and foredeck sun pad
   const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.36, 0.7), ivory);
   seat.position.set(-4.8, 3.9, 1.4); g.add(seat);
@@ -405,5 +467,6 @@ function buildYacht() {
     fr.rotation.z = Math.PI / 2; fr.position.set(-4.7, 4.42, side * 2.24); g.add(fr);
     for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.7, 6), chrome); st.position.set(-9.9 + i * 2.05, 4.07, side * 2.24); g.add(st); }
   }
-  return g;
+  });
+  return { g, steps };
 }

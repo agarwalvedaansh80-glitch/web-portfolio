@@ -94,7 +94,7 @@
     li.addEventListener('mouseenter',function(){show(li)});
     li.addEventListener('click',function(){show(li)});
   });
-  if(!fine && 'IntersectionObserver' in window){
+  if('IntersectionObserver' in window){
     var po=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)show(x.target)})},{rootMargin:'-40% 0px -50% 0px'});
     items.forEach(function(li){po.observe(li)});
   }
@@ -131,19 +131,24 @@
   var today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());fdate.min=today.toISOString().slice(0,10);
   function fmt(n){return n.toLocaleString('en-US')}
   function yacht(){return form.querySelector('input[name="yacht"]:checked').value}
-  var hint=document.getElementById('fhint');
+  var hint=document.getElementById('fhint'),requested=+fg.value||1,lastSet=-1;
   function update(){
-    var y=yacht(),p=PRICES[y],h=fh.value,asked=+fg.value;
+    var y=yacht(),p=PRICES[y],h=fh.value,n=requested;
     fg.max=p.cap;
-    if(asked>p.cap){
-      fg.value=p.cap;
-      hint.textContent=asked>30?'Our largest yacht, the 75 ft, takes up to 30 guests, so we set it to '+p.cap+'. For a group of '+asked+', message us on WhatsApp and we will plan it with you.':'The '+y+' ft yacht takes up to '+p.cap+' guests, so we set it to '+p.cap+'. For '+asked+' guests, choose the '+(asked<=20?'50':'75')+' ft.';
+    var show=Math.min(n,p.cap);
+    if(+fg.value!==show){fg.value=show;lastSet=show}
+    if(n>p.cap){
+      var msg='The '+y+' ft yacht takes up to '+p.cap+' guests, so we set it to '+p.cap+'.';
+      if(n<=30){msg+=' For '+n+' guests, choose the '+(n<=20?'50':'75')+' ft.'}
+      else{msg+=(y==='75'?'':' Our largest yacht, the 75 ft, takes up to 30.')+' For a group of '+n+', message us on WhatsApp and we will plan it with you.'}
+      hint.textContent=msg;
     }else hint.textContent='';
     if(h==='more'){est.textContent='On request';estUsd.textContent='longer charters are quoted on WhatsApp'}
     else{var a=p[h];est.textContent='AED '+fmt(a);estUsd.textContent='about US$'+fmt(Math.round(a/3.6725))+', VAT included'}
   }
-  form.addEventListener('change',update);fg.addEventListener('input',function(){err.textContent=''});
-  form.querySelectorAll('input[name="yacht"]').forEach(function(r){r.addEventListener('change',function(){hint.textContent=''})});
+  function take(){var v=parseInt(fg.value,10);if(v>0&&!(v===lastSet&&requested>v))requested=v;if(v!==lastSet)lastSet=-1}
+  form.addEventListener('change',function(e){if(e.target===fg)take();update()});
+  fg.addEventListener('input',function(){err.textContent='';lastSet=-1;take()});
   update();
   form.addEventListener('submit',function(e){
     e.preventDefault();
