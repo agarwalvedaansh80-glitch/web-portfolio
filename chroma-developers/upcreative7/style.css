@@ -118,7 +118,11 @@ html.js .hero-title .ch,html.js .ct-title .ch{transform:translateY(110%)}
 .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
 .hero-foot{position:relative;z-index:2;display:flex;gap:28px;margin:28px auto 0;max-width:1520px;width:100%;padding-top:14px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
 .scroll-cue{margin-left:auto;color:var(--gold);display:flex;align-items:center;gap:10px}
-.scroll-cue i{width:36px;height:1px;background:currentColor;position:relative;overflow:hidden}
+.scroll-cue{min-height:44px}
+.mouse{width:22px;height:34px;border:1.5px solid currentColor;border-radius:12px;position:relative;display:inline-block;flex:none}
+.mouse b{position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:currentColor;animation:mwheel 1.8s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes mwheel{0%{opacity:0;transform:translateY(0)}25%{opacity:1}80%{opacity:0;transform:translateY(11px)}100%{opacity:0;transform:translateY(11px)}}
+@media (prefers-reduced-motion:reduce){.mouse b{animation:none}}
 html.js .hero .eyebrow,html.js .hero-index,html.js .hero-side,html.js .hero-foot{opacity:0}
 
 /* marquee */
@@ -372,7 +376,7 @@ html.fab-on .wa-fab{opacity:1;visibility:visible;transform:none}
 }
 @media (max-width:640px){
   .mf-copy{grid-template-columns:1fr;gap:16px}
-  .hero-foot span:nth-child(3),.scroll-cue{display:none}
+  .hero-foot span:nth-child(3){display:none}
   .hero-index{display:none}
   .hero-ctas{width:100%}
   .hero-ctas .btn{flex:1 1 0;padding:0 14px}
