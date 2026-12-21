@@ -379,12 +379,19 @@ html.js .reel.gl:not(.static) .reel-strip img{width:1px;height:1px}
 .clients{background:var(--paper);color:var(--ink);padding:clamp(90px,12vw,190px) 0 clamp(70px,9vw,140px)}
 .clients .h2 em{color:var(--ink)}
 .cl-head{margin-bottom:clamp(44px,6vw,90px)}
-.logos{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--dline);border-left:1px solid var(--dline)}
-.logos li{display:grid;place-items:center;aspect-ratio:3/2;padding:10px;border-right:1px solid var(--dline);border-bottom:1px solid var(--dline)}
-.logos img{max-width:82%;max-height:62%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply;transition:filter .45s,opacity .45s,transform .6s var(--ease)}
-@media (hover:hover) and (pointer:fine){.logos img{filter:grayscale(1);opacity:.68}.logos li:hover img{filter:none;opacity:1;transform:scale(1.06)}}
-@media (min-width:700px){.logos{grid-template-columns:repeat(4,1fr)}}
-@media (min-width:1100px){.logos{grid-template-columns:repeat(6,1fr)}}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--dline);border-left:1px solid var(--dline)}
+/* every cell keeps the exact 3:2 box (the logo sits inside it, so a tall logo can never stretch one cell and break the row) */
+.logos li{position:relative;min-width:0;aspect-ratio:3/2;border-right:1px solid var(--dline);border-bottom:1px solid var(--dline)}
+.logos img{position:absolute;inset:0;margin:auto;max-width:82%;max-height:62%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply;transition:filter .45s,opacity .45s,transform .6s var(--ease)}
+/* Accumed's file has an off white ground: lift it to pure white so multiply leaves no box */
+.logos img[src$="logo-accumed.webp"]{filter:brightness(1.03)}
+@media (hover:hover) and (pointer:fine){.logos img{filter:grayscale(1);opacity:.68}.logos li:hover img{filter:none;opacity:1;transform:scale(1.06)}
+  /* Jotun's mark is printed on an orange plate: in the monochrome row the plate goes to white so no grey box shows */
+  .logos img[src$="logo-jotun.webp"]{filter:grayscale(1) brightness(1.25) contrast(1.6)}
+  .logos img[src$="logo-accumed.webp"]{filter:grayscale(1) brightness(1.03)}
+  .logos li:hover img[src$="logo-accumed.webp"]{filter:brightness(1.03)}}
+@media (min-width:700px){.logos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1100px){.logos{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 /* ---------- journal ---------- */
 .journal{background:var(--paper2);color:var(--ink);padding:clamp(70px,9vw,140px) 0}

@@ -230,11 +230,22 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
     x.clearRect(0, 0, 512, 160);
     x.textBaseline = 'alphabetic';
     x.shadowColor = 'rgba(140,210,255,0.95)'; x.shadowBlur = 18; x.fillStyle = '#f2faff';
-    x.font = '500 104px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.textAlign = 'right';
-    x.globalAlpha = loaded ? 0.1 : 1;
-    x.fillText('0.0', 400, 124);
-    x.globalAlpha = 1;
-    x.font = '500 54px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.textAlign = 'left';
+    const mono = px => `500 ${px}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+    if (!loaded) {
+      x.font = mono(104); x.textAlign = 'right';
+      x.fillText('0.0', 400, 124);
+    } else {
+      // the campaign gives a range per piece, not one weight, so the display shows that range
+      const parts = [['56', 88], ['to', 36], ['105', 88]], gap = 14;
+      x.textAlign = 'left';
+      let w = gap * 2;
+      parts.forEach(([t, px]) => { x.font = mono(px); w += x.measureText(t).width; });
+      let cx = 400 - w;
+      parts.forEach(([t, px]) => { x.font = mono(px); x.fillText(t, cx, 124); cx += x.measureText(t).width + gap; });
+      x.font = mono(20); x.textAlign = 'right'; x.fillStyle = 'rgba(220,240,255,0.7)';
+      x.fillText('PER PIECE', 488, 50); x.fillStyle = '#f2faff';
+    }
+    x.font = mono(54); x.textAlign = 'left';
     x.fillText('g', 418, 124);
     x.shadowBlur = 8; x.font = '500 22px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(220,240,255,0.7)';
     x.fillText('TARE', 24, 50);

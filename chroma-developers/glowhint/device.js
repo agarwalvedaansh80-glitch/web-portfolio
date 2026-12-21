@@ -200,11 +200,15 @@ function drawProtector() {
   return new THREE.CanvasTexture(cv);
 }
 
-// the screen: a wide desktop with an editing timeline, clips, notes, code and a small chart
+// the screen: a wide desktop with an editing timeline, clips, notes, code and a small chart.
+// The wallpaper and the windows are drawn on two layers, so the windows can arrive one by one in the display section.
+const SCR_LH = 683, SCR_LW = 683 * SW / SH;
+const WINS = [[34, 52, 906, 540], [960, 52, 300, 540], [1280, 52, 470, 540], [1774, 52, SCR_LW - 1808, 360], [1774, 432, SCR_LW - 1808, 160]];
 function drawScreen(w) {
   const h = Math.round(w * SH / SW), s = h / 683, lw = w / s;
-  const cv = canvasEl(w, h), c = cv.getContext('2d');
-  c.scale(s, s);
+  const cv = canvasEl(w, h), cvW = canvasEl(w, h), cB = cv.getContext('2d'), cWin = cvW.getContext('2d');
+  cB.scale(s, s); cWin.scale(s, s);
+  let c = cB;
   const H = 683;
   let g = c.createLinearGradient(0, 0, lw, H); g.addColorStop(0, '#05121a'); g.addColorStop(0.55, '#070b16'); g.addColorStop(1, '#0d0a1c');
   c.fillStyle = g; c.fillRect(0, 0, lw, H);
@@ -216,6 +220,7 @@ function drawScreen(w) {
   c.beginPath(); c.arc(28, 15, 6, 0, TAU); c.fillStyle = '#9fe8ff'; c.fill();
   c.textAlign = 'right'; c.fillStyle = 'rgba(230,240,245,.8)'; c.font = `500 15px ${MONO}`; c.fillText('10:24', lw - 24, 15);
   c.fillStyle = 'rgba(230,240,245,.45)'; c.fillRect(lw - 118, 10, 22, 10);
+  c = cWin;
 
   const win = (x, y, ww, hh, title) => {
     c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 14;
@@ -250,7 +255,7 @@ function drawScreen(w) {
     row.forEach(([a0, e]) => { rrFill(c, vx + vw * a0 + 2, yy + 3, vw * (e - a0) - 4, trackH - 6, 6); c.fillStyle = cols[ri]; c.fill(); });
     if (ri === 3) { c.fillStyle = 'rgba(10,30,24,.55)'; for (let i = 0; i < 150; i++) { const bh = 3 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.13)) * 20; c.fillRect(vx + 6 + i * (vw - 12) / 150, yy + trackH / 2 - bh / 2, 2.4, bh); } }
   });
-  const phx = vx + vw * 0.43; c.fillStyle = '#fff'; c.fillRect(phx, ty0 - 8, 2, 4 * (trackH + 8)); c.beginPath(); c.moveTo(phx - 7, ty0 - 12); c.lineTo(phx + 9, ty0 - 12); c.lineTo(phx + 1, ty0 - 2); c.closePath(); c.fill();
+  const playhead = { x0: vx, x1: vx + vw, y0: ty0 - 13, y1: ty0 - 8 + 4 * (trackH + 8) };
 
   // clips
   const qx = 960, qy = 52, qw = 300, qh = 540;
@@ -296,23 +301,80 @@ function drawScreen(w) {
   c.lineTo(kx + kw0 - 26, ky + 140); c.lineTo(kx + 26, ky + 140); c.closePath();
   g = c.createLinearGradient(0, ky + 60, 0, ky + 140); g.addColorStop(0, 'rgba(159,232,255,.25)'); g.addColorStop(1, 'rgba(159,232,255,0)'); c.fillStyle = g; c.fill();
   // dock
+  c = cB;
   const dw = 470, dx = (lw - dw) / 2, dy = H - 72;
   rrFill(c, dx, dy, dw, 60, 20); c.fillStyle = 'rgba(255,255,255,.07)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.1)'; c.stroke();
   const dc = [['#59c8ef', '#2a6fd6'], ['#b49cff', '#6a4fd8'], ['#f3b27c', '#d9663f'], ['#86e3b6', '#2f9e74'], ['#e7edf1', '#8d959c'], ['#9fe8ff', '#4b8fb0'], ['#ffd27a', '#e09a2e']];
   dc.forEach(([a, b], i) => { const ix = dx + 22 + i * 62; g = c.createLinearGradient(ix, dy + 9, ix + 42, dy + 51); g.addColorStop(0, a); g.addColorStop(1, b); rrFill(c, ix, dy + 9, 42, 42, 11); c.fillStyle = g; c.fill(); });
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  const t = new THREE.CanvasTexture(cv), tw = new THREE.CanvasTexture(cvW);
+  t.colorSpace = tw.colorSpace = THREE.SRGBColorSpace;
+  return { bg: t, win: tw, playhead };
+}
+
+// the playhead of the timeline, on its own small texture so it can travel along the clips
+function drawPlayhead() {
+  const cv = canvasEl(32, 256), c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(14, 10, 4, 246);
+  c.beginPath(); c.moveTo(2, 0); c.lineTo(30, 0); c.lineTo(16, 18); c.closePath(); c.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// a fine dot grille for the speakers at both ends of the screen
+function drawGrille() {
+  const cv = canvasEl(128, 512), c = cv.getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 128, 512);
+  c.fillStyle = '#fff';
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 7; x++) {
+    const px = 16 + x * 16 + (y % 2 ? 8 : 0), py = 16 + y * 16.5;
+    if (px > 116) continue;
+    c.beginPath(); c.arc(px, py, 3.6, 0, TAU); c.fill();
+  }
+  return new THREE.CanvasTexture(cv);
+}
+
+/* ---------- glass and screen: lit by the picture and a soft edge sheen only ----------
+   No direct light reaches the glass, so a lamp can never flash a bright patch across it at any hinge angle. */
+function glassMaterial(opts = {}) {
+  const defines = {};
+  if (opts.map) defines.HAS_MAP = '';
+  if (opts.transparent) defines.LAYER = '';
+  return new THREE.ShaderMaterial({
+    defines,
+    uniforms: { uMap: { value: opts.map || null }, uI: { value: 0 }, uA: { value: 1 }, uBase: { value: new THREE.Color(opts.base || 0x020304) }, uSheen: { value: opts.sheen == null ? 0.09 : opts.sheen }, uTint: { value: new THREE.Color(opts.tint || 0x000000) } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D uMap; uniform float uI; uniform float uA; uniform vec3 uBase; uniform float uSheen; uniform vec3 uTint; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){
+        vec3 n = normalize(vN), v = normalize(vV);
+        float f = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 4.0);
+        vec3 c = uBase + uTint;
+        float a = uA;
+        #ifdef HAS_MAP
+          vec4 t = texture2D(uMap, vUv);
+          #ifdef LAYER
+            c = t.rgb * uI; a *= t.a;
+          #else
+            c = mix(c, t.rgb * uI + uTint, t.a);
+          #endif
+        #endif
+        c += vec3(0.62, 0.68, 0.74) * f * uSheen;
+        gl_FragColor = vec4(c, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: !!opts.transparent, depthWrite: !opts.transparent, toneMapped: true,
+  });
 }
 
 /* ---------- the shared backlight colour, in GLSL ---------- */
 const GLOW_GLSL = /* glsl */`
 uniform float uGlow; uniform float uMode; uniform float uTime; uniform vec3 uC1; uniform vec3 uC2;
+vec3 ghHue(float h){ return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
 vec3 glowCol(float x){
   if (uMode < 0.5) return uC1;
   if (uMode < 1.5) return uC1 * (0.3 + 0.7 * (0.5 + 0.5 * sin(uTime * 1.9)));
-  float w = 0.5 + 0.5 * sin(x * 2.1 - uTime * 2.2);
-  return mix(uC1, uC2, w);
+  vec3 c = ghHue(fract(x * 0.2 - uTime * 0.09));
+  return mix(vec3(0.85), c, 0.82);
 }`;
 
 /* ---------- choreography ---------- */
@@ -400,17 +462,18 @@ export async function start({ onFail = () => {} } = {}) {
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035, 0.1, 100, { size: 128 }).texture;
   pmrem.dispose();
   const key = new THREE.DirectionalLight(0xffffff, 1.55); key.position.set(-3.5, 6, 4.5); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbfeaff, 1.35); rim.position.set(3, 2.5, -6); scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xe8f0ff, 0.5); fill.position.set(5, 3, 3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xbfeaff, 1.9); rim.position.set(3, 2.5, -6); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xe8f0ff, 0.75); fill.position.set(5, 3, 3); scene.add(fill);
   const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 80);
   const TAN = Math.tan(THREE.MathUtils.degToRad(28) / 2);
   await idle();
 
   /* ---------- materials ---------- */
-  const alu = new THREE.MeshStandardMaterial({ color: 0x4d535a, metalness: 1, roughness: 0.34, envMap: envTex, envMapIntensity: 0.82 });
-  const aluDark = new THREE.MeshStandardMaterial({ color: 0x2b2f34, metalness: 1, roughness: 0.3, envMap: envTex, envMapIntensity: 0.75 });
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x090a0c, roughness: 0.85, envMap: envTex, envMapIntensity: 0.4 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x030405, metalness: 0, roughness: 0.1, envMap: envTex, envMapIntensity: 0.1 });
+  // dark anodised graphite, like the real GlowHint: the chamfers and edges still catch the light
+  const alu = new THREE.MeshStandardMaterial({ color: 0x202327, metalness: 0.72, roughness: 0.56, envMap: envTex, envMapIntensity: 0.42 });
+  const aluDark = new THREE.MeshStandardMaterial({ color: 0x131518, metalness: 0.8, roughness: 0.42, envMap: envTex, envMapIntensity: 0.5 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.85, envMap: envTex, envMapIntensity: 0.4 });
+  const glass = glassMaterial({ base: 0x020304, sheen: 0.1 });
   const black = new THREE.MeshBasicMaterial({ color: 0x010101 });
   const plastic = new THREE.MeshStandardMaterial({ color: 0x24272b, roughness: 0.55, envMap: envTex, envMapIntensity: 0.6 });
   const footMat = new THREE.MeshStandardMaterial({ color: 0x0e0f11, roughness: 0.95, envMap: envTex, envMapIntensity: 0.3 });
@@ -422,8 +485,8 @@ export async function start({ onFail = () => {} } = {}) {
   await idle();
   const haloTex = drawHalo(keys);
   await idle();
-  const screenTex = drawScreen(coarse ? 2048 : 3072); screenTex.anisotropy = aniso;
-  const screenMat = new THREE.MeshStandardMaterial({ color: 0x020203, roughness: 0.14, metalness: 0, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0, envMap: envTex, envMapIntensity: 0.03 });
+  const scrT = drawScreen(coarse ? 2048 : 3072), screenTex = scrT.bg; screenTex.anisotropy = aniso; scrT.win.anisotropy = aniso;
+  const screenMat = glassMaterial({ map: screenTex, base: 0x020203, sheen: 0.06 });
   await idle();
 
   /* ---------- body ---------- */
@@ -550,6 +613,31 @@ export async function start({ onFail = () => {} } = {}) {
   const bezel = new THREE.Mesh(bezelGeo, glass); bezel.position.set(0, 0.0015 - 0.0006, D / 2); lid.add(bezel);
   const scrGeo = new THREE.PlaneGeometry(SW, SH); scrGeo.rotateX(Math.PI / 2);
   const scr = new THREE.Mesh(scrGeo, screenMat); scr.position.set(0, 0.0015 - 0.0011, D / 2); lid.add(scr);
+  // the windows of the desktop, each on its own pane just above the picture
+  const SCR_Y = 0.0015 - 0.0011, toX = lx => (lx / SCR_LW - 0.5) * SW, toZ = ly => D / 2 + (0.5 - ly / SCR_LH) * SH;
+  const wins = WINS.map(([x, y, w, h], i) => {
+    const pad = 50, x0 = Math.max(0, x - pad), y0 = Math.max(0, y - pad), x1 = Math.min(SCR_LW, x + w + pad), y1 = Math.min(SCR_LH, y + h + pad);
+    const g = new THREE.PlaneGeometry(toX(x1) - toX(x0), toZ(y0) - toZ(y1)); g.rotateX(Math.PI / 2);
+    const uv = g.attributes.uv;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, lerp(x0 / SCR_LW, x1 / SCR_LW, uv.getX(k)), lerp(1 - y1 / SCR_LH, 1 - y0 / SCR_LH, uv.getY(k)));
+    const m = glassMaterial({ map: scrT.win, base: 0x000000, sheen: 0, transparent: true });
+    const mesh = new THREE.Mesh(g, m);
+    const home = new THREE.Vector3((toX(x0) + toX(x1)) / 2, SCR_Y - 0.0002 - i * 0.00004, (toZ(y0) + toZ(y1)) / 2);
+    mesh.position.copy(home); mesh.renderOrder = 2 + i; lid.add(mesh);
+    return { mesh, mat: m, home };
+  });
+  const phTex = drawPlayhead(), ph = scrT.playhead;
+  const phGeo = new THREE.PlaneGeometry((toX(ph.x0 + 16) - toX(ph.x0)), toZ(ph.y0) - toZ(ph.y1)); phGeo.rotateX(Math.PI / 2);
+  const phMat = glassMaterial({ map: phTex, base: 0x000000, sheen: 0, transparent: true });
+  const playhead = new THREE.Mesh(phGeo, phMat); playhead.renderOrder = 9; lid.add(playhead);
+  const setPlayhead = (t, lift) => { playhead.position.set(toX(lerp(ph.x0, ph.x1, t)), SCR_Y - 0.0005 - lift, (toZ(ph.y0) + toZ(ph.y1)) / 2); };
+  setPlayhead(0.43, 0);
+  // speaker grilles at both ends of the screen
+  const grilleTex = drawGrille();
+  const grilleMat = new THREE.MeshBasicMaterial({ color: 0x737a83, alphaMap: grilleTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  const grGeo = new THREE.PlaneGeometry(0.11, 0.56); grGeo.rotateX(Math.PI / 2);
+  const grX = SW / 2 + ((W - 0.024) / 2 - SW / 2) / 2;
+  for (const sx of [-1, 1]) { const gm = new THREE.Mesh(grGeo, grilleMat); gm.position.set(sx * grX, SCR_Y + 0.0001, D / 2); lid.add(gm); }
   const logoTex = drawLogo();
   const logoMat = new THREE.MeshStandardMaterial({ color: 0x8e979e, metalness: 1, roughness: 0.62, envMap: envTex, envMapIntensity: 0.5, alphaMap: logoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   // reads upright from behind when the lid is open, like a laptop
@@ -626,6 +714,8 @@ export async function start({ onFail = () => {} } = {}) {
     vStage.labelEls = [...vStage.labels.querySelectorAll('.pl')];
     vStage.labelEls.forEach((el, i) => { const len = i % 2 ? 48 : 22; el.querySelector('i').style.height = len + 'px'; el.querySelector('span').style.top = len + 'px'; });
   }
+  const vDisp = views.get('display');
+  if (vDisp) { vDisp.sec = vDisp.host.closest('.dsp') || vDisp.host; vDisp.copy = vDisp.sec.querySelector('.dsp-copy'); vDisp.factEls = [...vDisp.sec.querySelectorAll('.dsp-facts li')]; vDisp.lastOn = -1; }
   const specRows = [...document.querySelectorAll('.spec tr[data-part]')];
   const vSpecs = views.get('specs');
   if (vSpecs && vSpecs.labels) {
@@ -724,6 +814,10 @@ export async function start({ onFail = () => {} } = {}) {
       const cr = copyEl.getBoundingClientRect(), nav = 64;
       if (cr.top - hr.top > hr.height * 0.3) { y0 = nav + 6; y1 = cr.top - hr.top + 4; x0 = 14; x1 = hr.width - 14; }
       else { x0 = cr.right - hr.left + hr.width * 0.03; x1 = hr.width - Math.max(20, hr.width * 0.03); y0 = nav + 10; y1 = hr.height - 40; }
+    } else if (v.id === 'display' && v.copy) {
+      const cr = v.copy.getBoundingClientRect(), nav = 64;
+      if (cr.top - hr.top > hr.height * 0.3) { y0 = nav + 8; y1 = cr.top - hr.top - 4; x0 = 10; x1 = hr.width - 10; }
+      else { x0 = cr.right - hr.left + hr.width * 0.03; x1 = hr.width - Math.max(16, hr.width * 0.025); y0 = nav + 16; y1 = hr.height - 24; }
     } else if (v.id === 'box') { y0 = 26; y1 = hr.height - 8; }
     v.area = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
     if (v.id === 'stage') {
@@ -770,6 +864,7 @@ export async function start({ onFail = () => {} } = {}) {
       return specRows.length - 1;
     }
     if (v.id === 'box') return cl((vh * 0.96 - r.top) / (vh * 0.42 + r.height * 0.5));
+    if (v.id === 'display') { const q = v.sec.getBoundingClientRect(), span = q.height - vh; return span > 0 ? cl(-q.top / span) : 0; }
     if (v.id === 'end') return cl((vh * 0.98 - r.top) / (vh * 0.48 + r.height * 0.5));
     return 0;
   };
@@ -777,7 +872,8 @@ export async function start({ onFail = () => {} } = {}) {
   const lidAngle = deg => {
     const th = THREE.MathUtils.degToRad(deg);
     lid.rotation.x = -th;
-    screenMat.emissiveIntensity = 1.1 * sm((deg - 50) / 55);
+    const si = 1.1 * sm((deg - 50) / 55);
+    screenMat.uniforms.uI.value = si; wins.forEach(w => { w.mat.uniforms.uI.value = si; }); phMat.uniforms.uI.value = si;
     U.uGlow.value = sm((deg - 70) / 45);
     const c = Math.cos(th);
     shLid.scale.set(W * 1.3, 1, Math.max(0.35, 1.5 * D * Math.abs(c)));
@@ -837,8 +933,12 @@ export async function start({ onFail = () => {} } = {}) {
     const bump = (t, c0) => sm(1 - Math.abs(t - c0) / 0.16);
     const hDepth = TRAVEL * Math.max(bump(pt, 0.28), bump(pt, 0.72));
     if (keyAnims(now, hDepth)) anim = true;
+    // the reading shows the full 1.5 mm travel, the bar shows the key moving through it
     const mmv = Math.round(hDepth / TRAVEL * 15) / 10;
-    if (mmv !== lastMm) { lastMm = mmv; if (mm) mm.textContent = `${mmv.toFixed(1)} mm`; if (mmBar) mmBar.style.transform = `scaleX(${(hDepth / TRAVEL).toFixed(3)})`; }
+    if (mmv !== lastMm) {
+      lastMm = mmv;
+      if (mmBar) mmBar.style.transform = `scaleX(${(hDepth / TRAVEL).toFixed(3)})`;
+    }
     return anim;
   };
 
@@ -903,6 +1003,43 @@ export async function start({ onFail = () => {} } = {}) {
     return false;
   };
 
+  // the display: the device turns to face you, the camera moves in until the screen fills the frame,
+  // and the desktop windows arrive one by one while the timeline plays
+  const scrCorners = [], scrPts = []; for (let i = 0; i < 4; i++) { scrCorners.push(new THREE.Vector3((i % 2 ? 1 : -1) * (SW / 2 + 0.035), SCR_Y, D / 2 + (i < 2 ? 1 : -1) * (SH / 2 + 0.035))); scrPts.push(new THREE.Vector3()); }
+  const resC = { d: 0, t: new THREE.Vector3() };
+  const winAt = (p, i) => ease(cl((p - 0.3 - i * 0.075) / 0.2));
+  const setWins = (p, lift) => {
+    wins.forEach((w, i) => {
+      const e = p == null ? 1 : winAt(p, i);
+      w.mat.uniforms.uA.value = e;
+      w.mesh.visible = e > 0.002;
+      w.mesh.position.set(w.home.x, w.home.y - (1 - e) * lift, w.home.z - (1 - e) * 0.05);
+    });
+  };
+  const applyDisplay = (v, p) => {
+    const lidDeg = 112, k = sm(cl(p / 0.5));
+    lidAngle(lidDeg);
+    const yaw = lerp(-0.62, 0, k), pitch = lerp(0.5, 0.384, k);
+    device.updateMatrixWorld(true);
+    const n = devicePts(lidDeg, fitPts);
+    solve(fitPts, n, yaw, pitch, 0.86, v.area, resA);
+    scrCorners.forEach((c, i) => lid.localToWorld(scrPts[i].copy(c)));
+    solve(scrPts, 4, yaw, pitch, 0.97, v.area, resC);
+    const d = lerp(resA.d, resC.d, k); resA.t.lerp(resC.t, k);
+    const t = resA.t;
+    camera.position.set(t.x + d * Math.sin(yaw) * Math.cos(pitch), t.y + d * Math.sin(pitch), t.z + d * Math.cos(yaw) * Math.cos(pitch));
+    camera.lookAt(t); camera.updateMatrixWorld();
+    setWins(p, 0.16);
+    const e = winAt(p, 0);
+    playhead.visible = e > 0.002; phMat.uniforms.uA.value = e;
+    setPlayhead(lerp(0.08, 0.86, sm(cl((p - 0.55) / 0.42))), (1 - e) * 0.16);
+    if (v.factEls) {
+      const on = v.factEls.reduce((a, el, i) => a + (p >= +el.dataset.at ? 1 : 0), 0);
+      if (on !== v.lastOn) { v.lastOn = on; v.factEls.forEach((el, i) => { el.classList.toggle('on', i < on); el.classList.toggle('cur', i === on - 1); }); v.sec.style.setProperty('--fact', on); }
+    }
+    return false;
+  };
+
   const applyEnd = (v, p) => {
     const t = sm(p);
     const lidDeg = lerp(110, 0, sm((p - 0.12) / 0.78));
@@ -919,6 +1056,7 @@ export async function start({ onFail = () => {} } = {}) {
     if (v.id === 'specs') applySpecs(v, p);
     else if (v.id === 'box') applyBox(v, p);
     else if (v.id === 'end') applyEnd(v, p);
+    else if (v.id === 'display') applyDisplay(v, p);
     return a;
   };
 
@@ -951,6 +1089,7 @@ export async function start({ onFail = () => {} } = {}) {
     v.host.insertBefore(canvas, v.ghost ? v.ghost.nextSibling : v.host.firstChild);
     v.host.classList.add('gl-active'); v.host.classList.remove('ghosted');
     kit.visible = v.id === 'box';
+    if (v.id !== 'display') { setWins(null, 0); playhead.visible = true; phMat.uniforms.uA.value = 1; setPlayhead(0.43, 0); }
     // in the flat lay the device lies turned round, so the lid's mark reads upright
     if (v.id === 'box') { device.position.copy(KIT.dev); device.rotation.y = Math.PI; } else { device.position.set(0, 0, 0); device.rotation.y = 0; }
     device.updateMatrixWorld(true);
@@ -1066,8 +1205,9 @@ export async function start({ onFail = () => {} } = {}) {
   root.classList.add('gl-on');
   kick();
   // a still of any view, used once to make the pictures shown without WebGL
-  if (/[?&]shot=1/.test(location.search)) window.__ghStill = (id, p, w, h) => {
+  if (/[?&]shot=1/.test(location.search)) window.__ghStill = (id, p, w, h, m = 0, tm = 0) => {
     visible = false; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    mode = m; U.uMode.value = m; U.uTime.value = tm; drift = 0;
     const v = views.get(id); activate(v);
     cw = w; chh = h; renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     v.area = { cx: w / 2, cy: h / 2, w, h };

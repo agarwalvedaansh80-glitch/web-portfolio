@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://i.kickstarter.com">
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Martian+Mono:wght@300..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>/* opening page: any tap, click, key or wheel skips it at once, even before the page scripts load */(function(){var d=document.documentElement;d.classList.add("js");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)d.classList.add("still");function s(){if(d.classList.contains("intro")||d.classList.contains("op")){d.classList.add("intro-skip");d.classList.remove("intro");d.classList.remove("op");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("op")},r?200:2100);setTimeout(function(){d.classList.remove("intro")},r?300:3600);})();</script>
+<script>/* opening page: any tap, click, key or wheel skips it at once, even before the page scripts load; a link to a section skips it */(function(){var d=document.documentElement;d.classList.add("js");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)d.classList.add("still");function s(){if(d.classList.contains("intro")||d.classList.contains("op")){d.classList.add("intro-skip");d.classList.remove("intro");d.classList.remove("op");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});if(location.hash.length>1)s();setTimeout(function(){d.classList.remove("op")},r?200:2100);setTimeout(function(){d.classList.remove("intro")},r?300:3600);})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
   <section class="xp" id="top" aria-label="GlowHint, from closed to flat">
     <div class="xp-pin" id="xpPin">
       <div class="xp-gl gl-host" id="xpGl" data-gl-view="stage">
+        <img class="gl-still hero-still" src="img/still-hero.webp" width="1600" height="940" alt="" decoding="async" fetchpriority="high">
         <canvas id="gl" aria-hidden="true"></canvas>
         <div class="xp-labels gl-labels" id="xpLabels" aria-hidden="true"></div>
       </div>
@@ -96,7 +97,7 @@
           <p class="eyebrow mono">03 / The keyboard</p>
           <h2 class="ch-h">1.5 mm of crisp, quiet travel.</h2>
           <p class="ch-p">A shorter key travel for quicker actuation, and key spacing widened by 3.12 mm so your fingers move naturally.</p>
-          <div class="ch-meter" aria-hidden="true"><span class="mono">Key travel</span><b class="mono" id="xpMm">0.0 mm</b><i><u id="xpMmBar"></u></i></div>
+          <div class="ch-meter" aria-hidden="true"><span class="mono">Key travel</span><b class="mono" id="xpMm">1.5 mm</b><i><u id="xpMmBar"></u></i></div>
           <div class="ch-modes">
             <p class="mono">Three backlight modes. Tap a shortcut.</p>
             <div class="combos">
@@ -139,20 +140,35 @@
     <p class="say-text" data-say>GlowHint brings typing, touch and connectivity together in one ultra slim device. Open it on a café table, a hotel desk or a tray table and the whole workspace is already there.</p>
   </section>
 
-  <!-- display, real photo -->
-  <section class="real wrap" id="display">
+  <!-- display: the screen fills the frame and the desktop comes alive -->
+  <section class="dsp" id="display" aria-label="The display">
+    <div class="dsp-pin">
+      <div class="dsp-gl gl-host" data-gl-view="display">
+        <img class="gl-still" src="img/still-display.webp" width="1600" height="900" alt="" loading="lazy" decoding="async">
+        <div class="gl-labels" aria-hidden="true"></div>
+      </div>
+      <div class="dsp-copy">
+        <p class="eyebrow mono">05 / The display</p>
+        <h2 class="h2 dsp-h">4K you can reach out and touch.</h2>
+        <ol class="dsp-facts">
+          <li data-at=".3"><p class="dnum mono">12.8<span>in</span></p><div><h3>Sharp in every detail.</h3><p>An upgraded 4K panel for timelines, documents and reference material.</p></div></li>
+          <li data-at=".52"><p class="dnum mono">60<span>Hz</span></p><div><h3>Fluid under your finger.</h3><p>Every tap, swipe and drag feels smooth and intuitive.</p></div></li>
+          <li data-at=".74"><p class="dnum mono">10<span>pt</span></p><div><h3>Less reaching for the mouse.</h3><p>Select text, drag windows and control media, reflected on the connected device.</p></div></li>
+        </ol>
+      </div>
+      <div class="dsp-bar" aria-hidden="true"><b></b></div>
+    </div>
+  </section>
+
+  <!-- display in use, real photo -->
+  <section class="real wrap" id="in-use">
     <figure class="real-shot reveal">
       <div class="frame"><img src="https://i.kickstarter.com/assets/055/991/925/d0079cf83d392408ee79a04d341b9103_original.jpeg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795488205&amp;width=680&amp;sig=P42%2FlCgfLbFrYhDZx36w%2F4AYixIner38lUTmVBjqA8s%3D" width="680" height="383" alt="GlowHint seen from above on a grey suede desk mat, keyboard and touchscreen side by side" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
     </figure>
     <div class="real-copy">
-      <p class="eyebrow mono reveal">05 / The display</p>
-      <h2 class="h2 reveal">4K you can reach out and touch.</h2>
+      <p class="eyebrow mono reveal">Built like a laptop</p>
+      <h2 class="h2 kh">Precision you can see.</h2>
       <p class="body reveal">Built with the precision of a high end laptop. Playing back video, managing an editing timeline or reviewing documents, every detail on the 12.8 inch panel appears crisp and vivid.</p>
-      <div class="dlist reveal">
-        <div><p class="dnum mono">12.8<span>in</span></p><div><h3>Sharp in every detail.</h3><p>An upgraded 4K panel for timelines, documents and reference material.</p></div></div>
-        <div><p class="dnum mono">60<span>Hz</span></p><div><h3>Fluid under your finger.</h3><p>Every tap, swipe and drag feels smooth and intuitive.</p></div></div>
-        <div><p class="dnum mono">10<span>pt</span></p><div><h3>Less reaching for the mouse.</h3><p>Select text, drag windows and control media, reflected on the connected device.</p></div></div>
-      </div>
     </div>
   </section>
 
@@ -160,7 +176,7 @@
   <section class="edge wrap" id="edge">
     <div class="edge-copy">
       <p class="eyebrow mono reveal">06 / Every port</p>
-      <h2 class="h2 reveal">Connect more. Do more.</h2>
+      <h2 class="h2 kh">Connect more. Do more.</h2>
       <ul class="edge-list reveal">
         <li><b class="mono">2 &times; USB-C</b><div><h3>Your second screen, ready in seconds.</h3><p>Connect a compatible iPad, Mac, Windows or Linux device and you are ready to go. No drivers, no software, no complicated installs.</p></div></li>
         <li><b class="mono">4 &times; USB-A</b><div><h3>For what you already own.</h3><p>External drives, keyboards and other peripherals stay within easy reach, and compatible devices can charge while you work.</p></div></li>
@@ -177,7 +193,7 @@
   <section class="typing wrap" id="typing">
     <div class="typing-head">
       <p class="eyebrow mono reveal">07 / Engineered for typing</p>
-      <h2 class="h2 reveal">Small changes. A big difference.</h2>
+      <h2 class="h2 kh">Small changes. A big difference.</h2>
       <p class="body reveal">Drawing on extensive user feedback and ergonomic testing, GlowHint redesigned the keyboard structure for typing that is faster, more comfortable and more accurate.</p>
     </div>
     <div class="typing-grid">
@@ -205,7 +221,7 @@
   <section class="ways wrap" id="ways">
     <div class="ways-head">
       <p class="eyebrow mono reveal">08 / One device</p>
-      <h2 class="h2 reveal">Endless ways to work and create.</h2>
+      <h2 class="h2 kh">Endless ways to work and create.</h2>
     </div>
     <figure class="ways-shot reveal">
       <div class="frame"><img src="https://i.kickstarter.com/assets/055/993/619/f4343439275f047c8eae5fb72bc519c4_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795501506&amp;width=680&amp;sig=QkqyI5xZZqnddGxvN5pS0S3z5eh51tTVsEgUiTez2B0%3D" width="680" height="383" alt="A hand touching the GlowHint screen on a desk below a large monitor" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
@@ -222,7 +238,7 @@
   <section class="play wrap" id="play">
     <div class="play-l reveal">
       <p class="eyebrow mono">09 / Sound and play</p>
-      <h2 class="h2">Bigger display.<br>More immersive gaming.</h2>
+      <h2 class="h2 kh">Bigger display.<br>More immersive gaming.</h2>
       <p class="body">Connect compatible handheld consoles such as Steam Deck and Nintendo Switch and play on the vibrant 12.8 inch 4K screen, with sound from the built in speakers.</p>
     </div>
     <div class="play-r reveal">
@@ -241,7 +257,7 @@
   <section class="craft wrap" id="craft">
     <div class="craft-copy">
       <p class="eyebrow mono reveal">10 / Craft</p>
-      <h2 class="h2 reveal">Tools you use every day should inspire the way you work.</h2>
+      <h2 class="h2 kh">Tools you use every day should inspire the way you work.</h2>
       <p class="body reveal">GlowHint designs premium desktop peripherals that pair thoughtful engineering with refined craftsmanship. Not features for the sake of specifications, but products that feel better and fit naturally into modern life.</p>
       <ul class="craft-facts reveal">
         <li><b class="mono">Factory</b><span>Panel and keyboard assembly lines already running.</span></li>
@@ -257,7 +273,7 @@
   <section class="compat wrap" id="compat">
     <div class="compat-l">
       <p class="eyebrow mono reveal">11 / Compatibility</p>
-      <h2 class="h2 reveal">Your devices.<br>Your workflow.</h2>
+      <h2 class="h2 kh">Your devices.<br>Your workflow.</h2>
       <p class="body reveal">True plug and play across the major platforms. Desktops, laptops, MacBooks, Mac minis and mini PCs all connect without extra software.</p>
     </div>
     <ul class="compat-list reveal">

@@ -527,3 +527,61 @@ html:not(.js) .gt-steps li.done::before{border-color:var(--glow);background:var(
 .foot-links a:hover{color:var(--glow)}
 @media (max-width:860px){.foot{grid-template-columns:1fr}}
 @media (max-width:480px){.combos{gap:8px}.combo{gap:3px}kbd{min-width:40px;height:44px;padding:0 8px;font-size:11.5px}}
+
+/* ---------- hero: a still of the closed device shows at once, the live model fades in over it ---------- */
+.gl-host>.hero-still{inset:auto;left:calc(var(--g) + min(36vw,480px) + 3vw);top:calc(var(--nav) + 10px);width:calc(100% - var(--g) - min(36vw,480px) - 3vw - max(20px,3vw));height:calc(100% - var(--nav) - 50px);max-width:none;object-fit:contain;transition:opacity .9s ease .25s}
+@media (max-width:900px),(max-aspect-ratio:5/4){.gl-host>.hero-still{left:14px;top:calc(var(--nav) + 6px);width:calc(100% - 28px);height:calc(100% - var(--nav) - 2px - max(48%,300px))}}
+.xp-pin.past-hero .hero-still{opacity:0;transition-delay:0s}
+html.still .hero-still,html.no3d .hero-still{display:none}
+
+/* ---------- display: pinned, the screen fills the frame ---------- */
+.dsp{position:relative;height:340vh;border-top:1px solid var(--line)}
+.dsp-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.dsp-pin::before{content:"";position:absolute;right:-10vw;top:50%;width:min(1100px,120vw);height:min(800px,100vw);transform:translateY(-50%);background:radial-gradient(closest-side,rgba(159,232,255,.08),transparent);pointer-events:none}
+.dsp-gl{position:absolute!important;inset:0}
+.dsp-gl>.gl-still{object-fit:contain;padding:calc(var(--nav) + 16px) max(16px,2.5vw) 24px calc(var(--g) + min(34vw,440px) + 3vw)}
+.dsp-copy{position:absolute;z-index:2;left:var(--g);top:0;bottom:0;width:min(34vw,440px);display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav) + 10px) 0 40px;pointer-events:none}
+.dsp-copy .eyebrow{margin-bottom:18px}
+.dsp-h{font-size:clamp(32px,3.6vw,54px)}
+.dsp-facts{margin-top:30px;border-top:1px solid var(--line)}
+.dsp-facts li{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline;opacity:.22;transform:translate3d(0,10px,0);transition:opacity .5s ease,transform .7s var(--ease)}
+.dsp-facts li.on{opacity:1;transform:none}
+.dsp-facts li p:not(.dnum){color:var(--mu);margin-top:6px;font-size:15px}
+.dsp-facts .dnum{color:var(--glow)}
+.dsp-bar{position:absolute;left:var(--g);right:var(--g);bottom:0;height:2px;background:var(--line);z-index:3}
+.dsp-bar b{display:block;height:100%;background:var(--glow);transform-origin:0 50%;transform:scaleX(0)}
+@media (max-width:900px),(max-aspect-ratio:5/4){
+  .dsp{height:300vh}
+  .dsp-gl>.gl-still{padding:calc(var(--nav) + 8px) 10px 44% 10px}
+  .dsp-copy{left:0;right:0;width:auto;top:auto;bottom:0;height:44%;min-height:270px;justify-content:flex-start;padding:14px var(--g) calc(22px + env(safe-area-inset-bottom));background:var(--bg)}
+  .dsp-copy::before{content:"";position:absolute;left:0;right:0;top:-36px;height:36px;background:linear-gradient(to bottom,rgba(5,6,7,0),var(--bg))}
+  .dsp-copy .eyebrow{margin-bottom:10px}
+  .dsp-h{font-size:clamp(26px,6.4vw,40px)}
+  .dsp-facts{margin-top:14px;display:grid;border-top:0}
+  .dsp-facts li{grid-area:1/1;border:0;border-top:1px solid var(--line);opacity:0;transform:translate3d(0,14px,0);transition:opacity .35s ease,transform .5s var(--ease)}
+  .dsp-facts li.on{opacity:0}
+  .dsp-facts li.cur{opacity:1;transform:none}
+  .dsp-facts li:first-child:not(.on){opacity:1;transform:none}
+}
+@media (max-width:420px){.dsp-facts li{grid-template-columns:1fr;gap:4px}}
+/* stacked: without WebGL or with reduced motion the section is a plain block with a still */
+html.still .dsp,html.no3d .dsp{height:auto}
+html.still .dsp-pin,html.no3d .dsp-pin{position:relative;height:auto;display:flex;flex-direction:column;padding:clamp(56px,9vh,110px) var(--g) 40px}
+html.still .dsp-gl,html.no3d .dsp-gl{position:relative!important;order:2;height:min(52vw,560px);margin-top:24px}
+html.still .dsp-gl>.gl-still,html.no3d .dsp-gl>.gl-still{padding:0;opacity:1}
+html.still .dsp-copy,html.no3d .dsp-copy{position:relative;inset:auto;width:auto;height:auto;min-height:0;max-width:760px;padding:0;background:none;display:block}
+html.still .dsp-facts li,html.no3d .dsp-facts li{grid-area:auto;opacity:1;transform:none;border-bottom:1px solid var(--line)}
+html.still .dsp-bar,html.no3d .dsp-bar{display:none}
+.real-copy .eyebrow{color:var(--mu)}
+
+/* ---------- kinetic headings: the words rise with the scroll, in both directions ---------- */
+.kh .kw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.kh .kw>span{display:inline-block;will-change:transform;transform:translate3d(0,calc(clamp(0,1 - var(--k,1) * 1.6 + var(--i,0) / var(--n,1) * .6,1) * 104%),0)}
+.kh{transform:translate3d(calc((1 - var(--k,1)) * 4vw),0,0)}
+@media (prefers-reduced-motion:reduce){.kh .kw>span,.kh{transform:none}}
+
+/* ---------- photo plates sit at their own depth ---------- */
+.real-shot .frame,.edge-shot .frame,.craft-shot .frame,.tcard-space .frame{will-change:transform}
+@media (min-width:901px) and (min-aspect-ratio:5/4){.dsp-pin::after{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:calc(var(--g) + min(34vw,440px) + 5vw);background:linear-gradient(to right,var(--bg) calc(100% - 5vw),rgba(5,6,7,0));pointer-events:none}}
+html.still .dsp-pin::after,html.no3d .dsp-pin::after{display:none}
+main section[id]:not(.xp):not(.dsp){scroll-margin-top:calc(var(--nav) - 1px)}

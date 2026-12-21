@@ -412,13 +412,30 @@ function brushTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
   return t;
 }
-function grainTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const x = c.getContext('2d'), img = x.createImageData(256, 256), d = img.data;
-  for (let k = 0; k < d.length; k += 4) { const g = 110 + Math.random() * 90; d[k] = d[k + 1] = d[k + 2] = g; d[k + 3] = 255; }
+// the handles: brushed stainless steel with a fine diamond knurl, matte to the touch.
+// u runs along the handle (1 unit of u is 4 units of length), v across it (1 unit is about 1.8 units of width)
+function knurlTexture() {
+  const W = 512, H = 256, NU = 44, NV = 20;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), img = x.createImageData(W, H), d = img.data;
+  const rows = new Float32Array(H);
+  for (let j = 0; j < H; j++) rows[j] = Math.random();
+  for (let j = 0; j < H; j++) {
+    const fv = j / H * NV;
+    const streak = 0.04 * (rows[j] * 0.6 + rows[(j + 1) % H] * 0.4);
+    for (let i = 0; i < W; i++) {
+      const fu = i / W * NU;
+      // two crossing sets of grooves make the diamonds
+      const a = Math.abs(((fu + fv) % 1) - 0.5) * 2, b = Math.abs(((fu - fv + 64) % 1) - 0.5) * 2;
+      const ridge = Math.min(a, b);
+      const v = 0.42 + 0.4 * Math.pow(ridge, 0.7) + streak + (Math.random() - 0.5) * 0.05;
+      const k = (j * W + i) * 4, g = Math.round(cl(v) * 255);
+      d[k] = g; d[k + 1] = g; d[k + 2] = g; d[k + 3] = 255;
+    }
+  }
   x.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
   return t;
 }
 export function blobTexture(round = true) {
@@ -437,14 +454,19 @@ export function blobTexture(round = true) {
 }
 
 export function materials(lite) {
-  const brush = brushTexture(), grain = grainTexture();
+  const brush = brushTexture();
   const ti = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#c6bfb5'), metalness: 1, roughness: 0.36, roughnessMap: brush,
     anisotropy: lite ? 0 : 0.55, anisotropyRotation: 0, vertexColors: true, envMapIntensity: 1,
   });
   const tiPlain = ti.clone(); tiPlain.vertexColors = false; tiPlain.roughness = 0.3;
-  const handle = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#80838a'), metalness: 1, roughness: 0.46, bumpMap: grain, bumpScale: 0.55 });
-  const collar = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#9a9da1'), metalness: 1, roughness: 0.24 });
+  // stainless steel handles: cooler and brighter than the titanium, matte, brushed along the length, finely knurled
+  const knurl = knurlTexture();
+  const handle = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#bcc2c9'), metalness: 1, roughness: 0.3, roughnessMap: brush,
+    bumpMap: knurl, bumpScale: 1.1, anisotropy: lite ? 0 : 0.6, anisotropyRotation: 0, envMapIntensity: 1.05,
+  });
+  const collar = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#c9ced4'), metalness: 1, roughness: 0.28, roughnessMap: brush, envMapIntensity: 1.1 });
   const steel = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#d4d5d6'), metalness: 1, roughness: 0.2, roughnessMap: brush, anisotropy: lite ? 0 : 0.4 });
   const ceramic = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#efede8'), metalness: 0, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4 });
   const glass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#141518'), metalness: 0, roughness: 0.12, clearcoat: 1 });
@@ -567,7 +589,7 @@ export function studio(flat = false) {
   const sg = new THREE.SphereGeometry(50, 48, 24), cols = [], p = sg.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i) / 50;
-    const v = y > 0 ? 0.42 + 0.33 * Math.pow(y, 0.8) : 0.42 * Math.pow(1 + y, 2.2) + 0.03;
+    const v = y > 0 ? 0.42 + 0.33 * Math.pow(y, 0.8) : 0.42 * Math.pow(1 + y, 2.2) + 0.1;
     cols.push(v * 1.0, v * 0.985, v * 0.96);
   }
   sg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));

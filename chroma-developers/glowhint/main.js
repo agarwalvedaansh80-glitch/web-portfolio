@@ -63,6 +63,27 @@
     history.replaceState(null, '', '#' + id);
   });
 
+  /* a link straight to a section lands on it, also once the page and the 3D stage have settled */
+  const hashTop = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const t = id && document.getElementById(id);
+    if (!t) return null;
+    if (id === 'top') return 0;
+    if (t.dataset.go && !stacked()) return xp.offsetTop + parseFloat(t.dataset.go) * (xp.offsetHeight - innerHeight);
+    return t.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+  };
+  if (location.hash.length > 1) {
+    let userMoved = false;
+    const stop = () => { userMoved = true; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { once: true, passive: true }));
+    const land = () => { if (userMoved) return; const top = hashTop(); if (top !== null) scrollTo({ top, behavior: 'instant' }); };
+    land();
+    addEventListener('load', land, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(land);
+    addEventListener('gh:gl', land);
+    setTimeout(land, 1500);
+  }
+
   /* statement: split into words that light up as it scrolls through */
   const say = $('[data-say]');
   let words = [];
@@ -92,6 +113,30 @@
   const GOAL_X = 0.3889 * 0.25; // US$138,922 sits 38.9% of the way from the US$100K step to the US$200K step
   let goalE = -1;
   const frameImgs = $$('.frame img');
+
+  /* kinetic headings: each word rises out of its own line as the heading scrolls in, and sinks back on the way up */
+  const khs = $$('.kh').map(h => {
+    let i = 0;
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const o = document.createElement('span'); o.className = 'kw';
+          const w = document.createElement('span'); w.textContent = t; w.style.setProperty('--i', i++);
+          o.appendChild(w); frag.appendChild(o);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+    });
+    walk(h);
+    h.style.setProperty('--n', Math.max(1, i));
+    return { el: h, k: -1 };
+  });
+  /* the photo plates move at their own depth against the text beside them */
+  const plates = $$('.real-shot .frame,.edge-shot .frame,.craft-shot .frame,.tcard-space .frame');
+  const dsp = $('.dsp'), dspBar = $('.dsp-bar b'), xpPin = $('#xpPin');
 
   /* campaign figures count up once, when they come into view */
   const counts = $$('[data-count]');
@@ -124,6 +169,21 @@
   const frame = () => {
     ticking = false;
     const y = scrollY, vh = innerHeight;
+    // read every position first, then write, so the browser lays the page out once per frame
+    const khR = reduce ? [] : khs.map(o => o.el.getBoundingClientRect());
+    const plR = reduce ? [] : plates.map(el => el.parentElement.getBoundingClientRect());
+    const dR = dsp && !stacked() ? dsp.getBoundingClientRect() : null;
+    khR.forEach((r, i) => {
+      if (r.bottom < -40 || r.top > vh + 40) return;
+      const k = clamp01((vh * 0.98 - r.top) / (vh * 0.42));
+      const o = khs[i];
+      if (Math.abs(k - o.k) > 0.002) { o.k = k; o.el.style.setProperty('--k', k.toFixed(3)); }
+    });
+    plR.forEach((r, i) => {
+      if (r.bottom < 0 || r.top > vh) return;
+      plates[i].style.transform = `translate3d(0,${(((r.top + r.height / 2) / vh - 0.5) * -0.09 * vh).toFixed(1)}px,0)`;
+    });
+    if (dR && dR.bottom > 0 && dR.top < vh) { const span = dR.height - vh; dspBar.style.transform = `scaleX(${(span > 0 ? clamp01(-dR.top / span) : 0).toFixed(4)})`; }
     nav.classList.toggle('solid', y > 30);
 
     if (!stacked()) {
@@ -138,6 +198,7 @@
           lastCh = idx;
         }
         xpBar.style.transform = `scaleX(${p.toFixed(4)})`;
+        xpPin.classList.toggle('past-hero', p > 0.05);
       }
     }
 
@@ -185,13 +246,13 @@
   frame();
 
   /* the 3D device loads after the first paint; without WebGL, or with reduced motion, still renders of the same model show instead */
-  const fallback = () => { root.classList.add('no3d'); root.classList.remove('still', 'gl-on'); chs.forEach(c => c.classList.add('on')); };
+  const fallback = () => { root.classList.add('no3d'); root.classList.remove('still', 'gl-on'); chs.forEach(c => c.classList.add('on')); dispatchEvent(new Event('gh:gl')); };
   if (stacked()) chs.forEach(c => c.classList.add('on'));
   const boot = () => {
     let ok = false;
     try { const c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
     if (!ok || reduce) { fallback(); return; }
-    import('./device.js').then(m => m.start({ onFail: fallback })).catch(e => { console.error("GLFAIL", e && e.stack); fallback(); });
+    import('./device.js').then(m => m.start({ onFail: fallback })).then(() => { dispatchEvent(new Event('gh:gl')); onScroll(); }).catch(e => { console.error("GLFAIL", e && e.stack); fallback(); });
   };
   if (document.readyState === 'complete') setTimeout(boot, 0); else addEventListener('load', () => setTimeout(boot, 0), { once: true });
 
