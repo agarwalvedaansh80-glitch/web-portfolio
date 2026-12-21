@@ -19,15 +19,18 @@
 #op .op-skip{position:absolute;right:16px;bottom:16px;font:500 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,241,232,.55);background:none;border:0;min-height:44px;min-width:64px;padding:0 10px;cursor:pointer}
 @keyframes opIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes opLine{to{transform:scaleX(1)}}
+.skip-op #op{display:none}
 </style>
 <script>
 (function(){var d=document.documentElement;d.className='js';var done=false;
+try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))d.className+=' rgl'}}catch(e){}
+var hashed=location.hash.length>1;if(hashed)d.className+=' skip-op';
 function finish(){if(done)return;done=true;var o=document.getElementById('op');if(o){o.classList.add('out');setTimeout(function(){o.style.display='none'},800)}d.classList.add('ready');window.dispatchEvent(new Event('op:done'))}
 window.__opDone=finish;
 ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){window.addEventListener(e,finish,{once:true,passive:true})});
 var t0=performance.now();function arm(){var el=performance.now()-t0;setTimeout(finish,Math.max(300,2000-el))}
 if(document.readyState!=='loading')arm();else document.addEventListener('DOMContentLoaded',arm);
-setTimeout(finish,2900);})();
+setTimeout(finish,2900);if(hashed)finish();})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +38,7 @@ setTimeout(finish,2900);})();
 <link rel="preload" as="image" href="img/cruise-1600.webp" imagesrcset="img/cruise-800.webp 800w, img/cruise-1600.webp 1600w, img/cruise-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&text=%D8%A3%D9%85%D9%88%D8%A7%D8%AC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","additionalType":"https://schema.org/BoatRental","name":"Amwaj Yachts","legalName":"Amwaj Al Bahar Boats and Yachts Chartering","telephone":"+971544948989","email":"info@amwajalbahar.com","foundingDate":"2013","address":{"@type":"PostalAddress","streetAddress":"Dubai Harbour Yacht Club","addressLocality":"Dubai","addressCountry":"AE"},"geo":{"@type":"GeoCoordinates","latitude":25.0922459,"longitude":55.1419362},"priceRange":"AED 595 to AED 4,500"}
 </script>
@@ -79,7 +82,7 @@ setTimeout(finish,2900);})();
       <p class="eyebrow"><span class="dot"></span>Dubai Harbour Yacht Club</p>
       <h1 class="hero-title"><span class="ln"><span>Dubai looks <i>different</i></span></span><span class="ln"><span>from the water.</span></span></h1>
       <div class="hero-side">
-        <p class="hero-sub">Three private yachts of 45, 50 and 75 ft, for up to 30 guests. Captain, crew, fuel and soft drinks included, from AED 595 <span class="usd">(about US$162)</span>.</p>
+        <p class="hero-sub">Three private yachts of 45, 50 and 75 ft, for up to 30 guests. Captain, crew, fuel and soft drinks included, from AED 595 <span class="usd">(US$162)</span>.</p>
         <div class="hero-actions">
           <a class="btn" href="#book">Plan your charter</a>
           <a class="btn btn-ghost" href="#fleet">Meet the fleet</a>
@@ -91,7 +94,7 @@ setTimeout(finish,2900);})();
   <section class="intro" id="intro">
     <ul class="facts" aria-label="At a glance">
       <li><b>2013</b><span>Sailing from Dubai since</span></li>
-      <li><b data-count="4.8" data-dec="1">4.8</b><span>On Google, 500+ reviews</span></li>
+      <li><b>4.8</b><span>On Google, 500+ reviews</span></li>
       <li><b data-count="250000" data-suffix="+">250,000+</b><span>Guests on board</span></li>
       <li><b>3</b><span>Yachts, all our own</span></li>
     </ul>
@@ -101,10 +104,12 @@ setTimeout(finish,2900);})();
       <p class="lede reveal">Licensed in Dubai since 2013 and registered with the Department of Economy and Tourism and the Dubai Maritime City Authority, Amwaj Al Bahar takes guests past Dubai Marina, Bluewaters, Atlantis The Palm and Burj Al Arab. Prices are per yacht, not per person, with VAT included.</p>
     </div>
     <figure class="intro-fig reveal-img">
-      <img src="img/intro-ain-800.webp" srcset="img/intro-ain-800.webp 800w, img/intro-ain-1280.webp 1280w" sizes="(min-width: 900px) 52vw, 100vw" width="1280" height="851" alt="Ain Dubai lit up at night, seen from the water" loading="lazy" decoding="async">
-      <figcaption>Ain Dubai after dark, seen from the water</figcaption>
+      <img src="img/exp-deck-800.webp" srcset="img/exp-deck-800.webp 800w, img/exp-deck-1600.webp 1280w" sizes="(min-width: 900px) 52vw, 100vw" width="1280" height="853" alt="A group of friends together on the aft deck of an Amwaj yacht" loading="lazy" decoding="async">
+      <figcaption>Your group, our crew</figcaption>
     </figure>
   </section>
+
+  <div class="band" aria-hidden="true"><div class="band-row"><span>Dubai Harbour</span><i></i><span><em>Dubai Marina</em></span><i></i><span>Bluewaters</span><i></i><span><em>Atlantis The Palm</em></span><i></i><span>Burj Al Arab</span><i></i><span>Dubai Harbour</span><i></i><span><em>Dubai Marina</em></span><i></i><span>Bluewaters</span><i></i><span><em>Atlantis The Palm</em></span><i></i><span>Burj Al Arab</span><i></i></div></div>
 
   <section class="fleet" id="fleet">
     <div class="sec-head">
@@ -130,7 +135,7 @@ setTimeout(finish,2900);})();
           <div><dt>Duration</dt><dd>1 to 8 hours</dd></div>
         </dl>
         <ul class="feat"><li>Professional captain and crew</li><li>Premium sound system</li><li>Comfortable lounge area</li><li>Ice and water on board</li></ul>
-        <div class="price-row"><span>From</span><b>AED 595</b><span>per hour <span class="usd">(about US$162)</span></span></div>
+        <div class="price-row"><span>From</span><b>AED 595</b><span>per hour <span class="usd">(US$162)</span></span></div>
         <a class="btn btn-dark" href="#book" data-yacht="45">Reserve the 45 ft</a>
       </div>
       <div class="y-gal"><div class="y-gallery" tabindex="0" aria-label="Photo gallery, scroll sideways">
@@ -156,7 +161,7 @@ setTimeout(finish,2900);})();
           <div><dt>Crew</dt><dd>Captain and crew</dd></div>
         </dl>
         <ul class="feat"><li>Flybridge</li><li>Sound system</li><li>Lounge area and outdoor seating</li><li>Fuel included</li></ul>
-        <div class="price-row"><span>From</span><b>AED 800</b><span>per hour <span class="usd">(about US$218)</span></span></div>
+        <div class="price-row"><span>From</span><b>AED 800</b><span>per hour <span class="usd">(US$217)</span></span></div>
         <a class="btn btn-dark" href="#book" data-yacht="50">Reserve the 50 ft</a>
       </div>
       <div class="y-gal"><div class="y-gallery" tabindex="0" aria-label="Photo gallery, scroll sideways">
@@ -180,7 +185,7 @@ setTimeout(finish,2900);})();
           <div><dt>Departure</dt><dd>Dubai Harbour</dd></div>
         </dl>
         <ul class="feat"><li>Professional captain and crew</li><li>Parties, cruises and fishing</li><li>Weddings and VIP events</li><li>Corporate gatherings</li></ul>
-        <div class="price-row"><span>From</span><b>AED 995</b><span>per hour <span class="usd">(about US$271)</span></span></div>
+        <div class="price-row"><span>From</span><b>AED 995</b><span>per hour <span class="usd">(US$270)</span></span></div>
         <a class="btn btn-dark" href="#book" data-yacht="75">Reserve the 75 ft</a>
       </div>
       <div class="y-gal"><div class="y-gallery" tabindex="0" aria-label="Photo gallery, scroll sideways">
@@ -203,21 +208,21 @@ setTimeout(finish,2900);})();
         <caption class="sr">Private charter prices in AED by duration</caption>
         <thead><tr><th scope="col">Yacht</th><th scope="col">Guests</th><th scope="col">2 hours</th><th scope="col">3 hours</th><th scope="col">4 hours</th></tr></thead>
         <tbody>
-          <tr><th scope="row">45 ft</th><td>Up to 12</td><td>AED 1,190</td><td>AED 2,100</td><td>AED 2,800</td></tr>
-          <tr><th scope="row">50 ft</th><td>Up to 20</td><td>AED 1,600</td><td>AED 2,400</td><td>AED 3,200</td></tr>
-          <tr><th scope="row">75 ft</th><td>Up to 30</td><td>AED 1,990</td><td>AED 2,985</td><td>AED 3,980</td></tr>
+          <tr><th scope="row">45 ft</th><td>Up to 12</td><td>AED 1,190 <span class="usd">(US$324)</span></td><td>AED 2,100 <span class="usd">(US$571)</span></td><td>AED 2,800 <span class="usd">(US$762)</span></td></tr>
+          <tr><th scope="row">50 ft</th><td>Up to 20</td><td>AED 1,600 <span class="usd">(US$435)</span></td><td>AED 2,400 <span class="usd">(US$653)</span></td><td>AED 3,200 <span class="usd">(US$871)</span></td></tr>
+          <tr><th scope="row">75 ft</th><td>Up to 30</td><td>AED 1,990 <span class="usd">(US$541)</span></td><td>AED 2,985 <span class="usd">(US$812)</span></td><td>AED 3,980 <span class="usd">(US$1,083)</span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">Captain, crew, fuel, water and soft drinks included. Minimum booking is 2 hours, and 1 hour trips (from AED 595 on the 45 ft) are available at selected times. A 50% deposit confirms your date, and if the weather is not safe we move your trip to another date at no extra cost. AED 1,190 is about US$324.</p>
+    <p class="note">Captain, crew, fuel, water and soft drinks included. Minimum booking is 2 hours, and 1 hour trips (from AED 595 <span class="usd">(US$162)</span> on the 45 ft) are available at selected times. A 50% deposit confirms your date, and if the weather is not safe we move your trip to another date at no extra cost.</p>
     <div class="addons">
       <h3 class="h3">Add to your charter</h3>
       <ul>
-        <li><span>Jet ski</span><b>AED 400</b><small>per 30 minutes</small></li>
-        <li><span>Jet car</span><b>AED 1,200</b><small>per 30 minutes</small></li>
-        <li><span>BBQ on board</span><b>AED 150</b><small>per person</small></li>
-        <li><span>Celebration cake</span><b>AED 200</b><small>per cake</small></li>
-        <li><span>Professional photographer</span><b>AED 1,200</b><small>for 2 hours</small></li>
+        <li><span>Jet ski</span><b>AED 400 <span class="usd">(US$108)</span></b><small>per 30 minutes</small></li>
+        <li><span>Jet car</span><b>AED 1,200 <span class="usd">(US$326)</span></b><small>per 30 minutes</small></li>
+        <li><span>BBQ on board</span><b>AED 150 <span class="usd">(US$40)</span></b><small>per person</small></li>
+        <li><span>Celebration cake</span><b>AED 200 <span class="usd">(US$54)</span></b><small>per cake</small></li>
+        <li><span>Professional photographer</span><b>AED 1,200 <span class="usd">(US$326)</span></b><small>for 2 hours</small></li>
         <li><span>Bring your own food and drinks</span><b>Free</b><small>no extra charge</small></li>
       </ul>
     </div>
@@ -231,47 +236,55 @@ setTimeout(finish,2900);})();
     <div class="exp-media">
       <div class="exp-frame">
         <img class="on" data-k="dinner" src="img/exp-dinner-800.webp" srcset="img/exp-dinner-800.webp 800w, img/exp-dinner-1600.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="853" alt="Dinner table with roses and candles on deck" loading="lazy" decoding="async">
-        <img data-k="sunset" src="img/exp-sunset-800.webp" srcset="img/exp-sunset-800.webp 800w, img/exp-sunset-1600.webp 1600w" sizes="(min-width: 1000px) 46vw, 100vw" width="1600" height="1064" alt="Guest relaxing on the deck seating in the afternoon sun" loading="lazy" decoding="async">
+        <img data-k="sunset" src="img/intro-ain-800.webp" srcset="img/intro-ain-800.webp 800w, img/intro-ain-1280.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="851" alt="Ain Dubai lit up after sunset, seen from the water" loading="lazy" decoding="async">
         <img data-k="birthday" src="img/exp-birthday-800.webp" srcset="img/exp-birthday-800.webp 800w, img/exp-birthday-1280.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="720" alt="Salon dressed with Happy Birthday balloons" loading="lazy" decoding="async">
         <img data-k="proposal" src="img/exp-proposal-800.webp" srcset="img/exp-proposal-800.webp 800w, img/exp-proposal-1600.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="853" alt="Proposal setup with a rose heart on deck at night" loading="lazy" decoding="async">
         <img data-k="wedding" src="img/exp-wedding-800.webp" srcset="img/exp-wedding-800.webp 800w, img/exp-wedding-1600.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="853" alt="Bride on the foredeck with Dubai Marina lit up at night" loading="lazy" decoding="async">
-        <img data-k="deck" src="img/exp-deck-800.webp" srcset="img/exp-deck-800.webp 800w, img/exp-deck-1600.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="853" alt="Friends together on the aft deck" loading="lazy" decoding="async">
+        <img data-k="breakfast" src="img/exp-sunset-800.webp" srcset="img/exp-sunset-800.webp 800w, img/exp-sunset-1600.webp 1600w" sizes="(min-width: 1000px) 46vw, 100vw" width="1600" height="1064" alt="Guest relaxing on the deck seating in the sun" loading="lazy" decoding="async">
         <img data-k="jetski" src="img/exp-jetski-800.webp" srcset="img/exp-jetski-800.webp 800w, img/exp-jetski-1600.webp 1280w" sizes="(min-width: 1000px) 46vw, 100vw" width="1280" height="852" alt="Jet ski riding alongside the yacht" loading="lazy" decoding="async">
         <img data-k="jetcar" src="img/exp-jetcar-800.webp" srcset="img/exp-jetcar-800.webp 800w, img/exp-jetcar-1600.webp 1512w" sizes="(min-width: 1000px) 46vw, 100vw" width="1512" height="1006" alt="Two guests on a jet car off JBR beach" loading="lazy" decoding="async">
-        <img data-k="fishing" class="fit" src="img/exp-fishing-720.webp" sizes="(min-width: 1000px) 20vw, 40vw" width="720" height="1280" alt="A fish held up over the water on a fishing trip" loading="lazy" decoding="async">
+        <img data-k="fishing" data-pos="50% 24%" style="object-position:50% 24%" src="img/exp-fishing-720.webp" sizes="(min-width: 1000px) 46vw, 100vw" width="720" height="1280" alt="A fish held up over the water on a fishing trip" loading="lazy" decoding="async">
       </div>
       <p class="exp-cap" id="expCap">Dinner on deck, roses and candlelight</p>
     </div>
     <div class="exp-list">
       <ol class="pk">
-        <li data-k="dinner" data-cap="Dinner on deck, roses and candlelight"><span class="pk-n">Romantic dinner for two</span><span class="pk-d">Dinner and table decoration on the 45 ft. On the 75 ft from AED 2,500.</span><span class="pk-p">From AED 1,800<small>2 hours</small></span></li>
-        <li data-k="sunset" data-cap="An easy afternoon on deck, along the coast"><span class="pk-n">Sunset cruise</span><span class="pk-d">A private golden hour cruise on the 45 ft yacht.</span><span class="pk-p">AED 1,260<small>2 hours</small></span></li>
-        <li data-k="birthday" data-cap="The salon dressed for a birthday"><span class="pk-n">Birthday party</span><span class="pk-d">Cake and decoration included.</span><span class="pk-p">AED 2,100<small>2 hours</small></span></li>
-        <li data-k="proposal" data-cap="A proposal setup on deck, Dubai Marina at night"><span class="pk-n">Marriage proposal</span><span class="pk-d">A romantic proposal setup. Luxury setup on the 75 ft: AED 3,800.</span><span class="pk-p">AED 2,800<small>2 hours</small></span></li>
-        <li data-k="wedding" data-cap="A wedding on board, Dubai Marina at night"><span class="pk-n">Yacht wedding</span><span class="pk-d">75 ft yacht for up to 30 guests, decoration and drinks.</span><span class="pk-p">AED 4,500<small>2 hours</small></span></li>
-        <li data-k="deck" data-cap="Friends together on deck in daylight"><span class="pk-n">Breakfast cruise</span><span class="pk-d">A calm morning on the water with breakfast on board.</span><span class="pk-p">AED 1,800<small>2 hours</small></span></li>
-        <li data-k="jetski" data-cap="Jet ski alongside the yacht"><span class="pk-n">Yacht with jet ski</span><span class="pk-d">Private yacht with 30 minutes of jet ski.</span><span class="pk-p">AED 1,890<small>2 hours</small></span></li>
-        <li data-k="jetcar" data-cap="Jet car off JBR"><span class="pk-n">Jet ski, jet car and swimming</span><span class="pk-d">Water sports package with a swimming stop.</span><span class="pk-p">AED 2,995<small>2 hours</small></span></li>
-        <li data-k="fishing" data-cap="Fresh from the line on a fishing trip"><span class="pk-n">Private fishing trip</span><span class="pk-d">Deep sea fishing on a private yacht with crew.</span><span class="pk-p">AED 2,800<small>4 hours</small></span></li>
+        <li data-k="dinner" data-cap="Dinner on deck, roses and candlelight"><span class="pk-n">Romantic dinner for two</span><span class="pk-d">Dinner and table decoration on the 45 ft. On the 75 ft from AED 2,500 <span class="usd">(US$680)</span>.</span><span class="pk-p">From AED 1,800<small>US$490, 2 hours</small></span></li>
+        <li data-k="sunset" data-cap="Ain Dubai lit up after sunset, seen from the water"><span class="pk-n">Sunset cruise</span><span class="pk-d">A private golden hour cruise on the 45 ft yacht.</span><span class="pk-p">AED 1,260<small>US$343, 2 hours</small></span></li>
+        <li data-k="birthday" data-cap="The salon dressed for a birthday"><span class="pk-n">Birthday party</span><span class="pk-d">Cake and decoration included.</span><span class="pk-p">AED 2,100<small>US$571, 2 hours</small></span></li>
+        <li data-k="proposal" data-cap="A proposal setup on deck, Dubai Marina at night"><span class="pk-n">Marriage proposal</span><span class="pk-d">A romantic proposal setup. Luxury setup on the 75 ft: AED 3,800 <span class="usd">(US$1,034)</span>.</span><span class="pk-p">AED 2,800<small>US$762, 2 hours</small></span></li>
+        <li data-k="wedding" data-cap="A wedding on board, Dubai Marina at night"><span class="pk-n">Yacht wedding</span><span class="pk-d">75 ft yacht for up to 30 guests, decoration and drinks.</span><span class="pk-p">AED 4,500<small>US$1,225, 2 hours</small></span></li>
+        <li data-k="breakfast" data-cap="An easy morning on deck, the coast alongside"><span class="pk-n">Breakfast cruise</span><span class="pk-d">A calm morning on the water with breakfast on board.</span><span class="pk-p">AED 1,800<small>US$490, 2 hours</small></span></li>
+        <li data-k="jetski" data-cap="Jet ski alongside the yacht"><span class="pk-n">Yacht with jet ski</span><span class="pk-d">Private yacht with 30 minutes of jet ski.</span><span class="pk-p">AED 1,890<small>US$514, 2 hours</small></span></li>
+        <li data-k="jetcar" data-cap="Jet car off JBR"><span class="pk-n">Jet ski, jet car and swimming</span><span class="pk-d">Water sports package with a swimming stop.</span><span class="pk-p">AED 2,995<small>US$815, 2 hours</small></span></li>
+        <li data-k="fishing" data-cap="Fresh from the line on a fishing trip"><span class="pk-n">Private fishing trip</span><span class="pk-d">Deep sea fishing on a private yacht with crew.</span><span class="pk-p">AED 2,800<small>US$762, 4 hours</small></span></li>
       </ol>
       <p class="note light">All package prices include VAT. Decorations of your own are welcome on board.</p>
     </div>
   </section>
 
   <section class="route" id="route">
-    <div class="sec-head">
-      <p class="eyebrow dark">The route</p>
-      <h2 class="h2 reveal">From the harbour, <i>past the icons.</i></h2>
-    </div>
-    <div class="route-grid">
-    <figure class="route-fig reveal-img"><img src="img/exp-fireworks-800.webp" sizes="(min-width: 900px) 34vw, 100vw" width="750" height="888" alt="Fireworks over the Dubai coastline at night, seen from the water" loading="lazy" decoding="async"><figcaption>Fireworks over the coast, seen from the water</figcaption></figure>
-    <ol class="stops">
-      <li class="reveal"><span>01</span><b>Dubai Harbour</b><small>Board at Dubai Harbour Yacht Club, next to Dubai Marina</small></li>
-      <li class="reveal"><span>02</span><b>Dubai Marina and JBR</b><small>The waterfront skyline from the sea</small></li>
-      <li class="reveal"><span>03</span><b>Bluewaters and Ain Dubai</b><small>The giant wheel, up close</small></li>
-      <li class="reveal"><span>04</span><b>Atlantis The Palm</b><small>Along the crescent of Palm Jumeirah</small></li>
-      <li class="reveal"><span>05</span><b>Burj Al Arab</b><small>On longer routes, time for photographs</small></li>
-    </ol>
+    <div class="route-track">
+      <div class="route-stage">
+        <div class="route-map" aria-hidden="true"><canvas class="route-gl"></canvas><div class="route-labels"></div></div>
+        <div class="sec-head">
+          <p class="eyebrow dark">The route</p>
+          <h2 class="h2 reveal">From the harbour, <i>past the icons.</i></h2>
+        </div>
+        <div class="route-grid">
+          <figure class="route-fig reveal-img"><img src="img/exp-fireworks-800.webp" sizes="(min-width: 900px) 34vw, 100vw" width="750" height="888" alt="Fireworks over the Dubai coastline at night, seen from the water" loading="lazy" decoding="async"><figcaption>Fireworks over the coast, seen from the water</figcaption></figure>
+          <div class="route-panel">
+            <p class="route-count" aria-hidden="true"><b>01</b> / 05</p>
+            <ol class="stops">
+              <li class="reveal"><span>01</span><b>Dubai Harbour</b><small>Board at Dubai Harbour Yacht Club, next to Dubai Marina</small></li>
+              <li class="reveal"><span>02</span><b>Dubai Marina and JBR</b><small>The waterfront skyline from the sea</small></li>
+              <li class="reveal"><span>03</span><b>Bluewaters and Ain Dubai</b><small>The giant wheel, up close</small></li>
+              <li class="reveal"><span>04</span><b>Atlantis The Palm</b><small>Along the crescent of Palm Jumeirah</small></li>
+              <li class="reveal"><span>05</span><b>Burj Al Arab</b><small>On longer routes, time for photographs</small></li>
+            </ol>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -296,6 +309,13 @@ setTimeout(finish,2900);})();
       <p class="eyebrow dark">Reserve</p>
       <h2 class="h2 reveal">Tell us the day. <i>We will take it from there.</i></h2>
       <p class="lede">Your request opens WhatsApp with every detail filled in. Weekends and sunset slots book first.</p>
+      <ol class="bfacts">
+        <li><span>01</span><div><b>A 50% deposit confirms your date</b><small>Or pay in full. Tabby instalments are available.</small></div></li>
+        <li><span>02</span><div><b>Free weather reschedule</b><small>If the weather is not safe, we move your trip to another date at no extra cost.</small></div></li>
+        <li><span>03</span><div><b>Arrive 20 minutes early</b><small>Every trip departs from Dubai Harbour Yacht Club, with parking for guests.</small></div></li>
+        <li><span>04</span><div><b>Bring your own food and drinks</b><small>No extra charge, and your own decorations are welcome on board.</small></div></li>
+        <li><span>05</span><div><b>Prefer to talk it through?</b><small>Message us on WhatsApp at <a href="https://wa.me/971544948989" target="_blank" rel="noopener">+971 54 494 8989</a>.</small></div></li>
+      </ol>
     </div>
     <form class="bform" id="bform" novalidate>
       <fieldset class="yachts">
@@ -315,7 +335,7 @@ setTimeout(finish,2900);})();
       <label class="fld"><span>Occasion</span><select name="occ"><option>Private cruise</option><option>Birthday</option><option>Romantic dinner</option><option>Proposal</option><option>Anniversary</option><option>Wedding</option><option>Corporate event</option><option>Fishing</option><option>Water sports</option></select></label>
       <label class="fld"><span>Your name</span><input type="text" name="name" autocomplete="name" placeholder="Full name"></label>
       <label class="fld"><span>Anything else <em>optional</em></span><textarea name="notes" rows="3" placeholder="Cake, decoration, jet ski, BBQ, dietary needs"></textarea></label>
-      <div class="estimate" aria-live="polite"><span>Estimate</span><b id="est">AED 1,190</b><small id="estUsd">about US$324, VAT included</small></div>
+      <div class="estimate" aria-live="polite"><span>Estimate</span><b id="est">AED 1,190</b><small id="estUsd">(US$324), VAT included</small></div>
       <p class="ferr" id="ferr" role="alert"></p><p class="fhint" id="fhint" aria-live="polite"></p>
       <button class="btn btn-dark btn-wide" type="submit">Send on WhatsApp</button>
       <p class="fine">Prices are confirmed by the Amwaj team on WhatsApp. A 50% deposit secures your date.</p>
@@ -355,6 +375,8 @@ setTimeout(finish,2900);})();
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="main.js?v=5" defer></script>
+<script src="main.js?v=6" defer></script>
+<script src="fx.js?v=1" defer></script>
+<script type="module" src="route.js?v=1" onerror="document.documentElement.classList.remove('rgl');window.dispatchEvent(new Event('route:off'))"></script>
 </body>
 </html>

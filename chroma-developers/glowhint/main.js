@@ -6,6 +6,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const KS_END = Date.UTC(2026, 11, 24, 10, 38); // Thu 24 December 2026, 5:38 AM EST
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const stacked = () => root.classList.contains('still') || root.classList.contains('no3d');
 
   /* campaign state: once Kickstarter closes, the calls to action read correctly */
   const closed = Date.now() > KS_END;
@@ -31,6 +33,36 @@
   };
   if (clock && tick()) { const iv = setInterval(() => { if (!tick()) clearInterval(iv); }, 60000); }
 
+  /* phone menu */
+  const menuBtn = $('#menuBtn'), mnav = $('#mnav');
+  const setMenu = open => {
+    root.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.querySelector('.sr').textContent = open ? 'Close the menu' : 'Open the menu';
+  };
+  menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
+  mnav.addEventListener('click', e => { if (e.target === mnav) setMenu(false); });
+  addEventListener('resize', () => { if (innerWidth > 980 && root.classList.contains('menu-open')) setMenu(false); }, { passive: true });
+
+  /* in page links: chapters inside the 3D stage live at a scroll position, not at an element */
+  const xp = $('#top');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    setMenu(false);
+    const t = id && document.getElementById(id);
+    if (!t) return;
+    let top = null;
+    if (id === 'top') top = 0;
+    else if (t.dataset.go && !stacked()) top = xp.offsetTop + parseFloat(t.dataset.go) * (xp.offsetHeight - innerHeight);
+    if (top === null) return;
+    e.preventDefault();
+    scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + id);
+  });
+
   /* statement: split into words that light up as it scrolls through */
   const say = $('[data-say]');
   let words = [];
@@ -48,72 +80,43 @@
   else {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     reveals.forEach(el => io.observe(el));
   }
 
-  /* nine ports stage */
-  const stage = $('#connect'), rail = $$('#rail li'), sts = $$('#stageText .st'), portN = $('#portN'), bar = $('#stageBar');
-  let lastLit = -1, lastSt = 0;
-  const groupOf = n => (n <= 2 ? 0 : n <= 6 ? 1 : n === 7 ? 2 : 3);
+  /* stage chapters: one at a time, the outgoing one fades out before the next fades in */
+  const chs = $$('.ch'), xpBar = $('#xpBar');
+  let lastCh = 0;
+  const stageProgress = () => { const r = xp.getBoundingClientRect(); const span = r.height - innerHeight; return span > 0 ? clamp01(-r.top / span) : 0; };
 
-  /* fold drawing */
-  const fold = $('#fold'), lid = $('#lid'), arc = $('#arc'), deg = $('#deg'), dimV = $('#dimV'), dimH = $('#dimH'), screen = $('#foldSvg .fd-screen');
-  let lastDeg = -1;
-  const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-  /* hero */
-  const nav = $('#nav'), heroFrame = $('.frame-hero'), hero = $('.hero');
-  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-  const progress = el => { const r = el.getBoundingClientRect(); const span = r.height - innerHeight; return span > 0 ? clamp01(-r.top / span) : 0; };
-
+  const nav = $('#nav');
   let ticking = false;
   const frame = () => {
     ticking = false;
     const y = scrollY, vh = innerHeight;
     nav.classList.toggle('solid', y > 30);
 
-    if (heroFrame && !reduce && y < hero.offsetHeight) heroFrame.style.transform = `translate3d(0,${(y * -0.05).toFixed(1)}px,0)`;
-
-    if (words.length) {
-      const r = say.getBoundingClientRect();
-      const p = clamp01((vh * 0.82 - r.top) / (r.height + vh * 0.35));
-      const n = reduce ? words.length : Math.round(p * words.length);
-      if (n !== litWords) { litWords = n; words.forEach((w, i) => w.classList.toggle('on', i < n)); }
-    }
-
-    if (stage) {
-      const r = stage.getBoundingClientRect();
+    if (!stacked()) {
+      const r = xp.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh) {
-        const p = progress(stage);
-        const lit = Math.min(9, Math.max(1, Math.floor(p * 9.6) + 1));
-        if (lit !== lastLit) {
-          lastLit = lit;
-          rail.forEach((li, i) => li.classList.toggle('lit', i < lit));
-          portN.textContent = String(lit).padStart(2, '0');
-          const g = groupOf(lit);
-          if (g !== lastSt) { sts[lastSt].classList.remove('on'); sts[g].classList.add('on'); lastSt = g; }
+        const p = stageProgress();
+        let idx = -1;
+        for (let i = 0; i < chs.length; i++) if (p >= +chs[i].dataset.a && p < +chs[i].dataset.b) { idx = i; break; }
+        if (idx !== lastCh) {
+          if (lastCh >= 0) chs[lastCh].classList.remove('on');
+          if (idx >= 0) chs[idx].classList.add('on');
+          lastCh = idx;
         }
-        bar.style.transform = `scaleX(${p.toFixed(4)})`;
+        xpBar.style.transform = `scaleX(${p.toFixed(4)})`;
       }
     }
 
-    if (fold) {
-      const r = fold.getBoundingClientRect();
+    if (words.length) {
+      const r = say.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh) {
-        const p = clamp01((progress(fold) - 0.08) / 0.78);
-        const a = Math.round(180 * (reduce ? p : easeIO(p)));
-        if (a !== lastDeg) {
-          lastDeg = a;
-          lid.setAttribute('transform', `rotate(${-a} 300 197)`);
-          const rad = a * Math.PI / 180;
-          const ex = (300 + 60 * Math.cos(rad)).toFixed(1), ey = (197 - 60 * Math.sin(rad)).toFixed(1);
-          arc.setAttribute('d', a > 1 ? `M360 197 A60 60 0 0 0 ${ex} ${ey}` : '');
-          deg.textContent = `${String(a).padStart(3, '0')}\u00b0`;
-          dimV.style.opacity = clamp01(1 - a / 50).toFixed(2);
-          dimH.style.opacity = clamp01((a - 150) / 30).toFixed(2);
-          screen.style.opacity = clamp01((a - 90) / 90).toFixed(2);
-        }
+        const p = clamp01((vh * 0.85 - r.top) / (r.height + vh * 0.3));
+        const n = reduce ? words.length : Math.round(p * words.length);
+        if (n !== litWords) { litWords = n; words.forEach((w, i) => w.classList.toggle('on', i < n)); }
       }
     }
   };
@@ -122,22 +125,16 @@
   addEventListener('resize', onScroll, { passive: true });
   frame();
 
-  /* hero light: a soft glow that eases toward the pointer, desktop only */
-  const glow = $('#heroGlow');
-  if (glow && fine && !reduce) {
-    let gx = innerWidth / 2, gy = innerHeight * 0.62, tx = gx, ty = gy, graf = 0;
-    const gl = () => {
-      gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
-      glow.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0)`;
-      graf = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5 ? requestAnimationFrame(gl) : 0;
-    };
-    hero.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const r = hero.getBoundingClientRect();
-      tx = e.clientX; ty = e.clientY - r.top;
-      if (!graf) graf = requestAnimationFrame(gl);
-    }, { passive: true });
-  }
+  /* the 3D device loads after the first paint; without WebGL the stage falls back to a still drawing */
+  const fallback = () => { root.classList.add('no3d'); root.classList.remove('still', 'gl-on'); chs.forEach(c => c.classList.add('on')); };
+  if (stacked()) chs.forEach(c => c.classList.add('on'));
+  const boot = () => {
+    let ok = false;
+    try { const c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+    if (!ok) { fallback(); return; }
+    import('./device.js').then(m => m.start({ still: reduce, onFail: fallback })).catch(fallback);
+  };
+  if (document.readyState === 'complete') setTimeout(boot, 0); else addEventListener('load', () => setTimeout(boot, 0), { once: true });
 
   /* question form: opens an email to the GlowHint team with the details filled in */
   const form = $('#ask'), status = $('#askStatus');
@@ -170,7 +167,7 @@
       dot.style.transform = `translate3d(${x}px,${y}px,0)`;
       if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
-    document.addEventListener('pointerover', e => { cur.classList.toggle('hot', !!e.target.closest('a,button,summary,.combo')); });
+    document.addEventListener('pointerover', e => { cur.classList.toggle('hot', !!e.target.closest('a,button,summary,#gl')); });
     document.addEventListener('pointerleave', () => { root.classList.remove('has-cursor'); shown = false; });
   }
 })();

@@ -5,6 +5,7 @@
   var $$ = function (s) { return Array.from(document.querySelectorAll(s)); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var coarse = matchMedia('(pointer: coarse)').matches;
   var KS_END = Date.UTC(2026, 11, 26, 10, 31); // Sat 26 December 2026, 5:31 AM EST
 
   /* campaign state: once Kickstarter closes, the calls to action read correctly */
@@ -26,7 +27,19 @@
     img.addEventListener('error', drop);
   });
 
-  /* nav: clear over the hero, light over light sections, dark over dark ones */
+  /* phone menu */
+  var menu = $('#menu'), menuBtn = $('#menuBtn');
+  function setMenu(open) {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    root.classList.toggle('menu-open', open);
+  }
+  menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+  addEventListener('resize', function () { if (innerWidth > 1040 && !menu.hidden) setMenu(false); }, { passive: true });
+
+  /* nav: clear over the stage, light over light sections, dark over dark ones */
   var nav = $('#nav');
   var darkSecs = $$('.proof,.about,.back,.foot');
   function navState() {
@@ -35,21 +48,16 @@
     nav.classList.toggle('dark', dark);
     nav.classList.toggle('solid', !dark && scrollY > 40);
   }
-  navState();
 
-  /* statement: the words darken as it scrolls through */
+  /* the statement: words darken as it plays */
   var say = $('[data-say]'), sayWords = [], sayLit = -1;
   if (say) {
     say.setAttribute('aria-label', say.textContent.trim());
     say.innerHTML = say.textContent.trim().split(/\s+/).map(function (w) { return '<span class="sw" aria-hidden="true">' + w + '</span>'; }).join(' ');
     sayWords = $$('[data-say] .sw');
   }
-  function sayUpdate() {
-    if (!say) return;
-    var r = say.getBoundingClientRect();
-    if (r.bottom < -100 || r.top > innerHeight + 100) return;
-    var k = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.3)));
-    var n = reduce ? sayWords.length : Math.round(k * sayWords.length);
+  function sayTo(k) {
+    var n = Math.round(Math.min(1, Math.max(0, k)) * sayWords.length);
     if (n === sayLit) return;
     sayLit = n;
     for (var i = 0; i < sayWords.length; i++) sayWords[i].classList.toggle('lit', i < n);
@@ -78,25 +86,66 @@
     setTimeout(function () { root.classList.remove('intro', 'op'); }, reduce ? 300 : 2900);
   }
 
-  /* collection: the piece nearest the middle of the screen is the one in focus */
-  var list = $('#collList'), cap = $('#collCap'), bar = $('#collBar');
-  var items = list ? Array.from(list.children) : [];
-  var wide = matchMedia('(min-width: 901px)');
-  var cur = 0;
-  function pick(i) {
-    if (i === cur) return; cur = i;
-    items.forEach(function (li, k) { li.classList.toggle('on', k === i); });
-    var name = items[i].querySelector('h3').textContent;
-    if (cap) cap.textContent = ('0' + (i + 1)).slice(-2) + ' of 09, ' + name;
-    if (bar) bar.style.transform = 'scaleX(' + ((i + 1) / items.length).toFixed(3) + ')';
+  /* ---------- scroll state shared with the 3D layer ---------- */
+  var stage = $('#top'), pin = $('#stPin'), area = $('#stArea'), hint = $('#stHint');
+  var panels = $$('.st-panel');
+  var collItems = $$('#collList li'), collN = $('#collN'), collBar = $('#collBar');
+  var scenes = $$('[data-scene]').map(function (el) {
+    return { el: el, key: el.dataset.scene, pin: el.querySelector('.scn-pin'), area: el.querySelector('[data-area]') };
+  });
+  function pinned() { return root.classList.contains('gl-try'); }
+
+  function measure() {
+    var vh = innerHeight, out = { stage: null, scenes: [], any: false };
+    var sr = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
+    var u = (stage.offsetHeight - pin.offsetHeight) / 11.4;
+    var P = u > 0 ? Math.max(0, -sr.top) / u : 0;
+    out.stage = { rect: pr, P: Math.min(11.4, P), visible: pinned() && sr.bottom > 0 && sr.top < vh };
+    scenes.forEach(function (s) {
+      var r = s.el.getBoundingClientRect(), len = s.el.offsetHeight - s.pin.offsetHeight;
+      var p = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0;
+      var ar = s.area.getBoundingClientRect();
+      out.scenes.push({ key: s.key, rect: ar, p: p, visible: pinned() && ar.bottom > 0 && ar.top < vh && ar.width > 0 });
+    });
+    out.any = out.stage.visible || out.scenes.some(function (s) { return s.visible; });
+    return out;
   }
-  function collUpdate() {
-    if (!list || !wide.matches) return;
-    var r = list.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    var mid = innerHeight * 0.5, best = 0, bd = Infinity;
-    for (var i = 0; i < items.length; i++) { var b = items[i].getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - mid); if (d < bd) { bd = d; best = i; } }
-    pick(best);
+
+  var phase = 0, item = 0;
+  function stageUpdate(m) {
+    if (!pinned()) return;
+    var P = m.stage.P;
+    var ph = P < 0.9 ? 0 : P < 2.5 ? 1 : 2;
+    if (ph !== phase) { phase = ph; panels.forEach(function (el, i) { el.classList.toggle('on', i === ph); }); }
+    if (hint) hint.classList.toggle('off', ph === 1 || !m.stage.visible);
+    sayTo((P - 0.75) / 1.0);
+    var f = (P - 2.5) * 9 / 8.7, j = Math.max(0, Math.min(8, Math.floor(f)));
+    if (j !== item) {
+      item = j;
+      collItems.forEach(function (li, k) { li.classList.toggle('on', k === j); });
+      collN.textContent = ('0' + (j + 1)).slice(-2);
+    }
+    collBar.style.transform = 'scaleX(' + Math.min(1, Math.max(1 / 9, (f + 1) / 9)).toFixed(3) + ')';
+  }
+
+  var wBars = $$('#wBars .wb-t b'), steps = $$('[data-steps] .step'), trayCall = $('#trayCall'), sizes = $$('#sizes li');
+  var wTo = wBars.map(function (b) { return parseFloat(b.style.getPropertyValue('--to')) || 1; });
+  var stepOn = -1, callOn = null;
+  function scenesUpdate(m) {
+    if (!pinned()) return;
+    m.scenes.forEach(function (s) {
+      if (s.key === 'scale') {
+        var k = Math.min(1, Math.max(0, s.p / 0.45)); k = k * k * (3 - 2 * k);
+        wBars.forEach(function (b, i) { b.style.transform = 'scaleX(' + Math.max(0.002, wTo[i] * k).toFixed(3) + ')'; });
+      } else if (s.key === 'tray') {
+        var st = s.p < 0.46 ? 0 : 1;
+        if (st !== stepOn) { stepOn = st; steps.forEach(function (el, i) { el.classList.toggle('on', i === st); }); }
+        var c = s.p > 0.62;
+        if (c !== callOn) { callOn = c; trayCall.classList.toggle('on', c); }
+      } else if (s.key === 'boards') {
+        sizes.forEach(function (li, i) { li.classList.toggle('on', s.p > 0.1 + i * 0.16); });
+      }
+    });
   }
 
   /* analyzer readout counts up once it comes into view */
@@ -120,18 +169,6 @@
     }
   }
 
-  /* weight: 56 g to 105 g as the block passes */
-  var weight = $('#weight'), wNum = $('#wNum'), wTick = $('#wTick'), wScale = wTick ? wTick.parentElement : null, wLast = -1;
-  function weightUpdate() {
-    if (!weight) return;
-    var r = weight.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    var k = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.9 - r.top) / (innerHeight * 0.7)));
-    var g = Math.round(56 + (105 - 56) * k);
-    if (g !== wLast) { wLast = g; wNum.textContent = g; }
-    wTick.style.transform = 'translate3d(' + (k * wScale.clientWidth).toFixed(1) + 'px,0,0)';
-  }
-
   /* oxide layer: the scratch closes as you scroll */
   var oxide = $('#oxide'), oxGap = $('#oxGap'), oxLab = $('#oxLab'), oxHealed = null;
   function oxideUpdate() {
@@ -144,20 +181,54 @@
     if (healed !== oxHealed) { oxHealed = healed; oxLab.textContent = healed ? 'Re-formed' : 'Scratched'; }
   }
 
-  /* hero plate drifts a little slower than the page */
-  var heroPlate = $('.hero-plate');
-  function heroUpdate() {
-    if (!heroPlate || reduce) return;
-    var y = scrollY;
-    if (y > innerHeight * 1.2) return;
-    heroPlate.style.transform = 'translate3d(0,' + (y * -0.06).toFixed(1) + 'px,0)';
+  /* ---------- the 3D layer ---------- */
+  var gl = null;
+  function noGL() {
+    gl = null;
+    var hadPin = pinned();
+    root.classList.remove('gl-try', 'gl');
+    root.classList.add('no3d');
+    sayTo(1);
+    if (hadPin && location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    frame();
+  }
+  if (pinned()) {
+    import('./gl.js').then(function (mod) {
+      mod.start({
+        measure: measure, coarse: coarse, stagePanels: panels, stageArea: area,
+        onFail: noGL,
+        onReady: function (api) {
+          gl = api; root.classList.add('gl'); gl.wake();
+          var sets = $('#sets');
+          if ('IntersectionObserver' in window) {
+            var so = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { so.disconnect(); gl.thumbs(); } }, { rootMargin: '900px 0px' });
+            so.observe(sets);
+          } else gl.thumbs();
+        },
+      });
+    }).catch(noGL);
+  } else sayTo(1);
+
+  /* a link straight to a section lands on it once the layout is final */
+  if (location.hash.length > 1) {
+    addEventListener('load', function () {
+      var t = document.getElementById(location.hash.slice(1));
+      if (t) setTimeout(function () { t.scrollIntoView(); }, 30);
+    });
   }
 
   /* scroll work, batched to one frame */
   var ticking = false;
-  function frame() { ticking = false; navState(); sayUpdate(); collUpdate(); weightUpdate(); oxideUpdate(); heroUpdate(); }
-  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-  addEventListener('resize', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  function frame() {
+    ticking = false;
+    navState();
+    var m = measure();
+    stageUpdate(m); scenesUpdate(m); oxideUpdate();
+    if (gl && m.any) gl.wake();
+  }
+  function kick() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', function () { if (gl) gl.remeasure(); kick(); }, { passive: true });
   frame();
 
   /* cursor: a dot inside a ring, on fine pointers only */

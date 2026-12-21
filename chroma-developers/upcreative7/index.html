@@ -21,8 +21,8 @@ html.op #op,html.op-out #op{display:block}
 html.op-out #op .op-ink{transform:translateY(-100%);transition-delay:0s}
 html.op-out #op .op-sun{transform:translateY(-100%);transition-delay:.12s}
 html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
-#op .op-word{display:flex;gap:.22em;font:700 clamp(54px,13vw,200px)/.86 "Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-stretch:75%;letter-spacing:-.045em;margin:0}
-#op .op-word span{display:block;overflow:hidden;padding:0 .02em .08em}
+#op .op-word{display:flex;gap:.24em;font:700 clamp(50px,12vw,190px)/.9 "Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-stretch:82%;letter-spacing:-.022em;margin:0}
+#op .op-word span{display:block;clip-path:inset(-.04em -.3em -.1em -.3em);padding:.04em 0 .1em}
 #op .op-word i{display:block;font-style:normal;transform:translateY(105%);animation:opRise .9s cubic-bezier(.2,.8,.2,1) forwards}
 #op .op-word span:nth-child(2) i{animation-delay:.08s}
 #op .op-word span:nth-child(3) i{animation-delay:.16s;color:#fdb912}
@@ -30,16 +30,22 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 #op .op-line i{display:block;height:100%;background:#fdb912;transform:scaleX(0);transform-origin:left;animation:opBar 1.6s .2s cubic-bezier(.65,0,.35,1) forwards}
 #op .op-meta{display:flex;justify-content:space-between;width:min(70vw,560px);margin-top:14px;font:500 11px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(241,237,228,.55)}
 #op .op-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;min-width:72px;padding:0 14px;background:none;border:0;color:rgba(241,237,228,.6);font:500 11px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;pointer-events:auto}
+#op .op-cue{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px 10px;border-radius:40px;background:#0c0c0b}
+#op .op-mouse{position:relative;display:block;width:48px;height:76px;border:2px solid rgba(241,237,228,.88);border-radius:26px}
+#op .op-mouse b{position:absolute;left:50%;top:12px;width:5px;height:13px;margin-left:-2.5px;border-radius:3px;background:#fdb912;animation:opWheel 1.9s cubic-bezier(.2,.8,.2,1) infinite}
+#op .op-cue span{font:600 11px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:rgba(241,237,228,.75)}
+@media (min-width:900px){#op .op-mouse{width:56px;height:88px;border-radius:30px}#op .op-mouse b{top:14px;height:15px}}
+@keyframes opWheel{0%{transform:translateY(0);opacity:0}20%{opacity:1}70%{transform:translateY(18px);opacity:0}100%{transform:translateY(18px);opacity:0}}
 @keyframes opRise{to{transform:none}}
 @keyframes opBar{to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){#op .op-word i,#op .op-line i{animation:none;transform:none}#op .op-sun,#op .op-ink{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){#op .op-word i,#op .op-line i{animation:none;transform:none}#op .op-mouse b{animation:none;opacity:1}#op .op-sun,#op .op-ink{transition-duration:.01s}}
 </style>
 <script>/* opening screen: any tap, click, key or wheel skips it at once, even before the page scripts load */(function(){var d=document.documentElement,r=matchMedia("(prefers-reduced-motion: reduce)").matches,gone=false;d.className+=" js op";function end(skip){if(gone)return;gone=true;if(skip)d.classList.add("skip");d.classList.remove("op");d.classList.add("op-out","go");setTimeout(function(){d.classList.remove("op-out")},skip?600:1000);try{dispatchEvent(new Event("opdone"))}catch(e){}}window.__opEnd=end;["pointerdown","keydown","touchstart","wheel"].forEach(function(t){addEventListener(t,function(){end(true)},{once:true,passive:true})});setTimeout(function(){end(false)},r?150:1900);})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <link rel="icon" href="img/logo.webp">
 </head>
 <body>
@@ -49,6 +55,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
     <p class="op-word"><span><i>Up</i></span><span><i>Creative</i></span><span><i>7</i></span></p>
     <div class="op-line"><i></i></div>
     <div class="op-meta"><span>Advertising LLC</span><span>Dubai</span></div>
+    <div class="op-cue"><span class="op-mouse"><b></b></span><span>Scroll</span></div>
     <button class="op-skip" type="button" tabindex="-1" onclick="window.__opEnd&&window.__opEnd(true)">Skip</button>
   </div>
 </div>
@@ -95,7 +102,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
         <div class="wcol" data-col="2"><figure class="wp"><img src="img/aster-guess-640.webp" srcset="img/aster-guess-640.webp 640w, img/aster-guess-1280.webp 1081w" sizes="(min-width:1100px) 14vw, 31vw" alt="Aster Opticals, Look great with Guess eyewear" width="1081" height="1081" fetchpriority="high" decoding="async"></figure><figure class="wp"><img src="img/kaya-womensday-640.webp" srcset="img/kaya-womensday-640.webp 640w, img/kaya-womensday-1280.webp 1059w" sizes="(min-width:1100px) 14vw, 31vw" alt="Kaya Skin Clinic, Women&#x27;s Day offer" width="1059" height="1571" decoding="async"></figure><figure class="wp"><img src="img/qe2-640.webp" srcset="img/qe2-640.webp 640w, img/qe2-1280.webp 700w" sizes="(min-width:1100px) 14vw, 31vw" alt="Queen Elizabeth 2, Football Festival" width="700" height="700" loading="lazy" decoding="async"></figure><figure class="wp"><img src="img/life-vitamins-640.webp" srcset="img/life-vitamins-640.webp 640w, img/life-vitamins-1280.webp 843w" sizes="(min-width:1100px) 14vw, 31vw" alt="Life Pharmacy, Vitamins campaign" width="843" height="843" loading="lazy" decoding="async"></figure><figure class="wp"><img src="img/sm-choc-640.webp" srcset="img/sm-choc-640.webp 640w, img/sm-choc-1280.webp 1081w" sizes="(min-width:1100px) 14vw, 31vw" alt="Ice cream social media artwork, chocolate" width="1081" height="1081" loading="lazy" decoding="async"></figure></div>
     </div>
   </div>
-  <a class="cue" href="#about" aria-label="Scroll down"><span class="mouse" aria-hidden="true"><b></b></span><span class="cue-t">Scroll</span></a>
+  <a class="cue" href="#about" aria-label="Scroll down"><span class="cue-plate"><span class="mouse" aria-hidden="true"><b></b></span><span class="cue-t">Scroll</span></span></a>
 </section>
 
 <!-- TICKER -->
@@ -122,11 +129,50 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
   </div>
 </section>
 
+<!-- CAMPAIGNS IN THE ROUND -->
+<section class="reel" id="reel" aria-label="Campaigns">
+  <div class="reel-pin">
+    <p class="reel-bg" aria-hidden="true"><span class="rb-track"><span>Creativity meets strategy</span><span>Creativity meets strategy</span></span></p>
+    <div class="reel-stage" id="reelStage"><canvas class="reel-gl" id="reelGl" aria-hidden="true"></canvas></div>
+    <div class="reel-top wrap">
+      <p class="label"><b>02</b>Campaigns</p>
+      <p class="reel-hint"><span class="rh-ic" aria-hidden="true"></span><span class="rh-t">Scroll or drag to turn, tap a poster to open its case</span></p>
+    </div>
+    <div class="reel-foot wrap">
+      <div class="reel-now"><span class="rn-k" id="rnK">Case 01 of 06</span><span class="rn-t"><span id="rnT">Jotun</span></span><span class="rn-d" id="rnD">Retail, POS and event branding</span></div>
+      <div class="reel-ctl">
+        <span class="reel-bar" aria-hidden="true"><i id="reelBar"></i></span>
+        <button class="btn btn-sun reel-open" id="reelOpen" type="button" data-cursor="View"><span>Open case</span></button>
+      </div>
+    </div>
+    <ul class="reel-strip" id="reelStrip">
+        <li><button class="rs" type="button" data-case="jotun" data-sm="img/jotun-dubai-640.webp" data-lg="img/jotun-dubai-1280.webp" data-ar="1.4144" aria-label="Open the Jotun case"><img src="img/jotun-dubai-640.webp" srcset="img/jotun-dubai-640.webp 640w, img/jotun-dubai-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Jotun Dubai Project Leadership Program backdrop" width="1280" height="905" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-hand-640.webp" data-lg="img/erada-hand-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-hand-640.webp" srcset="img/erada-hand-640.webp 640w, img/erada-hand-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad, hand and figure" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-id2-640.webp" data-lg="img/enhapp-id2-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-id2-640.webp" srcset="img/enhapp-id2-640.webp 640w, img/enhapp-id2-1280.webp 1081w" sizes="(min-width:900px) 30vw, 70vw" alt="ENHAPP identity, Stop Staring" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-royal-640.webp" data-lg="img/malabar-royal-1280.webp" data-ar="1.5023" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-royal-640.webp" srcset="img/malabar-royal-640.webp 640w, img/malabar-royal-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Malabar Gold and Diamonds, A Royal Wedding" width="1280" height="852" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-mcb-640.webp" data-lg="img/selex-mcb-1280.webp" data-ar="0.7070" aria-label="Open the Selex Electricals case"><img src="img/selex-mcb-640.webp" srcset="img/selex-mcb-640.webp 640w, img/selex-mcb-1280.webp 1240w" sizes="(min-width:900px) 30vw, 70vw" alt="Selex Guardians of Safety press ad" width="1240" height="1754" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-fish-640.webp" data-lg="img/erada-fish-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-fish-640.webp" srcset="img/erada-fish-640.webp 640w, img/erada-fish-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad with fish bowls" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="philips" data-sm="img/philips-kiosk-640.webp" data-lg="img/philips-kiosk-1280.webp" data-ar="0.8188" aria-label="Open the Philips case"><img src="img/philips-kiosk-640.webp" srcset="img/philips-kiosk-640.webp 640w, img/philips-kiosk-1280.webp 1280w, img/philips-kiosk-1920.webp 1920w" sizes="(min-width:900px) 30vw, 70vw" alt="Philips in-store display unit" width="1920" height="2345" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-soup-640.webp" data-lg="img/enhapp-soup-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-soup-640.webp" srcset="img/enhapp-soup-640.webp 640w, img/enhapp-soup-1280.webp 1081w" sizes="(min-width:900px) 30vw, 70vw" alt="ENHAPP Slimming With Soup post" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-sg-640.webp" data-lg="img/malabar-sg-1280.webp" data-ar="0.7076" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-sg-640.webp" srcset="img/malabar-sg-640.webp 640w, img/malabar-sg-1280.webp 842w" sizes="(min-width:900px) 30vw, 70vw" alt="Malabar Gold and Diamonds, National Day press ad" width="842" height="1190" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-flower-640.webp" data-lg="img/erada-flower-1280.webp" data-ar="0.7138" aria-label="Open the Erada Center case"><img src="img/erada-flower-640.webp" srcset="img/erada-flower-640.webp 640w, img/erada-flower-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad with a flower" width="1242" height="1740" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-beam-640.webp" data-lg="img/selex-beam-1280.webp" data-ar="1.4144" aria-label="Open the Selex Electricals case"><img src="img/selex-beam-640.webp" srcset="img/selex-beam-640.webp 640w, img/selex-beam-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Selex brochure spread, Beam up your ambiance" width="1280" height="905" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="jotun" data-sm="img/jotun-kiosk-640.webp" data-lg="img/jotun-kiosk-1280.webp" data-ar="1.4138" aria-label="Open the Jotun case"><img src="img/jotun-kiosk-640.webp" srcset="img/jotun-kiosk-640.webp 640w, img/jotun-kiosk-1280.webp 1280w, img/jotun-kiosk-1920.webp 1920w" sizes="(min-width:900px) 30vw, 70vw" alt="Jotun Project Champion digital kiosk" width="1920" height="1358" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-red-640.webp" data-lg="img/erada-red-1280.webp" data-ar="0.7113" aria-label="Open the Erada Center case"><img src="img/erada-red-640.webp" srcset="img/erada-red-640.webp 640w, img/erada-red-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad in red" width="1242" height="1746" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-toast-640.webp" data-lg="img/enhapp-toast-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-toast-640.webp" srcset="img/enhapp-toast-640.webp 640w, img/enhapp-toast-1280.webp 1081w" sizes="(min-width:900px) 30vw, 70vw" alt="ENHAPP New Toast Ideas carousel" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-clearance-640.webp" data-lg="img/malabar-clearance-1280.webp" data-ar="0.7196" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-clearance-640.webp" srcset="img/malabar-clearance-640.webp 449w, img/malabar-clearance-1280.webp 449w" sizes="(min-width:900px) 30vw, 70vw" alt="Malabar Gold and Diamonds, Jewellery Clearance Sale flyer" width="449" height="624" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-next-640.webp" data-lg="img/selex-next-1280.webp" data-ar="0.7070" aria-label="Open the Selex Electricals case"><img src="img/selex-next-640.webp" srcset="img/selex-next-640.webp 640w, img/selex-next-1280.webp 1040w" sizes="(min-width:900px) 30vw, 70vw" alt="Selex Next Moment press ad" width="1040" height="1471" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-prayer-640.webp" data-lg="img/erada-prayer-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-prayer-640.webp" srcset="img/erada-prayer-640.webp 640w, img/erada-prayer-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad, a man in prayer" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="philips" data-sm="img/philips-display-640.webp" data-lg="img/philips-display-1280.webp" data-ar="1.3333" aria-label="Open the Philips case"><img src="img/philips-display-640.webp" srcset="img/philips-display-640.webp 640w, img/philips-display-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Philips kitchen appliance retail display" width="1280" height="960" loading="lazy" decoding="async"></button></li>
+    </ul>
+  </div>
+</section>
+
 <!-- SELECTED WORK -->
 <section class="work" id="work">
   <div class="wrap">
     <div class="sec-head">
-      <p class="label"><b>02</b>Selected work</p>
+      <p class="label"><b>03</b>Selected work</p>
       <h2 class="h2 rv">Work that gets <em>noticed.</em></h2>
       <p class="sec-lead rv">Campaigns built to stand out and leave a lasting impression. Open any project to see the full story.</p>
     </div>
@@ -175,28 +221,27 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <section class="index" id="index">
   <div class="wrap">
     <div class="ix-head">
-      <p class="label"><b>03</b>More work</p>
+      <p class="label"><b>04</b>More work</p>
       <h2 class="h2 rv">The <em>index.</em></h2>
-      <p class="ix-count">16 more projects</p>
+      <p class="ix-count">15 more projects</p>
     </div>
     <div class="ix-cols" aria-hidden="true"><span>No.</span><span>Client</span><span>Project</span><span>Discipline</span></div>
     <ol class="ix-list" id="ixList">
         <li><button class="ix" type="button" data-cursor="Open" data-src="img/masafi-2-640.webp" data-full="img/masafi-2-1280.webp" data-w="1280" data-h="906" data-cap="Masafi, Get perfect hydration"><span class="ix-n">01</span><span class="ix-th" aria-hidden="true"><img src="img/masafi-2-640.webp" alt="" width="640" height="453" loading="lazy" decoding="async"></span><span class="ix-c">Masafi</span><span class="ix-p">Get perfect hydration</span><span class="ix-d">Advertising</span></button></li>
         <li><button class="ix" type="button" data-cursor="Open" data-src="img/kaya-skin-640.webp" data-full="img/kaya-skin-1280.webp" data-w="843" data-h="842" data-cap="Kaya Skin Clinic, Good skin, good times"><span class="ix-n">02</span><span class="ix-th" aria-hidden="true"><img src="img/kaya-skin-640.webp" alt="" width="640" height="639" loading="lazy" decoding="async"></span><span class="ix-c">Kaya Skin Clinic</span><span class="ix-p">Good skin, good times</span><span class="ix-d">Social campaign</span></button></li>
         <li><button class="ix" type="button" data-cursor="Open" data-src="img/aster-pharmacy-640.webp" data-full="img/aster-pharmacy-1280.webp" data-w="1280" data-h="1809" data-cap="Aster Pharmacy, Buy 2 get 1 free"><span class="ix-n">03</span><span class="ix-th" aria-hidden="true"><img src="img/aster-pharmacy-640.webp" alt="" width="640" height="904" loading="lazy" decoding="async"></span><span class="ix-c">Aster Pharmacy</span><span class="ix-p">Buy 2 get 1 free</span><span class="ix-d">Retail poster</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/aster-poster-640.webp" data-full="img/aster-poster-1280.webp" data-w="596" data-h="830" data-cap="Aster Opticals, Part Sale"><span class="ix-n">04</span><span class="ix-th" aria-hidden="true"><img src="img/aster-poster-640.webp" alt="" width="596" height="830" loading="lazy" decoding="async"></span><span class="ix-c">Aster Opticals</span><span class="ix-p">Part Sale</span><span class="ix-d">Retail poster</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/grand-optics-640.webp" data-full="img/grand-optics-1280.webp" data-w="1000" data-h="563" data-cap="Grand Optics, Part Sale campaign"><span class="ix-n">05</span><span class="ix-th" aria-hidden="true"><img src="img/grand-optics-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="ix-c">Grand Optics</span><span class="ix-p">Part Sale campaign</span><span class="ix-d">Campaign</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/huawei-640.webp" data-full="img/huawei-1280.webp" data-w="1240" data-h="1754" data-cap="Huawei, IdeaHub flyer"><span class="ix-n">06</span><span class="ix-th" aria-hidden="true"><img src="img/huawei-640.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span><span class="ix-c">Huawei</span><span class="ix-p">IdeaHub flyer</span><span class="ix-d">Print</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/levoit-640.webp" data-full="img/levoit-1280.webp" data-w="1280" data-h="1280" data-cap="Levoit, New launch"><span class="ix-n">07</span><span class="ix-th" aria-hidden="true"><img src="img/levoit-640.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="ix-c">Levoit</span><span class="ix-p">New launch</span><span class="ix-d">Social media</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/cosori-640.webp" data-full="img/cosori-1280.webp" data-w="1280" data-h="1280" data-cap="Cosori, Launch post"><span class="ix-n">08</span><span class="ix-th" aria-hidden="true"><img src="img/cosori-640.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="ix-c">Cosori</span><span class="ix-p">Launch post</span><span class="ix-d">Social media</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/consort-640.webp" data-full="img/consort-1280.webp" data-w="843" data-h="842" data-cap="Consort World, Dreams are meant to come true"><span class="ix-n">09</span><span class="ix-th" aria-hidden="true"><img src="img/consort-640.webp" alt="" width="640" height="639" loading="lazy" decoding="async"></span><span class="ix-c">Consort World</span><span class="ix-p">Dreams are meant to come true</span><span class="ix-d">Social media</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/life-eid-640.webp" data-full="img/life-eid-1280.webp" data-w="843" data-h="842" data-cap="Life Pharmacy, Eid Mega Sale"><span class="ix-n">10</span><span class="ix-th" aria-hidden="true"><img src="img/life-eid-640.webp" alt="" width="640" height="639" loading="lazy" decoding="async"></span><span class="ix-c">Life Pharmacy</span><span class="ix-p">Eid Mega Sale</span><span class="ix-d">Social media</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/al-huzaifa-640.webp" data-full="img/al-huzaifa-1280.webp" data-w="1280" data-h="850" data-cap="Al Huzaifa Furniture, Raising Party sale"><span class="ix-n">11</span><span class="ix-th" aria-hidden="true"><img src="img/al-huzaifa-640.webp" alt="" width="640" height="425" loading="lazy" decoding="async"></span><span class="ix-c">Al Huzaifa Furniture</span><span class="ix-p">Raising Party sale</span><span class="ix-d">Press advertising</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/al-wahda-640.webp" data-full="img/al-wahda-1280.webp" data-w="908" data-h="1284" data-cap="Al Wahda Mall, Award announcement"><span class="ix-n">12</span><span class="ix-th" aria-hidden="true"><img src="img/al-wahda-640.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span><span class="ix-c">Al Wahda Mall</span><span class="ix-p">Award announcement</span><span class="ix-d">Print</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/mint-leaf-640.webp" data-full="img/mint-leaf-1280.webp" data-w="681" data-h="963" data-cap="Mint Leaf Dubai, Ramadan iftar"><span class="ix-n">13</span><span class="ix-th" aria-hidden="true"><img src="img/mint-leaf-640.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span><span class="ix-c">Mint Leaf Dubai</span><span class="ix-p">Ramadan iftar</span><span class="ix-d">Press advertising</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/yoga-640.webp" data-full="img/yoga-1280.webp" data-w="1280" data-h="896" data-cap="Let&#x27;s Yoga, International Day of Yoga"><span class="ix-n">14</span><span class="ix-th" aria-hidden="true"><img src="img/yoga-640.webp" alt="" width="640" height="448" loading="lazy" decoding="async"></span><span class="ix-c">Let&#x27;s Yoga</span><span class="ix-p">International Day of Yoga</span><span class="ix-d">Print</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/charm-thai-640.webp" data-full="img/charm-thai-1280.webp" data-w="1280" data-h="896" data-cap="Charm Thai, Brochure spread"><span class="ix-n">15</span><span class="ix-th" aria-hidden="true"><img src="img/charm-thai-640.webp" alt="" width="640" height="448" loading="lazy" decoding="async"></span><span class="ix-c">Charm Thai</span><span class="ix-p">Brochure spread</span><span class="ix-d">Print</span></button></li>
-        <li><button class="ix" type="button" data-cursor="Open" data-src="img/eros-coupon-640.webp" data-full="img/eros-coupon-1280.webp" data-w="1280" data-h="527" data-cap="Eros, Cosori and Levoit offer"><span class="ix-n">16</span><span class="ix-th" aria-hidden="true"><img src="img/eros-coupon-640.webp" alt="" width="640" height="264" loading="lazy" decoding="async"></span><span class="ix-c">Eros</span><span class="ix-p">Cosori and Levoit offer</span><span class="ix-d">Digital banner</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/huawei-640.webp" data-full="img/huawei-1280.webp" data-w="1240" data-h="1754" data-cap="Huawei, IdeaHub flyer"><span class="ix-n">04</span><span class="ix-th" aria-hidden="true"><img src="img/huawei-640.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span><span class="ix-c">Huawei</span><span class="ix-p">IdeaHub flyer</span><span class="ix-d">Print</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/aster-poster-640.webp" data-full="img/aster-poster-1280.webp" data-w="596" data-h="830" data-cap="Aster Opticals, Part Sale"><span class="ix-n">05</span><span class="ix-th" aria-hidden="true"><img src="img/aster-poster-640.webp" alt="" width="596" height="830" loading="lazy" decoding="async"></span><span class="ix-c">Aster Opticals</span><span class="ix-p">Part Sale</span><span class="ix-d">Retail poster</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/levoit-640.webp" data-full="img/levoit-1280.webp" data-w="1280" data-h="1280" data-cap="Levoit, New launch"><span class="ix-n">06</span><span class="ix-th" aria-hidden="true"><img src="img/levoit-640.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="ix-c">Levoit</span><span class="ix-p">New launch</span><span class="ix-d">Social media</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/cosori-640.webp" data-full="img/cosori-1280.webp" data-w="1280" data-h="1280" data-cap="Cosori, Launch post"><span class="ix-n">07</span><span class="ix-th" aria-hidden="true"><img src="img/cosori-640.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="ix-c">Cosori</span><span class="ix-p">Launch post</span><span class="ix-d">Social media</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/consort-640.webp" data-full="img/consort-1280.webp" data-w="843" data-h="842" data-cap="Consort World, Dreams are meant to come true"><span class="ix-n">08</span><span class="ix-th" aria-hidden="true"><img src="img/consort-640.webp" alt="" width="640" height="639" loading="lazy" decoding="async"></span><span class="ix-c">Consort World</span><span class="ix-p">Dreams are meant to come true</span><span class="ix-d">Social media</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/life-eid-640.webp" data-full="img/life-eid-1280.webp" data-w="843" data-h="842" data-cap="Life Pharmacy, Eid Mega Sale"><span class="ix-n">09</span><span class="ix-th" aria-hidden="true"><img src="img/life-eid-640.webp" alt="" width="640" height="639" loading="lazy" decoding="async"></span><span class="ix-c">Life Pharmacy</span><span class="ix-p">Eid Mega Sale</span><span class="ix-d">Social media</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/al-huzaifa-640.webp" data-full="img/al-huzaifa-1280.webp" data-w="1280" data-h="850" data-cap="Al Huzaifa Furniture, Raising Party sale"><span class="ix-n">10</span><span class="ix-th" aria-hidden="true"><img src="img/al-huzaifa-640.webp" alt="" width="640" height="425" loading="lazy" decoding="async"></span><span class="ix-c">Al Huzaifa Furniture</span><span class="ix-p">Raising Party sale</span><span class="ix-d">Press advertising</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/al-wahda-640.webp" data-full="img/al-wahda-1280.webp" data-w="908" data-h="1284" data-cap="Al Wahda Mall, Award announcement"><span class="ix-n">11</span><span class="ix-th" aria-hidden="true"><img src="img/al-wahda-640.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span><span class="ix-c">Al Wahda Mall</span><span class="ix-p">Award announcement</span><span class="ix-d">Print</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/mint-leaf-640.webp" data-full="img/mint-leaf-1280.webp" data-w="681" data-h="963" data-cap="Mint Leaf Dubai, Ramadan iftar"><span class="ix-n">12</span><span class="ix-th" aria-hidden="true"><img src="img/mint-leaf-640.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span><span class="ix-c">Mint Leaf Dubai</span><span class="ix-p">Ramadan iftar</span><span class="ix-d">Press advertising</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/yoga-640.webp" data-full="img/yoga-1280.webp" data-w="1280" data-h="896" data-cap="Let&#x27;s Yoga, International Day of Yoga"><span class="ix-n">13</span><span class="ix-th" aria-hidden="true"><img src="img/yoga-640.webp" alt="" width="640" height="448" loading="lazy" decoding="async"></span><span class="ix-c">Let&#x27;s Yoga</span><span class="ix-p">International Day of Yoga</span><span class="ix-d">Print</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/charm-thai-640.webp" data-full="img/charm-thai-1280.webp" data-w="1280" data-h="896" data-cap="Charm Thai, Brochure spread"><span class="ix-n">14</span><span class="ix-th" aria-hidden="true"><img src="img/charm-thai-640.webp" alt="" width="640" height="448" loading="lazy" decoding="async"></span><span class="ix-c">Charm Thai</span><span class="ix-p">Brochure spread</span><span class="ix-d">Print</span></button></li>
+        <li><button class="ix" type="button" data-cursor="Open" data-src="img/eros-coupon-640.webp" data-full="img/eros-coupon-1280.webp" data-w="1280" data-h="527" data-cap="Eros, Cosori and Levoit offer"><span class="ix-n">15</span><span class="ix-th" aria-hidden="true"><img src="img/eros-coupon-640.webp" alt="" width="640" height="264" loading="lazy" decoding="async"></span><span class="ix-c">Eros</span><span class="ix-p">Cosori and Levoit offer</span><span class="ix-d">Digital banner</span></button></li>
     </ol>
   </div>
 </section>
@@ -206,7 +251,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
   <div class="wrap svc-grid">
     <div class="svc-side">
       <div class="svc-sticky">
-        <p class="label"><b>04</b>What we do</p>
+        <p class="label"><b>05</b>What we do</p>
         <h2 class="h2 rv">Artistry and strategy, in every <em>pixel and print.</em></h2>
         <p class="sec-lead rv">From the timeless charm of traditional advertising to the pulse of digital campaigns, we weave your brand's essence into everything we make. Not noise. A difference.</p>
         <a class="btn btn-ink" href="#contact"><span>Talk to the team</span></a>
@@ -230,7 +275,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <section class="process" id="process">
   <div class="wrap">
     <div class="pr-head">
-      <p class="label"><b>05</b>How we work</p>
+      <p class="label"><b>06</b>How we work</p>
       <h2 class="h2 rv">Ads that don't just get noticed. They get <em>remembered.</em></h2>
     </div>
     <ol class="steps">
@@ -246,7 +291,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <section class="clients" id="clients">
   <div class="wrap">
     <div class="cl-head">
-      <p class="label"><b>06</b>Clients</p>
+      <p class="label"><b>07</b>Clients</p>
       <h2 class="h2 rv">Building success <em>together.</em></h2>
     </div>
     <ul class="logos"><li><img src="img/logo-jotun.webp" alt="Jotun" width="126" height="52" loading="lazy" decoding="async"></li><li><img src="img/logo-malabar-gold-and-diamonds.webp" alt="Malabar Gold and Diamonds" width="148" height="52" loading="lazy" decoding="async"></li><li><img src="img/logo-damac.webp" alt="Damac" width="126" height="34" loading="lazy" decoding="async"></li><li><img src="img/logo-abbott.webp" alt="Abbott" width="70" height="78" loading="lazy" decoding="async"></li><li><img src="img/logo-bank-of-baroda.webp" alt="Bank of Baroda" width="134" height="59" loading="lazy" decoding="async"></li><li><img src="img/logo-aster-clinic.webp" alt="Aster Clinic" width="88" height="68" loading="lazy" decoding="async"></li><li><img src="img/logo-aster-pharmacy.webp" alt="Aster Pharmacy" width="102" height="58" loading="lazy" decoding="async"></li><li><img src="img/logo-aster-opticals.webp" alt="Aster Opticals" width="122" height="44" loading="lazy" decoding="async"></li><li><img src="img/logo-kaya-skin-clinic.webp" alt="Kaya Skin Clinic" width="82" height="62" loading="lazy" decoding="async"></li><li><img src="img/logo-eros.webp" alt="Eros" width="78" height="40" loading="lazy" decoding="async"></li><li><img src="img/logo-jumbo.webp" alt="Jumbo" width="112" height="40" loading="lazy" decoding="async"></li><li><img src="img/logo-selex.webp" alt="Selex" width="110" height="42" loading="lazy" decoding="async"></li><li><img src="img/logo-al-huzaifa-furniture.webp" alt="Al Huzaifa Furniture" width="118" height="42" loading="lazy" decoding="async"></li><li><img src="img/logo-aujan.webp" alt="Aujan" width="114" height="38" loading="lazy" decoding="async"></li><li><img src="img/logo-grand-optics.webp" alt="Grand Optics" width="102" height="55" loading="lazy" decoding="async"></li><li><img src="img/logo-erada-center.webp" alt="Erada Center" width="142" height="87" loading="lazy" decoding="async"></li><li><img src="img/logo-spotcheck.webp" alt="Spotcheck" width="142" height="44" loading="lazy" decoding="async"></li><li><img src="img/logo-futrex.webp" alt="Futrex" width="96" height="70" loading="lazy" decoding="async"></li><li><img src="img/logo-accumed.webp" alt="Accumed" width="118" height="34" loading="lazy" decoding="async"></li><li><img src="img/logo-accro.webp" alt="Accro" width="92" height="68" loading="lazy" decoding="async"></li><li><img src="img/logo-amaraya-by-pam.webp" alt="Amaraya by Pam" width="116" height="64" loading="lazy" decoding="async"></li><li><img src="img/logo-elif-yener-beauty.webp" alt="Elif Yener Beauty" width="140" height="51" loading="lazy" decoding="async"></li><li><img src="img/logo-sama-l-ain-gallery.webp" alt="Sama L Ain Gallery" width="142" height="52" loading="lazy" decoding="async"></li><li><img src="img/logo-markaz-ahoy.webp" alt="Ahoy" width="119" height="67" loading="lazy" decoding="async"></li></ul>
@@ -256,7 +301,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <!-- JOURNAL -->
 <section class="journal" id="journal">
   <div class="wrap">
-    <p class="label"><b>07</b>Journal</p>
+    <p class="label"><b>08</b>Journal</p>
     <div class="j-list">
       <a class="j-item" href="https://upcreative7.com/top-website-developers-in-dubai/" target="_blank" rel="noopener"><span class="j-date">17 Feb 2025</span><span class="j-tag">Development</span><span class="j-t">Top website developers in Dubai: build a high performing website for your business</span><span class="j-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11"/></svg></span></a>
       <a class="j-item" href="https://upcreative7.com/video-marketing-trends-in-dubai/" target="_blank" rel="noopener"><span class="j-date">11 Feb 2025</span><span class="j-tag">Marketing</span><span class="j-t">How video marketing can boost your business in Dubai</span><span class="j-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11"/></svg></span></a>
@@ -268,7 +313,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <!-- CONTACT -->
 <section class="contact" id="contact">
   <div class="wrap">
-    <p class="label"><b>08</b>Contact</p>
+    <p class="label"><b>09</b>Contact</p>
     <h2 class="ct-title"><span class="w"><i>Let's</i></span> <span class="w"><i>work</i></span> <span class="w"><i class="sf">together.</i></span></h2>
     <div class="ct-grid">
       <div class="ct-info">
@@ -338,7 +383,8 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <script type="text/x-case" id="t-philips" data-name="Philips" data-where="UAE retail" data-disc="Retail branding and display" data-desc="Retail branding for Philips kitchen and home appliances: a branded product display for the All in One Cooker range, a floor standing unit and a premium in-store display."><ul><li>Product display</li><li>Floor stand</li><li>In-store unit</li></ul><div class="g"><figure class="cs-fig"><img src="img/philips-display-640.webp" srcset="img/philips-display-640.webp 640w, img/philips-display-1280.webp 1280w" sizes="(min-width:900px) 56vw, 92vw" alt="Philips kitchen appliance retail display" width="1280" height="960" loading="lazy" decoding="async"></figure><figure class="cs-fig"><img src="img/philips-kiosk-640.webp" srcset="img/philips-kiosk-640.webp 640w, img/philips-kiosk-1280.webp 1280w, img/philips-kiosk-1920.webp 1920w" sizes="(min-width:900px) 56vw, 92vw" alt="Philips in-store display unit" width="1920" height="2345" loading="lazy" decoding="async"></figure></div></script>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="main.js?v=10" defer></script>
-<script src="gl.js?v=10" defer></script>
+<script src="main.js?v=11" defer></script>
+<script src="gl.js?v=11" defer></script>
+<script type="module" src="reel.js?v=11"></script>
 </body>
 </html>

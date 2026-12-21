@@ -51,6 +51,21 @@
   window.addEventListener('resize',heroLayout,{passive:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(heroLayout);
 
+  /* deep links (/#fleet): the opening screen is skipped, then we land on the target once fonts, images and the 3D route have settled */
+  var hashT=null,userMoved=false;
+  if(location.hash.length>1){try{hashT=document.querySelector(decodeURIComponent(location.hash))}catch(e){hashT=null}}
+  if(hashT){
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
+    ['wheel','touchstart','keydown','pointerdown'].forEach(function(e){window.addEventListener(e,function(){userMoved=true},{once:true,passive:true})});
+  }
+  function toHash(){
+    if(!hashT||userMoved)return;
+    var top=hashT.getBoundingClientRect().top+(window.scrollY||0)-70;
+    if(lenis)lenis.scrollTo(top,{immediate:true,force:true});else window.scrollTo(0,top);
+  }
+  window.__toHash=toHash;
+  if(hashT){toHash();requestAnimationFrame(toHash);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(toHash);window.addEventListener('load',function(){toHash();setTimeout(toHash,250);setTimeout(toHash,900)});setTimeout(function(){hashT=null},4000)}
+
   /* menu */
   var mbtn=document.querySelector('.menu-btn'),mnav=document.getElementById('mnav');
   function closeMenu(){mnav.hidden=true;mbtn.setAttribute('aria-expanded','false');mbtn.setAttribute('aria-label','Open menu');if(lenis)lenis.start();document.body.style.overflow=''}
@@ -142,11 +157,15 @@
   var bar=document.querySelector('.progress i'),heroCopy=heroEl.querySelector('.hero-copy');
   var pxEls=reduce?[]:Array.from(document.querySelectorAll('.px')).map(function(f){return{f:f,img:f.querySelector('img'),on:false}});
   var stops=document.querySelector('.stops'),stopLis=stops?stops.querySelectorAll('li'):[];
+  function routeGL(){return doc.classList.contains('rgl')}
+  var band=document.querySelector('.band'),bandRow=band?band.querySelector('.band-row'):null,bandTop=0,bandH=0;
+  function measureBand(){if(!band)return;var r=band.getBoundingClientRect();bandTop=r.top+(window.scrollY||0);bandH=r.height}
+  measureBand();window.addEventListener('load',measureBand);window.addEventListener('resize',measureBand,{passive:true});
   if('IntersectionObserver' in window&&pxEls.length){
     var pio=new IntersectionObserver(function(en){en.forEach(function(x){for(var i=0;i<pxEls.length;i++)if(pxEls[i].f===x.target)pxEls[i].on=x.isIntersecting});queue()},{rootMargin:'10% 0px 10% 0px'});
     pxEls.forEach(function(o){pio.observe(o.f)});
   }
-  function lineEnd(){if(!stops||!stopLis.length)return;var last=stopLis[stopLis.length-1];stops.style.setProperty('--le',(stops.offsetHeight-last.offsetTop-36)+'px')}
+  function lineEnd(){if(!stops||!stopLis.length||routeGL())return;var last=stopLis[stopLis.length-1];stops.style.setProperty('--le',(stops.offsetHeight-last.offsetTop-36)+'px')}
   lineEnd();window.addEventListener('load',lineEnd);window.addEventListener('resize',lineEnd,{passive:true});
   var mq=0;
   function queue(){if(!mq)mq=requestAnimationFrame(frame)}
@@ -156,10 +175,11 @@
     var stacked=heroEl.classList.contains('stack'),hh=heroEl.offsetHeight;
     var reads=[];
     for(var i=0;i<pxEls.length;i++){var o=pxEls[i];if(!o.on)continue;var r=o.f.getBoundingClientRect();reads.push([o.img,r.top,r.height])}
-    var sr=stops?stops.getBoundingClientRect():null,dots=[];
+    var sr=(stops&&!routeGL())?stops.getBoundingClientRect():null,dots=[];
     if(sr&&sr.top<vh&&sr.bottom>0){for(var k=0;k<stopLis.length;k++)dots.push(stopLis[k].getBoundingClientRect().top+36)}
     /* writes */
     bar.style.transform='scaleX('+(max>0?Math.min(1,y/max):0)+')';
+    if(bandRow&&!reduce&&y+vh>bandTop-200&&y<bandTop+bandH+200){bandRow.style.transform='translate3d('+(-(y+vh-bandTop)*.32).toFixed(1)+'px,0,0)'}
     if(!reduce&&!stacked&&y<hh){heroCopy.style.transform='translate3d(0,'+(y*.18).toFixed(1)+'px,0)';heroCopy.style.opacity=Math.max(0,1-y/(hh*.75)).toFixed(3)}
     else if(!reduce&&!stacked){heroCopy.style.opacity='0'}
     else if(stacked&&heroCopy.style.opacity){heroCopy.style.transform='';heroCopy.style.opacity=''}
@@ -174,6 +194,8 @@
   window.addEventListener('resize',queue,{passive:true});
   queue();
 
+  window.addEventListener('route:off',function(){lineEnd();measureAway();measureBand();toHash();queue()});
+
   /* fleet tabs highlight */
   var tabs=document.querySelectorAll('.ft');
   if('IntersectionObserver' in window){
@@ -182,13 +204,14 @@
   }
 
   /* experiences image swap */
-  var frame=document.querySelector('.exp-frame'),cap=document.getElementById('expCap');
+  var expFrame=document.querySelector('.exp-frame'),cap=document.getElementById('expCap');
   var items=document.querySelectorAll('.pk li');
   function show(li){
     var k=li.getAttribute('data-k');
-    frame.querySelectorAll('img').forEach(function(im){im.classList.toggle('on',im.getAttribute('data-k')===k)});
+    expFrame.querySelectorAll('img').forEach(function(im){im.classList.toggle('on',im.getAttribute('data-k')===k)});
     items.forEach(function(x){x.classList.toggle('on',x===li)});
     cap.textContent=li.getAttribute('data-cap');
+    if(expFrame.__k!==k){expFrame.__k=k;expFrame.dispatchEvent(new CustomEvent('exp:show',{detail:{k:k}}))}
   }
   items.forEach(function(li){
     li.addEventListener('mouseenter',function(){show(li)});
@@ -236,7 +259,7 @@
       hint.textContent=msg;
     }else hint.textContent='';
     if(h==='more'){est.textContent='On request';estUsd.textContent='longer charters are quoted on WhatsApp'}
-    else{var a=p[h];est.textContent='AED '+fmt(a);estUsd.textContent='about US$'+fmt(Math.round(a/3.6725))+', VAT included'}
+    else{var a=p[h];est.textContent='AED '+fmt(a);estUsd.textContent='(US$'+fmt(Math.floor(a/3.6725))+'), VAT included'}
   }
   function take(){var v=parseInt(fg.value,10);if(v>0&&!(v===lastSet&&requested>v))requested=v;if(v!==lastSet)lastSet=-1}
   form.addEventListener('change',function(e){if(e.target===fg)take();update()});

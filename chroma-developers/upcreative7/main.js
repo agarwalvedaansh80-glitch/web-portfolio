@@ -52,6 +52,7 @@
   var hero = $('#hero'), wall = $('#wall'), cols = $$('.wcol'), colH = [], wallH = 0, heroH = 0;
   var colPlan = [[0, -0.85], [-0.9, -0.1], [-0.25, -1]]; /* start and end as share of the spare height */
   function measureWall() {
+    heroEnd = hero ? Math.max(40, hero.offsetHeight - 80) : 40;
     if (!wall) return;
     wallH = wall.clientHeight; heroH = hero.offsetHeight;
     colH = cols.map(function (c) { return c.scrollHeight; });
@@ -85,14 +86,31 @@
 
   /* ---------- nav, cue, whatsapp ---------- */
   var nav = $('#nav'), cue = $('.cue'), fab = $('#waFab'), lastY = 0, menuOpen = false;
+  var heroEnd = 0;
   function chromeTick(y) {
     nav.classList.toggle('solid', y > 40);
+    /* past the hero the header always carries a solid ink bar, so it never sits on section text */
+    nav.classList.toggle('past', y > heroEnd);
     var down = y > lastY + 2, up = y < lastY - 2;
     if (!menuOpen) { if (down && y > vh * 0.7) nav.classList.add('hide'); else if (up || y < vh * 0.7) nav.classList.remove('hide'); }
     if (cue) cue.classList.toggle('gone', y > 60);
     if (fab) fab.classList.toggle('on', y > vh * 0.8);
     lastY = y;
   }
+
+  /* the WhatsApp button steps aside wherever it could cover text, buttons or form fields */
+  var fabIO = null, fabHits = new Set();
+  function watchFab() {
+    if (!fab || !('IntersectionObserver' in window)) return;
+    if (fabIO) fabIO.disconnect();
+    fabHits.clear(); fab.classList.remove('away');
+    fabIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) fabHits.add(e.target); else fabHits.delete(e.target); });
+      fab.classList.toggle('away', fabHits.size > 0);
+    }, { rootMargin: '-' + Math.max(0, vh - 104) + 'px 0px 0px 0px' });
+    $$('#reel, #services, #contact, .foot').forEach(function (el) { fabIO.observe(el); });
+  }
+  watchFab();
 
   /* ---------- one loop for everything that follows scroll ---------- */
   var prevY = -1;
@@ -108,7 +126,7 @@
   var rT;
   addEventListener('resize', function () {
     clearTimeout(rT);
-    rT = setTimeout(function () { vh = innerHeight; vw = innerWidth; measureWall(); lastWallP = -1; prevY = -1; }, 120);
+    rT = setTimeout(function () { var oh = vh; vh = innerHeight; vw = innerWidth; measureWall(); lastWallP = -1; prevY = -1; if (Math.abs(oh - vh) > 80) watchFab(); }, 120);
   });
   addEventListener('load', function () { measureWall(); lastWallP = -1; prevY = -1; });
   $$('.wcol img').forEach(function (im) { if (!im.complete) im.addEventListener('load', function () { measureWall(); lastWallP = -1; prevY = -1; }, { once: true }); });
@@ -122,7 +140,7 @@
     revealEls.forEach(function (el) { io.observe(el); });
   } else revealEls.forEach(function (el) { el.classList.add('in'); });
   /* stagger siblings a touch */
-  $$('.values, .steps').forEach(function (g) { $$('.rv', g).forEach(function (el, i) { el.style.transitionDelay = (i * 90) + 'ms'; }); });
+  $$('.values, .steps').forEach(function (g) { $$('.rv', g).forEach(function (el, i) { el.style.transitionDelay = (vw < 900 ? 0 : i * 70) + 'ms'; }); });
 
   /* ticker pauses off screen */
   var tk = $('.ticker');
@@ -195,6 +213,8 @@
     } else $$('.cs-fig', csMedia).forEach(function (f) { f.classList.add('in'); });
   }
   $$('.case-btn').forEach(function (b, i) { b.addEventListener('click', function () { showCase(i); openDlg(cs); }); });
+  /* the 3D campaign ring opens cases through this */
+  window.__uc7case = function (id) { var i = order.indexOf(id); if (i < 0) return; showCase(i); if (!cs.open) openDlg(cs); };
   $('#csX').addEventListener('click', function () { closeDlg(cs); });
   $('#csNext').addEventListener('click', function () { showCase(current + 1); });
   cs.addEventListener('close', onClose);
@@ -247,6 +267,10 @@
       dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
       if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
+    window.__uc7cursor = function (l) {
+      if (l && !$('dialog[open]')) { lab.textContent = l; cur.classList.add('lab'); cur.classList.remove('hot'); }
+      else cur.classList.remove('lab');
+    };
     document.addEventListener('pointerover', function (e) {
       var l = e.target.closest('[data-cursor]');
       if (l && !$('dialog[open]')) { lab.textContent = l.dataset.cursor; cur.classList.add('lab'); cur.classList.remove('hot'); }

@@ -10,10 +10,12 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://i.kickstarter.com">
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Martian+Mono:wght@300..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>/* opening page: any tap, click, key or wheel skips it at once, even before the page scripts load */(function(){var d=document.documentElement;d.classList.add("js");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;function s(){if(d.classList.contains("intro")||d.classList.contains("op")){d.classList.add("intro-skip");d.classList.remove("intro");d.classList.remove("op");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("op")},r?200:2100);setTimeout(function(){d.classList.remove("intro")},r?300:3600);})();</script>
+<script>/* opening page: any tap, click, key or wheel skips it at once, even before the page scripts load */(function(){var d=document.documentElement;d.classList.add("js");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)d.classList.add("still");function s(){if(d.classList.contains("intro")||d.classList.contains("op")){d.classList.add("intro-skip");d.classList.remove("intro");d.classList.remove("op");}}["pointerdown","keydown","touchstart","wheel"].forEach(function(e){addEventListener(e,s,{once:true,passive:true});});setTimeout(function(){d.classList.remove("op")},r?200:2100);setTimeout(function(){d.classList.remove("intro")},r?300:3600);})();</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div class="opening" aria-hidden="true">
@@ -27,36 +29,116 @@
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="GlowHint, back to top"><span class="brand-mark" aria-hidden="true"></span>GlowHint</a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#display">Display</a><a href="#connect">Ports</a><a href="#fold">Fold</a><a href="#specs">Specs</a><a href="#pledge">Pledge</a>
+    <a href="#unfold">Unfold</a><a href="#ports">Ports</a><a href="#keys">Keys</a><a href="#fold">Fold</a><a href="#specs">Specs</a><a href="#pledge">Pledge</a>
   </nav>
-  <a class="nav-cta" href="https://www.kickstarter.com/projects/732362830/glowhint-9-in-1-foldable-keyboard-with-4k-touchscreen" target="_blank" rel="noopener" data-ks-short>Back it</a>
+  <div class="nav-r">
+    <a class="nav-cta" href="https://www.kickstarter.com/projects/732362830/glowhint-9-in-1-foldable-keyboard-with-4k-touchscreen" target="_blank" rel="noopener" data-ks-short>Back it</a>
+    <button class="nav-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav"><span class="sr">Open the menu</span><i></i><i></i></button>
+  </div>
 </header>
+<nav class="mnav" id="mnav" aria-label="Menu">
+  <ol class="mnav-list">
+    <li><a href="#unfold"><span class="mono">01</span>Unfold</a></li>
+    <li><a href="#ports"><span class="mono">02</span>Nine ports</a></li>
+    <li><a href="#keys"><span class="mono">03</span>Keyboard</a></li>
+    <li><a href="#fold"><span class="mono">04</span>Lay flat</a></li>
+    <li><a href="#display"><span class="mono">05</span>Display</a></li>
+    <li><a href="#specs"><span class="mono">06</span>Specs</a></li>
+    <li><a href="#box"><span class="mono">07</span>In the box</a></li>
+    <li><a href="#pledge"><span class="mono">08</span>Pledge levels</a></li>
+    <li><a href="#faq"><span class="mono">09</span>Questions</a></li>
+  </ol>
+  <a class="btn btn-glow mnav-cta" href="https://www.kickstarter.com/projects/732362830/glowhint-9-in-1-foldable-keyboard-with-4k-touchscreen" target="_blank" rel="noopener" data-ks-long>Back GlowHint on Kickstarter</a>
+</nav>
 
 <main>
-  <!-- hero -->
-  <section class="hero" id="top">
-    <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
-    <div class="hero-copy wrap">
-      <p class="kicker mono"><span class="live-dot" aria-hidden="true"></span><span data-state-live>Live on Kickstarter</span><span data-state-closed hidden>Funded on Kickstarter</span><span class="sep" aria-hidden="true">/</span>Hong Kong</p>
-      <h1 class="hero-title"><span class="ln"><span>Type.</span></span> <span class="ln"><span>Touch.</span></span> <span class="ln"><span>Unfold.</span></span></h1>
-      <div class="hero-row">
-        <p class="hero-lede">A premium keyboard, a 12.8 inch 4K touchscreen and nine ports, folded into one CNC machined aluminum body just 21 mm thin.</p>
-        <div class="hero-act">
-          <a class="btn btn-glow" href="https://www.kickstarter.com/projects/732362830/glowhint-9-in-1-foldable-keyboard-with-4k-touchscreen" target="_blank" rel="noopener" data-ks-long>Back GlowHint on Kickstarter</a>
-          <a class="btn btn-line" href="#display">See the display</a>
-        </div>
+  <!-- the device in 3D: closed, unfolded, ports, keys, flat -->
+  <section class="xp" id="top" aria-label="GlowHint, from closed to flat">
+    <div class="xp-pin" id="xpPin">
+      <div class="xp-gl" id="xpGl">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <div class="xp-labels" id="xpLabels" aria-hidden="true"></div>
       </div>
+      <figure class="xp-fallback" aria-hidden="true">
+        <svg viewBox="0 -40 600 300">
+          <defs><linearGradient id="fbGlow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fe8ff" stop-opacity=".0"/><stop offset=".5" stop-color="#9fe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fe8ff" stop-opacity=".0"/></linearGradient></defs>
+          <line class="fd-ground" x1="20" y1="214" x2="580" y2="214"/>
+          <rect class="fd-base" x="150" y="198" width="300" height="12" rx="3"/>
+          <g transform="rotate(-110 450 197)"><rect class="fd-lid" x="450" y="186" width="300" height="10" rx="3"/><rect x="470" y="186" width="260" height="2" fill="url(#fbGlow)"/></g>
+          <circle class="fd-hinge" cx="450" cy="197" r="4"/>
+        </svg>
+      </figure>
+      <div class="xp-copy" id="xpCopy">
+        <article class="ch ch-hero on" data-a="-1" data-b=".07">
+          <p class="kicker mono"><span class="live-dot" aria-hidden="true"></span><span data-state-live>Live on Kickstarter</span><span data-state-closed hidden>Funded on Kickstarter</span><span class="sep" aria-hidden="true">/</span>Hong Kong</p>
+          <h1 class="hero-title"><span class="ln"><span>Type.</span></span> <span class="ln"><span>Touch.</span></span> <span class="ln"><span>Unfold.</span></span></h1>
+          <p class="hero-lede">A premium keyboard, a 12.8 inch 4K touchscreen and nine ports, folded into one CNC machined aluminum body just 21 mm thin.</p>
+          <div class="hero-act">
+            <a class="btn btn-glow" href="https://www.kickstarter.com/projects/732362830/glowhint-9-in-1-foldable-keyboard-with-4k-touchscreen" target="_blank" rel="noopener" data-ks-long>Back GlowHint on Kickstarter</a>
+            <a class="btn btn-line" href="#unfold">See it unfold</a>
+          </div>
+          <p class="xp-hint mono" aria-hidden="true"><span class="h-fine">Drag to turn it</span><span class="h-touch">Swipe sideways to turn it</span><i></i>Scroll to unfold</p>
+        </article>
+
+        <article class="ch" id="unfold" data-a=".12" data-b=".38" data-go=".3">
+          <p class="eyebrow mono">01 / Unfold</p>
+          <h2 class="ch-h">Compact when folded. Powerful when unfolded.</h2>
+          <p class="ch-p">Lift the lid and the upgraded 12.8 inch 4K touchscreen wakes up, crisp and vivid, with fluid 60Hz response under all ten fingers.</p>
+          <dl class="ch-figs">
+            <div><dt class="mono">Hinge</dt><dd class="mono" id="xpDeg1">000&deg;</dd></div>
+            <div><dt class="mono">Display</dt><dd class="mono">4K</dd></div>
+            <div><dt class="mono">Touch</dt><dd class="mono">10<small>pt</small></dd></div>
+          </dl>
+        </article>
+
+        <article class="ch" id="ports" data-a=".42" data-b=".665" data-go=".56">
+          <div class="ch-row"><p class="eyebrow mono">02 / 9 in 1</p><p class="ch-count mono" aria-hidden="true"><b id="xpPortN">01</b><i>/ 09</i></p></div>
+          <h2 class="ch-h">Nine ports along one edge.</h2>
+          <p class="ch-p">Two USB-C, four USB-A, HDMI and SD and TF card slots. Connect peripherals, transfer files, expand your display and charge compatible devices, without extra adapters.</p>
+          <ol class="xp-rail" id="xpRail" aria-label="The nine ports">
+            <li>USB-C</li><li>USB-C</li><li>USB-A</li><li>USB-A</li><li>USB-A</li><li>USB-A</li><li>HDMI</li><li>SD</li><li>TF</li>
+          </ol>
+        </article>
+
+        <article class="ch" id="keys" data-a=".70" data-b=".885" data-go=".8">
+          <p class="eyebrow mono">03 / The keyboard</p>
+          <h2 class="ch-h">1.5 mm of crisp, quiet travel.</h2>
+          <p class="ch-p">A shorter key travel for quicker actuation, and key spacing widened by 3.12 mm so your fingers move naturally.</p>
+          <div class="ch-meter" aria-hidden="true"><span class="mono">Key travel</span><b class="mono" id="xpMm">0.0 mm</b><i><u id="xpMmBar"></u></i></div>
+          <div class="ch-modes">
+            <p class="mono">Three backlight modes. Tap a shortcut.</p>
+            <div class="combos">
+              <button class="combo on" type="button" data-mode="0" aria-pressed="true"><kbd>FN</kbd><span>+</span><kbd>Q</kbd></button>
+              <button class="combo" type="button" data-mode="1" aria-pressed="false"><kbd>FN</kbd><span>+</span><kbd>W</kbd></button>
+              <button class="combo" type="button" data-mode="2" aria-pressed="false"><kbd>FN</kbd><span>+</span><kbd>E</kbd></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="ch" id="fold" data-a=".905" data-b="9" data-go=".975">
+          <p class="eyebrow mono">04 / Lay flat</p>
+          <h2 class="ch-h">21 mm thin. 180&deg; open.</h2>
+          <p class="ch-p">Fold it and slip it into a backpack or laptop sleeve like a slim notebook. Open it all the way and the whole workstation is there, from travel mode to work mode in seconds.</p>
+          <dl class="ch-figs">
+            <div><dt class="mono">Hinge</dt><dd class="mono" id="xpDeg2">110&deg;</dd></div>
+            <div><dt class="mono">Folded</dt><dd class="mono">21<small>mm</small></dd></div>
+            <div><dt class="mono">Footprint</dt><dd class="mono">36&times;14<small>cm</small></dd></div>
+          </dl>
+        </article>
+      </div>
+      <div class="xp-bar" aria-hidden="true"><b id="xpBar"></b></div>
     </div>
-    <figure class="hero-shot wrap" id="heroShot">
-      <div class="frame frame-hero"><img src="https://i.kickstarter.com/assets/056/220/305/e0e6cbee921fa2b7b6ed5d5c1ffdfb38_original.jpg?anim=false&amp;fit=cover&amp;gravity=auto&amp;height=576&amp;origin=ugc&amp;q=92&amp;v=1797473637&amp;width=1024&amp;sig=QtgokTPtyHkmZEgur6uWx3qU%2FZdF8jvu3LeCn0USCC4%3D" width="1024" height="576" alt="GlowHint, the foldable keyboard with a 4K touchscreen" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"></div>
-    </figure>
-    <div class="tally wrap mono" id="tally">
+  </section>
+
+  <!-- campaign figures -->
+  <section class="tally-wrap wrap" aria-label="Campaign figures">
+    <div class="tally mono" id="tally">
       <div><b data-count="138922" data-prefix="US$">US$138,922</b><span>pledged</span></div>
       <div><b data-count="330">330</b><span>backers</span></div>
       <div><b>92&times;</b><span>the goal</span></div>
       <div class="tally-clock"><b id="clock">24 Dec</b><span id="clockLabel">campaign closes</span></div>
     </div>
-    <p class="tally-note wrap mono">Figures from the Kickstarter campaign page, 21 December 2026.</p>
+    <p class="tally-note mono">Figures from the Kickstarter campaign page, 21 December 2026.</p>
   </section>
 
   <!-- statement -->
@@ -65,174 +147,76 @@
     <p class="say-text" data-say>GlowHint brings typing, touch and connectivity together in one ultra slim device. Open it on a café table, a hotel desk or a tray table and the whole workspace is already there.</p>
   </section>
 
-  <!-- meet -->
-  <section class="meet wrap" id="meet">
-    <figure class="meet-shot reveal">
-      <div class="frame"><img src="https://i.kickstarter.com/assets/056/140/322/ee2ada2d0e1e9fe859d779ab721a9a33_original.jpeg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1796780506&amp;width=680&amp;sig=bnAshqK3yF2Mf9m5tHAagveDqibB5E0xVHACM%2F1YiBM%3D" width="680" height="383" alt="GlowHint keyboard with its built in touchscreen" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+  <!-- display, real photo -->
+  <section class="real wrap" id="display">
+    <figure class="real-shot reveal">
+      <div class="frame"><img src="https://i.kickstarter.com/assets/055/991/925/d0079cf83d392408ee79a04d341b9103_original.jpeg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795488205&amp;width=680&amp;sig=P42%2FlCgfLbFrYhDZx36w%2F4AYixIner38lUTmVBjqA8s%3D" width="680" height="383" alt="GlowHint seen from above on a grey suede desk mat, keyboard and touchscreen side by side" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
     </figure>
-    <div class="meet-copy">
-      <p class="eyebrow mono reveal">01 / Meet GlowHint</p>
-      <h2 class="h2 reveal">Built with the precision of a high end laptop.</h2>
-      <p class="body reveal">An anodized, CNC machined aluminum body. A keyboard engineered from user feedback. A touchscreen that answers every tap. Compact when folded, powerful when unfolded.</p>
-      <dl class="figs reveal">
-        <div><dt class="mono">Display</dt><dd>12.8<small>in</small></dd></div>
-        <div><dt class="mono">Touch</dt><dd>10<small>pt</small></dd></div>
-        <div><dt class="mono">Folded</dt><dd>21<small>mm</small></dd></div>
-        <div><dt class="mono">Hinge</dt><dd>180<small>&deg;</small></dd></div>
-      </dl>
+    <div class="real-copy">
+      <p class="eyebrow mono reveal">05 / The display</p>
+      <h2 class="h2 reveal">4K you can reach out and touch.</h2>
+      <p class="body reveal">Built with the precision of a high end laptop. Playing back video, managing an editing timeline or reviewing documents, every detail on the 12.8 inch panel appears crisp and vivid.</p>
+      <div class="dlist reveal">
+        <div><p class="dnum mono">12.8<span>in</span></p><div><h3>Sharp in every detail.</h3><p>An upgraded 4K panel for timelines, documents and reference material.</p></div></div>
+        <div><p class="dnum mono">60<span>Hz</span></p><div><h3>Fluid under your finger.</h3><p>Every tap, swipe and drag feels smooth and intuitive.</p></div></div>
+        <div><p class="dnum mono">10<span>pt</span></p><div><h3>Less reaching for the mouse.</h3><p>Select text, drag windows and control media, reflected on the connected device.</p></div></div>
+      </div>
     </div>
   </section>
 
-  <!-- display -->
-  <section class="display" id="display">
-    <div class="wrap display-head">
-      <p class="eyebrow mono reveal">02 / The display</p>
-      <h2 class="h1 reveal">4K you can<br>reach out and touch.</h2>
+  <!-- ports, real photo -->
+  <section class="edge wrap" id="edge">
+    <div class="edge-copy">
+      <p class="eyebrow mono reveal">06 / Every port</p>
+      <h2 class="h2 reveal">Connect more. Do more.</h2>
+      <ul class="edge-list reveal">
+        <li><b class="mono">2 &times; USB-C</b><div><h3>Your second screen, ready in seconds.</h3><p>Connect a compatible iPad, Mac, Windows or Linux device and you are ready to go. No drivers, no software, no complicated installs.</p></div></li>
+        <li><b class="mono">4 &times; USB-A</b><div><h3>For what you already own.</h3><p>External drives, keyboards and other peripherals stay within easy reach, and compatible devices can charge while you work.</p></div></li>
+        <li><b class="mono">1 &times; HDMI</b><div><h3>Expand your display.</h3><p>Bring an additional display into the setup without another adapter on the desk.</p></div></li>
+        <li><b class="mono">SD and TF</b><div><h3>Cards go straight in.</h3><p>Move photos, footage and files from memory cards without hunting for a reader.</p></div></li>
+      </ul>
     </div>
-    <figure class="display-shot wrap reveal">
-      <div class="frame frame-wide"><img src="https://i.kickstarter.com/assets/055/991/925/d0079cf83d392408ee79a04d341b9103_original.jpeg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795488205&amp;width=680&amp;sig=P42%2FlCgfLbFrYhDZx36w%2F4AYixIner38lUTmVBjqA8s%3D" width="680" height="383" alt="The 12.8 inch 4K touchscreen of GlowHint" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+    <figure class="edge-shot reveal">
+      <div class="frame"><img src="https://i.kickstarter.com/assets/055/993/684/69b4694152e712db2c22185b31fb3e1a_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795502186&amp;width=680&amp;sig=Lf2rvK%2FzT0KxbdQMRY1%2B8CUfrhhDPurWF0Y4Cj65h8o%3D" width="680" height="383" alt="Close up of the GlowHint port edge with USB-A ports and an SD card in its slot" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
     </figure>
-    <div class="wrap display-grid">
-      <div class="dcol reveal">
-        <p class="dnum mono">12.8<span>in</span></p>
-        <h3>Sharp in every detail.</h3>
-        <p>Editing timelines, documents and reference material all look crisp and vivid on the upgraded 4K panel.</p>
-      </div>
-      <div class="dcol reveal">
-        <p class="dnum mono">60<span>Hz</span></p>
-        <h3>Fluid under your finger.</h3>
-        <p>Every tap, swipe and drag feels smooth, so moving through apps and content directly on the screen comes naturally.</p>
-      </div>
-      <div class="dcol reveal">
-        <p class="dnum mono">10<span>pt</span></p>
-        <h3>Less reaching for the mouse.</h3>
-        <p>Select text, drag windows, navigate apps and control media with simple touches, reflected on the connected device.</p>
-      </div>
-    </div>
   </section>
 
-  <!-- nine ports, pinned -->
-  <section class="stage" id="connect" aria-label="Nine ports">
-    <div class="stage-pin">
-      <div class="stage-in wrap">
-        <div class="stage-top">
-          <p class="eyebrow mono">03 / 9 in 1</p>
-          <p class="stage-count mono" aria-hidden="true"><b id="portN">01</b><i>/ 09</i></p>
-        </div>
-        <div class="stage-grid">
-          <div class="stage-text" id="stageText">
-            <article class="st on" data-st="0">
-              <p class="st-k mono">Ports 01 to 02 / USB-C</p>
-              <h2>Your second screen, ready in seconds.</h2>
-              <p>Connect a compatible iPad, Mac, Windows or Linux device over USB-C and you are ready to go. No drivers, no software, no complicated installs.</p>
-            </article>
-            <article class="st" data-st="1">
-              <p class="st-k mono">Ports 03 to 06 / USB-A</p>
-              <h2>Four for what you already own.</h2>
-              <p>External drives, keyboards and other peripherals stay plugged in along one edge, and compatible devices can charge while you work.</p>
-            </article>
-            <article class="st" data-st="2">
-              <p class="st-k mono">Port 07 / HDMI</p>
-              <h2>Expand your display.</h2>
-              <p>A full HDMI port joins the edge, so more of your setup connects straight to GlowHint without another adapter on the desk.</p>
-            </article>
-            <article class="st" data-st="3">
-              <p class="st-k mono">Ports 08 to 09 / SD and TF</p>
-              <h2>Cards go straight in.</h2>
-              <p>SD and TF slots move photos, footage and files without hunting for a reader. Connect more, do more, keep everything within reach.</p>
-            </article>
-          </div>
-          <figure class="stage-shot">
-            <div class="frame frame-stage"><img src="https://i.kickstarter.com/assets/055/993/684/69b4694152e712db2c22185b31fb3e1a_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795502186&amp;width=680&amp;sig=Lf2rvK%2FzT0KxbdQMRY1%2B8CUfrhhDPurWF0Y4Cj65h8o%3D" width="680" height="383" alt="The ports along the edge of GlowHint" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
-          </figure>
-        </div>
-        <ol class="rail" id="rail" aria-label="The nine ports">
-          <li data-p="0"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="6" y="6" width="28" height="8" rx="4"/><line x1="12" y1="10" x2="28" y2="10"/></svg><span class="mono">USB-C</span></li>
-          <li data-p="1"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="6" y="6" width="28" height="8" rx="4"/><line x1="12" y1="10" x2="28" y2="10"/></svg><span class="mono">USB-C</span></li>
-          <li data-p="2"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="5" y="5" width="30" height="10" rx="1"/><rect x="9" y="8" width="22" height="3"/></svg><span class="mono">USB-A</span></li>
-          <li data-p="3"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="5" y="5" width="30" height="10" rx="1"/><rect x="9" y="8" width="22" height="3"/></svg><span class="mono">USB-A</span></li>
-          <li data-p="4"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="5" y="5" width="30" height="10" rx="1"/><rect x="9" y="8" width="22" height="3"/></svg><span class="mono">USB-A</span></li>
-          <li data-p="5"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="5" y="5" width="30" height="10" rx="1"/><rect x="9" y="8" width="22" height="3"/></svg><span class="mono">USB-A</span></li>
-          <li data-p="6"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M4 6h32v5l-4 3H8l-4-3z"/></svg><span class="mono">HDMI</span></li>
-          <li data-p="7"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="3" y="8" width="34" height="4" rx="1"/></svg><span class="mono">SD</span></li>
-          <li data-p="8"><svg viewBox="0 0 40 20" aria-hidden="true"><rect x="9" y="8" width="22" height="4" rx="1"/></svg><span class="mono">TF</span></li>
-        </ol>
-        <div class="stage-bar" aria-hidden="true"><b id="stageBar"></b></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- typing -->
+  <!-- keyboard -->
   <section class="typing wrap" id="typing">
     <div class="typing-head">
-      <p class="eyebrow mono reveal">04 / The keyboard</p>
-      <h2 class="h1 reveal">Small changes.<br>A big difference.</h2>
-      <p class="body reveal">Drawing on extensive user feedback and ergonomic testing, GlowHint redesigned the keyboard structure for typing that is faster, quieter and more accurate.</p>
+      <p class="eyebrow mono reveal">07 / Engineered for typing</p>
+      <h2 class="h2 reveal">Small changes. A big difference.</h2>
+      <p class="body reveal">Drawing on extensive user feedback and ergonomic testing, GlowHint redesigned the keyboard structure for typing that is faster, more comfortable and more accurate.</p>
     </div>
     <div class="typing-grid">
-      <article class="tcard reveal">
-        <div class="frame"><img src="https://i.kickstarter.com/assets/055/992/625/423651785f0a0cafdb54d2f0c29d8a62_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795491868&amp;width=680&amp;sig=l4tjqDkm8lSjOLQNGRQufA9arIeAL2dEualLykeXj4E%3D" width="680" height="383" alt="The GlowHint key mechanism and its key travel" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+      <article class="tcard tcard-travel reveal">
+        <svg class="travel-svg" viewBox="0 0 320 150" aria-hidden="true">
+          <line class="tv-floor" x1="20" y1="122" x2="300" y2="122"/>
+          <rect class="tv-deck" x="20" y="96" width="60" height="26"/><rect class="tv-deck" x="240" y="96" width="60" height="26"/>
+          <g class="tv-cap"><rect x="96" y="70" width="128" height="22" rx="7"/><line x1="160" y1="92" x2="160" y2="112"/></g>
+          <g class="tv-dim"><line x1="250" y1="70" x2="250" y2="85"/><line x1="242" y1="70" x2="258" y2="70"/><line x1="242" y1="85" x2="258" y2="85"/><text x="264" y="82">1.5 mm</text></g>
+        </svg>
         <p class="tnum mono">1.5<span>mm</span></p>
         <h3>Key travel, tuned for response.</h3>
-        <p>Quicker actuation and a crisp, quiet rebound on every keystroke, through long coding sessions and extended writing.</p>
+        <p>Quicker actuation and a crisp, responsive rebound on every keystroke. Satisfying yet quiet, through long coding sessions and extended writing.</p>
       </article>
-      <article class="tcard reveal">
-        <div class="frame"><img src="https://i.kickstarter.com/assets/055/992/628/8e34668037a59e9dea4919eabe54b733_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795491886&amp;width=680&amp;sig=JneQtJHNZ%2BscCgh%2BOTuNFmKsl%2FW5bd9f8oKUwp7MurE%3D" width="680" height="383" alt="The wider key spacing on the GlowHint keyboard" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+      <article class="tcard tcard-space reveal">
+        <div class="frame"><img src="https://i.kickstarter.com/assets/055/992/625/423651785f0a0cafdb54d2f0c29d8a62_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795491868&amp;width=680&amp;sig=l4tjqDkm8lSjOLQNGRQufA9arIeAL2dEualLykeXj4E%3D" width="680" height="383" alt="Wireframe of the full GlowHint key layout" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
         <p class="tnum mono">+3.12<span>mm</span></p>
         <h3>Wider key spacing.</h3>
-        <p>More room for your fingers to move naturally, fewer accidental presses and better typing accuracy.</p>
+        <p>Portable keyboards often feel cramped. More room for your fingers means fewer accidental presses and better accuracy.</p>
       </article>
-    </div>
-    <div class="glow-modes reveal">
-      <div class="gm-copy">
-        <p class="eyebrow mono">Backlight</p>
-        <h3>Three dynamic lighting modes.</h3>
-        <p>Set the mood for every session and switch effects with a single shortcut.</p>
-      </div>
-      <div class="gm-keys" role="list">
-        <div class="combo" role="listitem"><kbd>FN</kbd><span>+</span><kbd>Q</kbd></div>
-        <div class="combo" role="listitem"><kbd>FN</kbd><span>+</span><kbd>W</kbd></div>
-        <div class="combo" role="listitem"><kbd>FN</kbd><span>+</span><kbd>E</kbd></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- fold, scroll driven profile drawing -->
-  <section class="fold" id="fold">
-    <div class="fold-pin">
-      <div class="fold-in wrap">
-        <div class="fold-copy">
-          <p class="eyebrow mono">05 / The fold</p>
-          <h2 class="h1">21 mm thin.<br>180&deg; open.</h2>
-          <p class="body">Fold it, pack it and slip it into a backpack or laptop sleeve like a slim notebook. Unfold it and the whole workstation is there, from travel mode to work mode in seconds.</p>
-        </div>
-        <div class="fold-draw" aria-hidden="true">
-          <svg viewBox="0 -50 600 330" id="foldSvg">
-            <defs>
-              <linearGradient id="lidGlow" x1="0" x2="1"><stop offset="0" stop-color="#9fe8ff" stop-opacity=".0"/><stop offset=".5" stop-color="#9fe8ff" stop-opacity=".9"/><stop offset="1" stop-color="#9fe8ff" stop-opacity=".0"/></linearGradient>
-            </defs>
-            <line class="fd-ground" x1="20" y1="214" x2="580" y2="214"/>
-            <g class="fd-dimv" id="dimV"><line x1="284" y1="186" x2="284" y2="210"/><line x1="278" y1="186" x2="290" y2="186"/><line x1="278" y1="210" x2="290" y2="210"/><text x="270" y="203" text-anchor="end">21 mm</text></g>
-            <rect class="fd-base" x="300" y="198" width="240" height="12" rx="3"/>
-            <g id="lid" class="fd-lid-g"><rect class="fd-lid" x="300" y="186" width="240" height="10" rx="3"/><rect class="fd-screen" x="318" y="193" width="204" height="2" fill="url(#lidGlow)"/></g>
-            <circle class="fd-hinge" cx="300" cy="197" r="4"/>
-            <path class="fd-arc" id="arc" d=""/>
-            <g class="fd-dimh" id="dimH"><line x1="60" y1="240" x2="540" y2="240"/><line x1="60" y1="234" x2="60" y2="246"/><line x1="540" y1="234" x2="540" y2="246"/><text x="300" y="266" text-anchor="middle">36 &times; 14 cm open</text></g>
-          </svg>
-          <div class="fold-read mono"><span>Hinge</span><b id="deg">000&deg;</b></div>
-        </div>
-      </div>
     </div>
   </section>
 
   <!-- ways to work -->
   <section class="ways wrap" id="ways">
     <div class="ways-head">
-      <p class="eyebrow mono reveal">06 / One device</p>
-      <h2 class="h1 reveal">Endless ways to work and create.</h2>
+      <p class="eyebrow mono reveal">08 / One device</p>
+      <h2 class="h2 reveal">Endless ways to work and create.</h2>
     </div>
     <figure class="ways-shot reveal">
-      <div class="frame frame-wide"><img src="https://i.kickstarter.com/assets/055/993/619/f4343439275f047c8eae5fb72bc519c4_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795501506&amp;width=680&amp;sig=QkqyI5xZZqnddGxvN5pS0S3z5eh51tTVsEgUiTez2B0%3D" width="680" height="383" alt="GlowHint as a touch interface for a connected device" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+      <div class="frame"><img src="https://i.kickstarter.com/assets/055/993/619/f4343439275f047c8eae5fb72bc519c4_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795501506&amp;width=680&amp;sig=QkqyI5xZZqnddGxvN5pS0S3z5eh51tTVsEgUiTez2B0%3D" width="680" height="383" alt="A hand touching the GlowHint screen on a desk below a large monitor" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
     </figure>
     <ol class="ways-list">
       <li class="reveal"><span class="mono">A</span><h3>The extended canvas</h3><p>Expand your workspace with a stunning 4K display. Keep timelines, creative tools and reference material within easy reach.</p></li>
@@ -245,7 +229,7 @@
   <!-- play and sound -->
   <section class="play wrap" id="play">
     <div class="play-l reveal">
-      <p class="eyebrow mono">07 / Sound and play</p>
+      <p class="eyebrow mono">09 / Sound and play</p>
       <h2 class="h2">Bigger display.<br>More immersive gaming.</h2>
       <p class="body">Connect compatible handheld consoles such as Steam Deck and Nintendo Switch and play on the vibrant 12.8 inch 4K screen, with sound from the built in speakers.</p>
     </div>
@@ -255,24 +239,26 @@
     </div>
   </section>
 
-  <!-- craft gallery -->
-  <section class="craft" id="craft">
-    <div class="wrap craft-head">
-      <p class="eyebrow mono reveal">08 / Craft</p>
+  <!-- craft and factory -->
+  <section class="craft wrap" id="craft">
+    <div class="craft-copy">
+      <p class="eyebrow mono reveal">10 / Craft</p>
       <h2 class="h2 reveal">Tools you use every day should inspire the way you work.</h2>
       <p class="body reveal">GlowHint designs premium desktop peripherals that pair thoughtful engineering with refined craftsmanship. Not features for the sake of specifications, but products that feel better and fit naturally into modern life.</p>
+      <ul class="craft-facts reveal">
+        <li><b class="mono">Factory</b><span>Panel and keyboard assembly lines already running.</span></li>
+        <li><b class="mono">Every batch</b><span>Tested for screen uniformity, hinge feel, port function and audio output before shipment.</span></li>
+      </ul>
     </div>
-    <div class="wrap craft-grid">
-      <figure class="cg cg-a reveal"><div class="frame"><img src="https://i.kickstarter.com/assets/055/877/622/4831744472ef69e070bad4cb5fb9062c_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1794532905&amp;width=680&amp;sig=OkTT9HXA2ApCMhEt2%2BRqT25TgyLY0834J44Nkrqbl9k%3D" width="680" height="383" alt="GlowHint in CNC machined aluminum" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div></figure>
-      <figure class="cg cg-b reveal"><div class="frame"><img src="https://i.kickstarter.com/assets/055/877/625/86466c83777db96e33a5b722241fb638_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1794532916&amp;width=680&amp;sig=crZZxgs8QcaTK39M%2Bj6qxk6uOU8IH2h3Tc4d3P6Q3yk%3D" width="680" height="383" alt="GlowHint, keyboard and touchscreen in one body" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div></figure>
-      <figure class="cg cg-c reveal"><div class="frame"><img src="https://i.kickstarter.com/assets/056/005/053/b3de51afd766403685b0b2d85c320802_original.jpeg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795571729&amp;width=680&amp;sig=BQW%2BS1cWEldGtExbyhiS%2FtCO73O2fnQJWI6Zgt9N0t8%3D" width="680" height="383" alt="GlowHint, the portable workstation" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div></figure>
-    </div>
+    <figure class="craft-shot reveal">
+      <div class="frame"><img src="https://i.kickstarter.com/assets/056/005/053/b3de51afd766403685b0b2d85c320802_original.jpeg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795571729&amp;width=680&amp;sig=BQW%2BS1cWEldGtExbyhiS%2FtCO73O2fnQJWI6Zgt9N0t8%3D" width="680" height="383" alt="Factory workers assembling GlowHint keyboards on the production line" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+    </figure>
   </section>
 
   <!-- compatibility -->
   <section class="compat wrap" id="compat">
     <div class="compat-l">
-      <p class="eyebrow mono reveal">09 / Compatibility</p>
+      <p class="eyebrow mono reveal">11 / Compatibility</p>
       <h2 class="h2 reveal">Your devices.<br>Your workflow.</h2>
       <p class="body reveal">True plug and play across the major platforms. Desktops, laptops, MacBooks, Mac minis and mini PCs all connect without extra software.</p>
     </div>
@@ -290,7 +276,7 @@
   <!-- specs -->
   <section class="specs wrap" id="specs">
     <div class="specs-head">
-      <p class="eyebrow mono reveal">10 / Specifications</p>
+      <p class="eyebrow mono reveal">12 / Specifications</p>
       <h2 class="h2 reveal">Everything, in one line each.</h2>
     </div>
     <table class="spec reveal">
@@ -315,24 +301,51 @@
 
   <!-- in the box -->
   <section class="box wrap" id="box">
-    <figure class="box-shot reveal">
-      <div class="frame"><img src="https://i.kickstarter.com/assets/055/994/592/ee91a7ba6f60b510d616d2f0a3528467_original.JPG?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1795508763&amp;width=680&amp;sig=ML1Cj7IsxbXQFDvZ4ekZJLz0p3mHfZcp6YxHlp7N7N0%3D" width="680" height="383" alt="What comes in the GlowHint box" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
-    </figure>
-    <div class="box-copy">
-      <p class="eyebrow mono reveal">11 / In the box</p>
+    <div class="box-head">
+      <p class="eyebrow mono reveal">13 / In the box</p>
       <h2 class="h2 reveal">Open it and start.</h2>
-      <ul class="box-list reveal">
-        <li><b class="mono">&times;1</b><span>GlowHint keyboard with 12.8 inch 4K touchscreen</span></li>
-        <li><b class="mono">&times;2</b><span>Type-C cable</span></li>
-        <li><b class="mono">&times;1</b><span>Ultra thin keyboard protector, unlocked for every backer at US$100,000</span></li>
-      </ul>
     </div>
+    <ol class="box-items">
+      <li class="bx reveal">
+        <svg class="bx-art" viewBox="0 0 360 150" aria-hidden="true">
+          <rect class="bx-o" x="10" y="10" width="340" height="130" rx="9"/>
+          <rect class="bx-i" x="28" y="34" width="304" height="92" rx="4"/>
+          <path class="bx-k" d="M40 52H320M40 70H320M40 88H320M40 106H320"/>
+          <path class="bx-k" d="M70 52V70M100 52V70M130 52V70M160 52V70M190 52V70M220 52V70M250 52V70M280 52V70M85 70V88M115 70V88M145 70V88M175 70V88M205 70V88M235 70V88M265 70V88M295 70V88M95 88V106M125 88V106M155 88V106M185 88V106M215 88V106M245 88V106M275 88V106M120 106V126M240 106V126"/>
+          <line class="bx-g" x1="40" y1="22" x2="320" y2="22"/>
+        </svg>
+        <p class="bx-q mono">&times;1</p>
+        <h3>GlowHint keyboard</h3>
+        <p>With the 12.8 inch 4K touchscreen, in its CNC machined aluminum body.</p>
+      </li>
+      <li class="bx reveal">
+        <svg class="bx-art" viewBox="0 0 360 150" aria-hidden="true">
+          <path class="bx-o" d="M40 40h40M40 110h40"/>
+          <rect class="bx-i" x="20" y="31" width="28" height="18" rx="5"/><rect class="bx-i" x="20" y="101" width="28" height="18" rx="5"/>
+          <path class="bx-c" d="M80 40C160 40 150 92 210 92S300 40 330 70S260 150 190 118S120 110 80 110"/>
+          <line class="bx-g" x1="8" y1="40" x2="20" y2="40"/><line class="bx-g" x1="8" y1="110" x2="20" y2="110"/>
+        </svg>
+        <p class="bx-q mono">&times;2</p>
+        <h3>Type-C cable</h3>
+        <p>To connect your laptop, tablet or mini PC over USB-C, plug and play.</p>
+      </li>
+      <li class="bx reveal">
+        <svg class="bx-art" viewBox="0 0 360 150" aria-hidden="true">
+          <rect class="bx-o bx-dash" x="28" y="30" width="304" height="92" rx="6"/>
+          <path class="bx-k" d="M52 54H308M52 76H308M52 98H308"/>
+          <path class="bx-g" d="M28 30l24 24M332 30l-24 24M28 122l24-24M332 122l-24-24"/>
+        </svg>
+        <p class="bx-q mono">&times;1</p>
+        <h3>Ultra thin keyboard protector</h3>
+        <p>Free for every backer, unlocked at the US$100,000 stretch goal.</p>
+      </li>
+    </ol>
   </section>
 
   <!-- stretch goals -->
   <section class="goals wrap" id="goals">
     <div class="goals-head">
-      <p class="eyebrow mono reveal">12 / Stretch goals</p>
+      <p class="eyebrow mono reveal">14 / Stretch goals</p>
       <h2 class="h2 reveal">Every milestone goes back into GlowHint.</h2>
     </div>
     <div class="goal-track reveal" id="goalTrack" style="--p:.1">
@@ -349,7 +362,7 @@
   <!-- pledge levels -->
   <section class="pledge" id="pledge">
     <div class="wrap pledge-head">
-      <p class="eyebrow mono reveal">13 / Pledge levels</p>
+      <p class="eyebrow mono reveal">15 / Pledge levels</p>
       <h2 class="h1 reveal" data-pledge-title>Back it before retail.</h2>
       <p class="body reveal" data-pledge-sub>Expected retail is US$789. Kickstarter pledges start at about US$389, with worldwide shipping from April 2027.</p>
     </div>
@@ -421,7 +434,7 @@
   <!-- faq -->
   <section class="faq wrap" id="faq">
     <div class="faq-head">
-      <p class="eyebrow mono reveal">14 / Questions</p>
+      <p class="eyebrow mono reveal">16 / Questions</p>
       <h2 class="h2 reveal">Asked and answered.</h2>
     </div>
     <div class="faq-list reveal">
