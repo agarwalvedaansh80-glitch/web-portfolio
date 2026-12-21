@@ -456,7 +456,7 @@ export function blobTexture(round = true) {
 export function materials(lite) {
   const brush = brushTexture();
   const ti = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#c6bfb5'), metalness: 1, roughness: 0.36, roughnessMap: brush,
+    color: new THREE.Color('#d1d1d0'), metalness: 1, roughness: 0.36, roughnessMap: brush,
     anisotropy: lite ? 0 : 0.55, anisotropyRotation: 0, vertexColors: true, envMapIntensity: 1,
   });
   const tiPlain = ti.clone(); tiPlain.vertexColors = false; tiPlain.roughness = 0.3;

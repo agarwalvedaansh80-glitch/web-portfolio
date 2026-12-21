@@ -105,6 +105,7 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
   const presentQ = (spin, yaw) => qe(0, yaw, 0).multiply(qe(0, 0, -0.62)).multiply(qe(0.22, 0, 0)).multiply(qe(0, spin, 0));
 
   const tmpQ = new Q(), tmpV = new V3(), tmpV2 = new V3();
+  const DEEP = new V3(), DEEP_D = 90, DEEP_OFF = new V3(14, -4, 0), EXIT = new V3(6, 46, 6);
   let fanYaw = 0, drag = 0, dragV = 0, turn = 0, turnV = 0, spinT = 0, lastP = 0, holding = false;
 
   // stage areas: the free part of the screen beside or above the copy, per phase
@@ -170,6 +171,8 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
     fanShadow.material.opacity = 0.5 * (1 - ease(kRail * 2.2));
     fanShadow.visible = kRail < 0.5;
 
+    // where an incoming piece starts (straight back from the camera, off to the side of the shown one) and where a shown one leaves to
+    DEEP.set(0, -Math.sin(frame.el), -Math.cos(frame.el)).multiplyScalar(DEEP_D).add(DEEP_OFF);
     const fanRot = qe(0, fanYaw + drag, 0);
     pieces.forEach((p, i) => {
       // fan pose in the world
@@ -185,24 +188,24 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
       const side = rl.pos.x < -0.1 ? 1 : rl.pos.x > 0.1 ? -1 : (i % 2 ? 1 : -1);
       const mid = qe(0, 0, side * Math.PI / 2);
       const q = k < 0.5 ? fq.clone().slerp(mid, k * 2) : mid.clone().slerp(rl.q, k * 2 - 1);
-      // lifted off the rail to be shown
-      let w = 0, u = f - i;
+      // shown one by one: the first lifts off the rail, each next one comes forward from deep behind
+      // while the one before rises out of frame, so a whole piece is always in view
+      let w = 0, out = 0, u = f - i;
       if (P > 2.0) {
-        if (i === 0) w = easeIO((P - 2.15) / 0.55);
-        else w = easeIO(u / 0.3);
-        if (i < N - 1) w *= 1 - easeIO((u - 0.72) / 0.28);
+        w = i === 0 ? easeIO((P - 2.15) / 0.55) : easeIO((u + 0.22) / 0.4);
+        if (i < N - 1) out = easeIO((u - 0.82) / 0.3);
       }
-      if (w > 0.001) {
-        const hold = cl((u - 0.05) / 0.9);
-        const spin = lerp(-0.8, 0.8, hold);
-        const pq = presentQ(spin + turn, 0);
+      if (w > 0.001 && out < 0.999) {
+        const hold = cl((u + 0.22) / 1.34);
+        const pq = presentQ(lerp(-0.85, 0.85, hold) + turn + (i === 0 ? 0 : (1 - w) * 0.9) + out * 0.5, 0);
         const pp = C.clone().sub(new V3(0, p.userData.mid, 0).applyQuaternion(pq));
-        pos.lerp(pp, w);
-        q.slerp(pq, w);
+        if (i === 0) { pos.lerp(pp, w); q.slerp(pq, w); }
+        else { pos.copy(pp).addScaledVector(DEEP, 1 - w); q.copy(pq); }
+        if (out > 0) pos.addScaledVector(EXIT, out);
       }
       p.position.copy(pos); p.quaternion.copy(q);
       // pieces that are far out of frame are not drawn
-      p.visible = !(kUp > 0.98 && w < 0.001);
+      p.visible = !(kUp > 0.98 && (w < 0.001 || out > 0.999));
     });
 
     const vx = 0, vy = canvasH - (pin.top + pin.height);
@@ -248,8 +251,9 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
     x.font = mono(54); x.textAlign = 'left';
     x.fillText('g', 418, 124);
     x.shadowBlur = 8; x.font = '500 22px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(220,240,255,0.7)';
-    x.fillText('TARE', 24, 50);
-    x.beginPath(); x.arc(36, 112, 7, 0, Math.PI * 2); x.fillStyle = loaded ? '#9ff0c4' : 'rgba(220,240,255,0.35)'; x.fill();
+    x.fillText('TARE', 46, 44);
+    // status light up beside the label, well clear of the figures so it never reads as a decimal point
+    x.beginPath(); x.arc(30, 36, 7, 0, Math.PI * 2); x.fillStyle = loaded ? '#9ff0c4' : 'rgba(220,240,255,0.35)'; x.fill();
     rdT.needsUpdate = true;
   }
   readout(false);

@@ -366,6 +366,27 @@ function glassMaterial(opts = {}) {
   });
 }
 
+/* ---------- dark graphite: the broad faces keep only a soft sheen ----------
+   Lamps and the room reflect off the wide flat lid and deck at a glancing angle and lift the dark finish to grey.
+   Damping the reflection on faces that point straight up or down keeps the body graphite and the keys black,
+   while the chamfers and the thin side walls still catch crisp highlights. */
+function tameFlat(sh, spec, env) {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vObjN;')
+    .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvObjN = objectNormal;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vObjN;')
+    .replace('#include <aomap_fragment>', `float ghFlat = smoothstep(0.95, 0.995, abs(normalize(vObjN).y));
+      reflectedLight.directSpecular *= mix(1.0, ${spec.toFixed(3)}, ghFlat);
+      reflectedLight.indirectSpecular *= mix(1.0, ${env.toFixed(3)}, ghFlat);
+      #include <aomap_fragment>`);
+}
+function darkFinish(mat, key, spec, env) {
+  mat.onBeforeCompile = sh => tameFlat(sh, spec, env);
+  mat.customProgramCacheKey = () => key;
+  return mat;
+}
+
 /* ---------- the shared backlight colour, in GLSL ---------- */
 const GLOW_GLSL = /* glsl */`
 uniform float uGlow; uniform float uMode; uniform float uTime; uniform vec3 uC1; uniform vec3 uC2;
@@ -462,7 +483,7 @@ export async function start({ onFail = () => {} } = {}) {
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035, 0.1, 100, { size: 128 }).texture;
   pmrem.dispose();
   const key = new THREE.DirectionalLight(0xffffff, 1.55); key.position.set(-3.5, 6, 4.5); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbfeaff, 1.9); rim.position.set(3, 2.5, -6); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xe2eef4, 1.9); rim.position.set(3, 2.5, -6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xe8f0ff, 0.75); fill.position.set(5, 3, 3); scene.add(fill);
   const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 80);
   const TAN = Math.tan(THREE.MathUtils.degToRad(28) / 2);
@@ -470,8 +491,8 @@ export async function start({ onFail = () => {} } = {}) {
 
   /* ---------- materials ---------- */
   // dark anodised graphite, like the real GlowHint: the chamfers and edges still catch the light
-  const alu = new THREE.MeshStandardMaterial({ color: 0x202327, metalness: 0.72, roughness: 0.56, envMap: envTex, envMapIntensity: 0.42 });
-  const aluDark = new THREE.MeshStandardMaterial({ color: 0x131518, metalness: 0.8, roughness: 0.42, envMap: envTex, envMapIntensity: 0.5 });
+  const alu = darkFinish(new THREE.MeshStandardMaterial({ color: 0x1b1d20, metalness: 0.72, roughness: 0.5, envMap: envTex, envMapIntensity: 0.42 }), 'gh-alu-4', 0.13, 0.2);
+  const aluDark = new THREE.MeshStandardMaterial({ color: 0x111215, metalness: 0.8, roughness: 0.42, envMap: envTex, envMapIntensity: 0.5 });
   const floorMat = new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.85, envMap: envTex, envMapIntensity: 0.4 });
   const glass = glassMaterial({ base: 0x020304, sheen: 0.1 });
   const black = new THREE.MeshBasicMaterial({ color: 0x010101 });
@@ -518,7 +539,7 @@ export async function start({ onFail = () => {} } = {}) {
   const groups = new Map();
   keys.forEach(k => { const id = `${k.w.toFixed(4)}x${k.d.toFixed(4)}`; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(k); });
   const m4 = new THREE.Matrix4();
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.55, metalness: 0, envMap: envTex, envMapIntensity: 0.6 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.55, metalness: 0, envMap: envTex, envMapIntensity: 0.6 });
   capMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, { uLegend: { value: legendTex } });
     sh.vertexShader = sh.vertexShader
@@ -539,8 +560,9 @@ export async function start({ onFail = () => {} } = {}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55), legA * (1.0 - 0.8 * uGlow));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += glowCol(vWX) * legA * uGlow * 1.5;`);
+    tameFlat(sh, 0.04, 0.06);
   };
-  capMat.customProgramCacheKey = () => 'gh-keycap-2';
+  capMat.customProgramCacheKey = () => 'gh-keycap-5';
   for (const list of groups.values()) {
     const k0 = list[0];
     const geo = keycapGeo(k0.w, k0.d);
@@ -817,7 +839,8 @@ export async function start({ onFail = () => {} } = {}) {
     } else if (v.id === 'display' && v.copy) {
       const cr = v.copy.getBoundingClientRect(), nav = 64;
       if (cr.top - hr.top > hr.height * 0.3) { y0 = nav + 8; y1 = cr.top - hr.top - 4; x0 = 10; x1 = hr.width - 10; }
-      else { x0 = cr.right - hr.left + hr.width * 0.03; x1 = hr.width - Math.max(16, hr.width * 0.025); y0 = nav + 16; y1 = hr.height - 24; }
+      // start past the soft fade behind the copy, so no part of the device ever sits under it
+      else { x0 = cr.right - hr.left + hr.width * 0.05 + 8; x1 = hr.width - Math.max(16, hr.width * 0.025); y0 = nav + 16; y1 = hr.height - 24; }
     } else if (v.id === 'box') { y0 = 26; y1 = hr.height - 8; }
     v.area = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
     if (v.id === 'stage') {
@@ -1003,10 +1026,8 @@ export async function start({ onFail = () => {} } = {}) {
     return false;
   };
 
-  // the display: the device turns to face you, the camera moves in until the screen fills the frame,
+  // the display: the device turns to face you and the camera moves in close, the whole device always in frame,
   // and the desktop windows arrive one by one while the timeline plays
-  const scrCorners = [], scrPts = []; for (let i = 0; i < 4; i++) { scrCorners.push(new THREE.Vector3((i % 2 ? 1 : -1) * (SW / 2 + 0.035), SCR_Y, D / 2 + (i < 2 ? 1 : -1) * (SH / 2 + 0.035))); scrPts.push(new THREE.Vector3()); }
-  const resC = { d: 0, t: new THREE.Vector3() };
   const winAt = (p, i) => ease(cl((p - 0.3 - i * 0.075) / 0.2));
   const setWins = (p, lift) => {
     wins.forEach((w, i) => {
@@ -1019,14 +1040,11 @@ export async function start({ onFail = () => {} } = {}) {
   const applyDisplay = (v, p) => {
     const lidDeg = 112, k = sm(cl(p / 0.5));
     lidAngle(lidDeg);
-    const yaw = lerp(-0.62, 0, k), pitch = lerp(0.5, 0.384, k);
+    const yaw = lerp(-0.62, 0, k), pitch = lerp(0.5, 0.36, k);
     device.updateMatrixWorld(true);
     const n = devicePts(lidDeg, fitPts);
-    solve(fitPts, n, yaw, pitch, 0.86, v.area, resA);
-    scrCorners.forEach((c, i) => lid.localToWorld(scrPts[i].copy(c)));
-    solve(scrPts, 4, yaw, pitch, 0.97, v.area, resC);
-    const d = lerp(resA.d, resC.d, k); resA.t.lerp(resC.t, k);
-    const t = resA.t;
+    solve(fitPts, n, yaw, pitch, lerp(0.86, 0.95, k), v.area, resA);
+    const d = resA.d, t = resA.t;
     camera.position.set(t.x + d * Math.sin(yaw) * Math.cos(pitch), t.y + d * Math.sin(pitch), t.z + d * Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(t); camera.updateMatrixWorld();
     setWins(p, 0.16);

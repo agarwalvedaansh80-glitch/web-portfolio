@@ -76,7 +76,9 @@
     let userMoved = false;
     const stop = () => { userMoved = true; };
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { once: true, passive: true }));
-    const land = () => { if (userMoved) return; const top = hashTop(); if (top !== null) scrollTo({ top, behavior: 'instant' }); };
+    // the browser's own jump to a chapter inside the pinned stage can scroll the pin itself; put it back
+    const unscroll = () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); for (let el = t && t.parentElement; el && el !== document.body; el = el.parentElement) { if (el.scrollTop) el.scrollTop = 0; if (el.scrollLeft) el.scrollLeft = 0; } };
+    const land = () => { unscroll(); if (userMoved) return; const top = hashTop(); if (top !== null) scrollTo({ top, behavior: 'instant' }); };
     land();
     addEventListener('load', land, { once: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(land);
