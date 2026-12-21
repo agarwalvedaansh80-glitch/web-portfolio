@@ -199,6 +199,16 @@
       "source": "/amwaj-yachts",
       "destination": "/amwaj-yachts/",
       "permanent": false
+    },
+    {
+      "source": "/tiirhino",
+      "destination": "/tiirhino/",
+      "permanent": false
+    },
+    {
+      "source": "/glowhint",
+      "destination": "/glowhint/",
+      "permanent": false
     }
   ]
 }
