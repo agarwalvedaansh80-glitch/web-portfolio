@@ -463,8 +463,8 @@ export function materials(lite) {
   // stainless steel handles: cooler and brighter than the titanium, matte, brushed along the length, finely knurled
   const knurl = knurlTexture();
   const handle = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#bcc2c9'), metalness: 1, roughness: 0.3, roughnessMap: brush,
-    bumpMap: knurl, bumpScale: 1.1, anisotropy: lite ? 0 : 0.6, anisotropyRotation: 0, envMapIntensity: 1.05,
+    color: new THREE.Color('#d3d8de'), metalness: 0.55, roughness: 0.4, roughnessMap: brush,
+    bumpMap: knurl, bumpScale: 1.1, anisotropy: lite ? 0 : 0.6, anisotropyRotation: 0, envMapIntensity: 1.45,
   });
   const collar = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#c9ced4'), metalness: 1, roughness: 0.28, roughnessMap: brush, envMapIntensity: 1.1 });
   const steel = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#d4d5d6'), metalness: 1, roughness: 0.2, roughnessMap: brush, anisotropy: lite ? 0 : 0.4 });

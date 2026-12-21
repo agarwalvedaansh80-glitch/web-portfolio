@@ -119,7 +119,7 @@
     if (ph !== phase) { phase = ph; panels.forEach(function (el, i) { el.classList.toggle('on', i === ph); }); }
     if (hint) hint.classList.toggle('off', ph === 1 || !m.stage.visible);
     sayTo((P - 0.75) / 1.0);
-    var f = (P - 2.5) * 9 / 8.7, j = Math.max(0, Math.min(8, Math.floor(f + 0.07)));  // name changes as the next piece takes over (gl.js)
+    var f = (P - 2.5) * 9 / 8.7, j = Math.max(0, Math.min(8, Math.floor(f + 0.02)));  // name changes as the next piece takes over (gl.js)
     if (j !== item) {
       item = j;
       collItems.forEach(function (li, k) { li.classList.toggle('on', k === j); });
