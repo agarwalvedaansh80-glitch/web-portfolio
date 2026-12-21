@@ -1,5 +1,6 @@
 /* Campaigns in the round: a three.js cylinder of real campaign posters that turns with scroll and drag.
-   Bends and splits colour a little with speed, opens the case study on tap, pauses off screen. */
+   A faint colour split and bend show only while it is being moved and settle to zero within 0.3 s of the last input,
+   so posters are sharp at rest. Opens the case study on tap, pauses off screen. */
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
 const root = document.documentElement;
@@ -55,7 +56,7 @@ function start(THREE) {
   const N = items.length;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
-  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const DPR = Math.min(window.devicePixelRatio || 1, Math.min(innerWidth, innerHeight) < 700 ? 1.5 : 2);
   renderer.setPixelRatio(DPR);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -135,7 +136,8 @@ function start(THREE) {
     camera.updateProjectionMatrix();
     renderer.setSize(W, H, false);
     /* texture size: the 1280 file only where the card is shown large */
-    items.forEach((it) => { it.src = (it.w * kPx * DPR > 700 && it.lg) ? it.lg : it.sm; });
+    /* the 640 file only where it is shown at 600 device pixels or less (hover adds 5%), otherwise the 1280 file */
+    items.forEach((it) => { it.src = (it.w * kPx * DPR * 1.05 > 600 && it.lg) ? it.lg : it.sm; });
     dirty = true;
   }
 
@@ -156,7 +158,7 @@ function start(THREE) {
   }
 
   /* state */
-  let visible = false, running = false, dirty = true;
+  let visible = false, running = false, dirty = true, lastEase = 0, swapT = 0;
   let rot = 0, dragOff = 0, dragVel = 0, prevRot = 0, vel = 0, scrollP = 0, lastInput = performance.now();
   const SPAN = Math.PI * 2 * (1 - 1 / N);
   let dragging = false, downX = 0, downY = 0, lastX = 0, downT = 0, moved = 0, pointerId = null;
@@ -185,8 +187,11 @@ function start(THREE) {
     const ci = caseOrder.indexOf(it.id);
     rnK.textContent = 'Case ' + pad(ci + 1) + ' of ' + pad(caseOrder.length);
     if (t) {
-      rnT.parentNode.classList.remove('swap'); void rnT.offsetWidth; rnT.parentNode.classList.add('swap');
+      /* the new name replaces the old one at once; the soft rise only plays when the ring is not spinning fast */
       rnT.textContent = t.dataset.name; rnD.textContent = t.dataset.disc;
+      const n = performance.now();
+      if (n - swapT > 220) { rnT.parentNode.classList.remove('swap'); void rnT.offsetWidth; rnT.parentNode.classList.add('swap'); }
+      swapT = n;
     }
   }
 
@@ -218,8 +223,13 @@ function start(THREE) {
     const moving = Math.abs(target - rot) > 1e-5 || Math.abs(vel) > 1e-6;
 
     ring.rotation.y = rot;
-    const shift = Math.max(-0.011, Math.min(0.011, vel * 0.32));
-    const bend = Math.max(-0.03, Math.min(0.03, vel * 0.7));
+    /* motion effects fade out over 0.3 s after the last scroll or drag, whatever the ring is still doing */
+    const calm = dragging ? 1 : Math.max(0, 1 - (now - lastInput) / 300);
+    const ease = calm * calm * (3 - 2 * calm);
+    const shift = Math.max(-0.0035, Math.min(0.0035, vel * 0.1)) * ease;
+    const bend = Math.max(-0.018, Math.min(0.018, vel * 0.4)) * ease;
+    if (ease > 0 || lastEase > 0) dirty = true;
+    lastEase = ease;
 
     /* hover by raycast, fine pointers only */
     if (fine && mouseDirty && !dragging) {

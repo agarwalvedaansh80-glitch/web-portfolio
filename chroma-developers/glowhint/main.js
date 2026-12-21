@@ -84,6 +84,36 @@
     reveals.forEach(el => io.observe(el));
   }
 
+  /* kinetic band, stretch goals and photo frames, driven by the scroll in frame() */
+  const kin = $('.kin'), kinRows = $$('.kin-row');
+  let kinW = innerWidth;
+  addEventListener('resize', () => { kinW = innerWidth; goalE = -1; }, { passive: true });
+  const goal = $('#goalTrack'), gtFill = $('#gtFill'), gtHead = $('#gtHead'), gtVal = $('#gtVal'), gtLine = goal && goal.querySelector('.gt-line');
+  const GOAL_X = 0.3889 * 0.25; // US$138,922 sits 38.9% of the way from the US$100K step to the US$200K step
+  let goalE = -1;
+  const frameImgs = $$('.frame img');
+
+  /* campaign figures count up once, when they come into view */
+  const counts = $$('[data-count]');
+  if (counts.length && 'IntersectionObserver' in window && !reduce) {
+    const fmt = (el, v) => { el.textContent = (el.dataset.prefix || '') + Math.round(v).toLocaleString('en-US'); };
+    counts.forEach(el => fmt(el, 0));
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const el = e.target, to = +el.dataset.count, t0 = performance.now();
+      const step = now => { const t = Math.min(1, (now - t0) / 1400); fmt(el, to * (1 - Math.pow(1 - t, 4))); if (t < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    counts.forEach(el => cio.observe(el));
+  }
+
+  /* pledge cards: a soft light follows the pointer */
+  if (fine && !reduce) $$('.tier').forEach(t => t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`); t.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+  }, { passive: true }));
+
   /* stage chapters: one at a time, the outgoing one fades out before the next fades in */
   const chs = $$('.ch'), xpBar = $('#xpBar');
   let lastCh = 0;
@@ -111,6 +141,35 @@
       }
     }
 
+    /* kinetic band: two rows of type slide against each other with the scroll */
+    if (kin) {
+      const r = kin.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) {
+        const p = (vh - r.top) / (vh + r.height) - 0.5;
+        kinRows.forEach(el => { el.style.transform = `translate3d(${(p * +el.dataset.kin * kinW * 0.32 - kinW * 0.18).toFixed(1)}px,0,0)`; });
+      }
+    }
+    /* stretch goals: the bar fills and the pledged total counts up as it scrolls into view */
+    if (goal) {
+      const r = goal.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) {
+        const q = reduce ? 1 : clamp01((vh * 0.92 - r.top) / (vh * 0.45));
+        const e = 1 - Math.pow(1 - q, 3);
+        if (Math.abs(e - goalE) > 0.0005) {
+          goalE = e;
+          gtFill.style.transform = `scaleX(${(e * GOAL_X).toFixed(4)})`;
+          gtHead.style.transform = `translate3d(${(e * GOAL_X * gtLine.clientWidth).toFixed(1)}px,0,0)`;
+          gtVal.textContent = 'US$' + Math.round(e * 138922).toLocaleString('en-US');
+          goal.classList.toggle('lit', e > 0.999);
+        }
+      }
+    }
+    /* photos drift a few pixels inside their frames */
+    if (!reduce) for (const im of frameImgs) {
+      const r = im.parentElement.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) im.style.transform = `translate3d(0,${(((r.top + r.height / 2) / vh - 0.5) * -3.2).toFixed(2)}%,0) scale(1.07)`;
+    }
+
     if (words.length) {
       const r = say.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh) {
@@ -125,14 +184,14 @@
   addEventListener('resize', onScroll, { passive: true });
   frame();
 
-  /* the 3D device loads after the first paint; without WebGL the stage falls back to a still drawing */
+  /* the 3D device loads after the first paint; without WebGL, or with reduced motion, still renders of the same model show instead */
   const fallback = () => { root.classList.add('no3d'); root.classList.remove('still', 'gl-on'); chs.forEach(c => c.classList.add('on')); };
   if (stacked()) chs.forEach(c => c.classList.add('on'));
   const boot = () => {
     let ok = false;
     try { const c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
-    if (!ok) { fallback(); return; }
-    import('./device.js').then(m => m.start({ still: reduce, onFail: fallback })).catch(fallback);
+    if (!ok || reduce) { fallback(); return; }
+    import('./device.js').then(m => m.start({ onFail: fallback })).catch(e => { console.error("GLFAIL", e && e.stack); fallback(); });
   };
   if (document.readyState === 'complete') setTimeout(boot, 0); else addEventListener('load', () => setTimeout(boot, 0), { once: true });
 

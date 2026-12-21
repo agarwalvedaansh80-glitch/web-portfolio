@@ -45,7 +45,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel="icon" href="img/logo.webp">
 </head>
 <body>
@@ -96,6 +96,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
     </div>
   </div>
   <div class="wall" id="wall" aria-label="A selection of recent campaigns">
+    <canvas class="wall-gl" id="wallGl" aria-hidden="true"></canvas>
     <div class="wall-in">
         <div class="wcol" data-col="0"><figure class="wp"><img src="img/oberoi-640.webp" srcset="img/oberoi-640.webp 640w, img/oberoi-1280.webp 1000w" sizes="(min-width:1100px) 14vw, 31vw" alt="The Oberoi Dubai press advertisement" width="1000" height="1277" fetchpriority="high" decoding="async"></figure><figure class="wp"><img src="img/kaya-hair-640.webp" srcset="img/kaya-hair-640.webp 640w, img/kaya-hair-1280.webp 843w" sizes="(min-width:1100px) 14vw, 31vw" alt="Kaya Skin Clinic, Strong tress campaign" width="843" height="842" decoding="async"></figure><figure class="wp"><img src="img/eros-640.webp" srcset="img/eros-640.webp 640w, img/eros-1280.webp 940w" sizes="(min-width:1100px) 14vw, 31vw" alt="Eros, Holiday in Portugal promotion" width="940" height="1330" loading="lazy" decoding="async"></figure><figure class="wp"><img src="img/sm-strawberry-640.webp" srcset="img/sm-strawberry-640.webp 640w, img/sm-strawberry-1280.webp 1081w" sizes="(min-width:1100px) 14vw, 31vw" alt="Ice cream social media artwork, strawberry" width="1081" height="1081" loading="lazy" decoding="async"></figure><figure class="wp"><img src="img/sm-mango-640.webp" srcset="img/sm-mango-640.webp 640w, img/sm-mango-1280.webp 1081w" sizes="(min-width:1100px) 14vw, 31vw" alt="Ice cream social media artwork, mango" width="1081" height="1081" loading="lazy" decoding="async"></figure></div>
         <div class="wcol" data-col="1"><figure class="wp"><img src="img/masafi-640.webp" srcset="img/masafi-640.webp 640w, img/masafi-1280.webp 1241w" sizes="(min-width:1100px) 14vw, 31vw" alt="Masafi, Get perfect hydration" width="1241" height="1754" fetchpriority="high" decoding="async"></figure><figure class="wp"><img src="img/dreame-640.webp" srcset="img/dreame-640.webp 640w, img/dreame-1280.webp 1280w, img/dreame-1920.webp 1920w" sizes="(min-width:1100px) 14vw, 31vw" alt="Dreame, Now in UAE launch creative" width="1920" height="1920" decoding="async"></figure><figure class="wp"><img src="img/consort-think-640.webp" srcset="img/consort-think-640.webp 640w, img/consort-think-1280.webp 843w" sizes="(min-width:1100px) 14vw, 31vw" alt="Consort World, If you think, we can give" width="843" height="843" loading="lazy" decoding="async"></figure><figure class="wp"><img src="img/grand-red-640.webp" srcset="img/grand-red-640.webp 640w, img/grand-red-1280.webp 1078w" sizes="(min-width:1100px) 14vw, 31vw" alt="Grand Optics, Part Sale poster" width="1078" height="1504" loading="lazy" decoding="async"></figure><figure class="wp"><img src="img/dairy-640.webp" srcset="img/dairy-640.webp 640w, img/dairy-1280.webp 872w" sizes="(min-width:1100px) 14vw, 31vw" alt="Dairy campaign, Mother&#x27;s first love" width="872" height="1233" loading="lazy" decoding="async"></figure></div>
@@ -114,12 +115,12 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 </div>
 
 <!-- ABOUT -->
-<section class="about" id="about">
+<section class="about sheet" id="about">
   <div class="wrap">
     <p class="label"><b>01</b>The agency</p>
     <p class="statement" id="statement">Welcome to Up Creative 7, where creativity meets strategy in the heart of Dubai. We turn brands into the star attraction of a vibrant marketplace, with ideas that inspire, engage and leave a lasting impact.</p>
     <div class="about-grid">
-      <div class="years rv"><span class="y-num">7<sup>+</sup></span><span class="y-t">Years in Dubai's market, blending creativity with real market insight to deliver results that matter.</span></div>
+      <div class="years rv"><div class="y-mark"><a class="y-cue" href="#reel" aria-label="Scroll on to the campaigns"><span class="mouse" aria-hidden="true"><b></b></span><span class="cue-t" aria-hidden="true">Scroll</span></a><span class="y-num">7<sup>+</sup></span></div><span class="y-t">Years in Dubai's market, blending creativity with real market insight to deliver results that matter.</span></div>
       <div class="values">
         <article class="value rv"><span class="v-n">i.</span><h3>Branding</h3><p>Precise communication of your brand message, to your clients and to the wider audience.</p></article>
         <article class="value rv"><span class="v-n">ii.</span><h3>Communication</h3><p>Platforms that talk with your customers and win them over with design and content that reach the heart.</p></article>
@@ -146,30 +147,32 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
       </div>
     </div>
     <ul class="reel-strip" id="reelStrip">
-        <li><button class="rs" type="button" data-case="jotun" data-sm="img/jotun-dubai-640.webp" data-lg="img/jotun-dubai-1280.webp" data-ar="1.4144" aria-label="Open the Jotun case"><img src="img/jotun-dubai-640.webp" srcset="img/jotun-dubai-640.webp 640w, img/jotun-dubai-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Jotun Dubai Project Leadership Program backdrop" width="1280" height="905" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-hand-640.webp" data-lg="img/erada-hand-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-hand-640.webp" srcset="img/erada-hand-640.webp 640w, img/erada-hand-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad, hand and figure" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-id2-640.webp" data-lg="img/enhapp-id2-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-id2-640.webp" srcset="img/enhapp-id2-640.webp 640w, img/enhapp-id2-1280.webp 1081w" sizes="(min-width:900px) 30vw, 70vw" alt="ENHAPP identity, Stop Staring" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-royal-640.webp" data-lg="img/malabar-royal-1280.webp" data-ar="1.5023" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-royal-640.webp" srcset="img/malabar-royal-640.webp 640w, img/malabar-royal-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Malabar Gold and Diamonds, A Royal Wedding" width="1280" height="852" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-mcb-640.webp" data-lg="img/selex-mcb-1280.webp" data-ar="0.7070" aria-label="Open the Selex Electricals case"><img src="img/selex-mcb-640.webp" srcset="img/selex-mcb-640.webp 640w, img/selex-mcb-1280.webp 1240w" sizes="(min-width:900px) 30vw, 70vw" alt="Selex Guardians of Safety press ad" width="1240" height="1754" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-fish-640.webp" data-lg="img/erada-fish-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-fish-640.webp" srcset="img/erada-fish-640.webp 640w, img/erada-fish-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad with fish bowls" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="philips" data-sm="img/philips-kiosk-640.webp" data-lg="img/philips-kiosk-1280.webp" data-ar="0.8188" aria-label="Open the Philips case"><img src="img/philips-kiosk-640.webp" srcset="img/philips-kiosk-640.webp 640w, img/philips-kiosk-1280.webp 1280w, img/philips-kiosk-1920.webp 1920w" sizes="(min-width:900px) 30vw, 70vw" alt="Philips in-store display unit" width="1920" height="2345" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-soup-640.webp" data-lg="img/enhapp-soup-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-soup-640.webp" srcset="img/enhapp-soup-640.webp 640w, img/enhapp-soup-1280.webp 1081w" sizes="(min-width:900px) 30vw, 70vw" alt="ENHAPP Slimming With Soup post" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-sg-640.webp" data-lg="img/malabar-sg-1280.webp" data-ar="0.7076" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-sg-640.webp" srcset="img/malabar-sg-640.webp 640w, img/malabar-sg-1280.webp 842w" sizes="(min-width:900px) 30vw, 70vw" alt="Malabar Gold and Diamonds, National Day press ad" width="842" height="1190" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-flower-640.webp" data-lg="img/erada-flower-1280.webp" data-ar="0.7138" aria-label="Open the Erada Center case"><img src="img/erada-flower-640.webp" srcset="img/erada-flower-640.webp 640w, img/erada-flower-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad with a flower" width="1242" height="1740" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-beam-640.webp" data-lg="img/selex-beam-1280.webp" data-ar="1.4144" aria-label="Open the Selex Electricals case"><img src="img/selex-beam-640.webp" srcset="img/selex-beam-640.webp 640w, img/selex-beam-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Selex brochure spread, Beam up your ambiance" width="1280" height="905" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="jotun" data-sm="img/jotun-kiosk-640.webp" data-lg="img/jotun-kiosk-1280.webp" data-ar="1.4138" aria-label="Open the Jotun case"><img src="img/jotun-kiosk-640.webp" srcset="img/jotun-kiosk-640.webp 640w, img/jotun-kiosk-1280.webp 1280w, img/jotun-kiosk-1920.webp 1920w" sizes="(min-width:900px) 30vw, 70vw" alt="Jotun Project Champion digital kiosk" width="1920" height="1358" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-red-640.webp" data-lg="img/erada-red-1280.webp" data-ar="0.7113" aria-label="Open the Erada Center case"><img src="img/erada-red-640.webp" srcset="img/erada-red-640.webp 640w, img/erada-red-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad in red" width="1242" height="1746" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-toast-640.webp" data-lg="img/enhapp-toast-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-toast-640.webp" srcset="img/enhapp-toast-640.webp 640w, img/enhapp-toast-1280.webp 1081w" sizes="(min-width:900px) 30vw, 70vw" alt="ENHAPP New Toast Ideas carousel" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-clearance-640.webp" data-lg="img/malabar-clearance-1280.webp" data-ar="0.7196" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-clearance-640.webp" srcset="img/malabar-clearance-640.webp 449w, img/malabar-clearance-1280.webp 449w" sizes="(min-width:900px) 30vw, 70vw" alt="Malabar Gold and Diamonds, Jewellery Clearance Sale flyer" width="449" height="624" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-next-640.webp" data-lg="img/selex-next-1280.webp" data-ar="0.7070" aria-label="Open the Selex Electricals case"><img src="img/selex-next-640.webp" srcset="img/selex-next-640.webp 640w, img/selex-next-1280.webp 1040w" sizes="(min-width:900px) 30vw, 70vw" alt="Selex Next Moment press ad" width="1040" height="1471" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-prayer-640.webp" data-lg="img/erada-prayer-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-prayer-640.webp" srcset="img/erada-prayer-640.webp 640w, img/erada-prayer-1280.webp 1242w" sizes="(min-width:900px) 30vw, 70vw" alt="Erada Center awareness ad, a man in prayer" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
-        <li><button class="rs" type="button" data-case="philips" data-sm="img/philips-display-640.webp" data-lg="img/philips-display-1280.webp" data-ar="1.3333" aria-label="Open the Philips case"><img src="img/philips-display-640.webp" srcset="img/philips-display-640.webp 640w, img/philips-display-1280.webp 1280w" sizes="(min-width:900px) 30vw, 70vw" alt="Philips kitchen appliance retail display" width="1280" height="960" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="jotun" data-sm="img/jotun-dubai-640.webp" data-lg="img/jotun-dubai-1280.webp" data-ar="1.4144" aria-label="Open the Jotun case"><img src="img/jotun-dubai-640.webp" srcset="img/jotun-dubai-640.webp 640w, img/jotun-dubai-1280.webp 1280w" sizes="(max-width:600px) 76vw, 720px" alt="Jotun Dubai Project Leadership Program backdrop" width="1280" height="905" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-hand-640.webp" data-lg="img/erada-hand-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-hand-640.webp" srcset="img/erada-hand-640.webp 640w, img/erada-hand-1280.webp 1242w" sizes="(max-width:600px) 76vw, 720px" alt="Erada Center awareness ad, hand and figure" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-id2-640.webp" data-lg="img/enhapp-id2-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-id2-640.webp" srcset="img/enhapp-id2-640.webp 640w, img/enhapp-id2-1280.webp 1081w" sizes="(max-width:600px) 76vw, 720px" alt="ENHAPP identity, Stop Staring" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-royal-640.webp" data-lg="img/malabar-royal-1280.webp" data-ar="1.5023" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-royal-640.webp" srcset="img/malabar-royal-640.webp 640w, img/malabar-royal-1280.webp 1280w" sizes="(max-width:600px) 76vw, 720px" alt="Malabar Gold and Diamonds, A Royal Wedding" width="1280" height="852" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-mcb-640.webp" data-lg="img/selex-mcb-1280.webp" data-ar="0.7070" aria-label="Open the Selex Electricals case"><img src="img/selex-mcb-640.webp" srcset="img/selex-mcb-640.webp 640w, img/selex-mcb-1280.webp 1240w" sizes="(max-width:600px) 76vw, 720px" alt="Selex Guardians of Safety press ad" width="1240" height="1754" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-fish-640.webp" data-lg="img/erada-fish-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-fish-640.webp" srcset="img/erada-fish-640.webp 640w, img/erada-fish-1280.webp 1242w" sizes="(max-width:600px) 76vw, 720px" alt="Erada Center awareness ad with fish bowls" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="philips" data-sm="img/philips-kiosk-640.webp" data-lg="img/philips-kiosk-1280.webp" data-ar="0.8188" aria-label="Open the Philips case"><img src="img/philips-kiosk-640.webp" srcset="img/philips-kiosk-640.webp 640w, img/philips-kiosk-1280.webp 1280w, img/philips-kiosk-1920.webp 1920w" sizes="(max-width:600px) 76vw, 720px" alt="Philips in-store display unit" width="1920" height="2345" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-soup-640.webp" data-lg="img/enhapp-soup-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-soup-640.webp" srcset="img/enhapp-soup-640.webp 640w, img/enhapp-soup-1280.webp 1081w" sizes="(max-width:600px) 76vw, 720px" alt="ENHAPP Slimming With Soup post" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-sg-640.webp" data-lg="img/malabar-sg-1280.webp" data-ar="0.7076" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-sg-640.webp" srcset="img/malabar-sg-640.webp 640w, img/malabar-sg-1280.webp 842w" sizes="(max-width:600px) 76vw, 720px" alt="Malabar Gold and Diamonds, National Day press ad" width="842" height="1190" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-flower-640.webp" data-lg="img/erada-flower-1280.webp" data-ar="0.7138" aria-label="Open the Erada Center case"><img src="img/erada-flower-640.webp" srcset="img/erada-flower-640.webp 640w, img/erada-flower-1280.webp 1242w" sizes="(max-width:600px) 76vw, 720px" alt="Erada Center awareness ad with a flower" width="1242" height="1740" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-beam-640.webp" data-lg="img/selex-beam-1280.webp" data-ar="1.4144" aria-label="Open the Selex Electricals case"><img src="img/selex-beam-640.webp" srcset="img/selex-beam-640.webp 640w, img/selex-beam-1280.webp 1280w" sizes="(max-width:600px) 76vw, 720px" alt="Selex brochure spread, Beam up your ambiance" width="1280" height="905" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="jotun" data-sm="img/jotun-kiosk-640.webp" data-lg="img/jotun-kiosk-1280.webp" data-ar="1.4138" aria-label="Open the Jotun case"><img src="img/jotun-kiosk-640.webp" srcset="img/jotun-kiosk-640.webp 640w, img/jotun-kiosk-1280.webp 1280w, img/jotun-kiosk-1920.webp 1920w" sizes="(max-width:600px) 76vw, 720px" alt="Jotun Project Champion digital kiosk" width="1920" height="1358" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-red-640.webp" data-lg="img/erada-red-1280.webp" data-ar="0.7113" aria-label="Open the Erada Center case"><img src="img/erada-red-640.webp" srcset="img/erada-red-640.webp 640w, img/erada-red-1280.webp 1242w" sizes="(max-width:600px) 76vw, 720px" alt="Erada Center awareness ad in red" width="1242" height="1746" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="enhapp" data-sm="img/enhapp-toast-640.webp" data-lg="img/enhapp-toast-1280.webp" data-ar="1.0000" aria-label="Open the ENHAPP case"><img src="img/enhapp-toast-640.webp" srcset="img/enhapp-toast-640.webp 640w, img/enhapp-toast-1280.webp 1081w" sizes="(max-width:600px) 76vw, 720px" alt="ENHAPP New Toast Ideas carousel" width="1081" height="1081" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="malabar" data-sm="img/malabar-clearance-640.webp" data-lg="img/malabar-clearance-1280.webp" data-ar="0.7196" aria-label="Open the Malabar Gold and Diamonds case"><img src="img/malabar-clearance-640.webp" srcset="img/malabar-clearance-640.webp 449w, img/malabar-clearance-1280.webp 449w" sizes="(max-width:600px) 76vw, 720px" alt="Malabar Gold and Diamonds, Jewellery Clearance Sale flyer" width="449" height="624" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="selex" data-sm="img/selex-next-640.webp" data-lg="img/selex-next-1280.webp" data-ar="0.7070" aria-label="Open the Selex Electricals case"><img src="img/selex-next-640.webp" srcset="img/selex-next-640.webp 640w, img/selex-next-1280.webp 1040w" sizes="(max-width:600px) 76vw, 720px" alt="Selex Next Moment press ad" width="1040" height="1471" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="erada" data-sm="img/erada-prayer-640.webp" data-lg="img/erada-prayer-1280.webp" data-ar="0.7077" aria-label="Open the Erada Center case"><img src="img/erada-prayer-640.webp" srcset="img/erada-prayer-640.webp 640w, img/erada-prayer-1280.webp 1242w" sizes="(max-width:600px) 76vw, 720px" alt="Erada Center awareness ad, a man in prayer" width="1242" height="1755" loading="lazy" decoding="async"></button></li>
+        <li><button class="rs" type="button" data-case="philips" data-sm="img/philips-display-640.webp" data-lg="img/philips-display-1280.webp" data-ar="1.3333" aria-label="Open the Philips case"><img src="img/philips-display-640.webp" srcset="img/philips-display-640.webp 640w, img/philips-display-1280.webp 1280w" sizes="(max-width:600px) 76vw, 720px" alt="Philips kitchen appliance retail display" width="1280" height="960" loading="lazy" decoding="async"></button></li>
     </ul>
   </div>
 </section>
 
 <!-- SELECTED WORK -->
 <section class="work" id="work">
+  <p class="kin kin-a" aria-hidden="true"><span>Selected work <i>Selected work</i> Selected work <i>Selected work</i></span></p>
+  <p class="kin kin-b" data-dir="r" aria-hidden="true"><span>Work that gets noticed <i>Work that gets noticed</i> Work that gets noticed</span></p>
   <div class="wrap">
     <div class="sec-head">
       <p class="label"><b>03</b>Selected work</p>
@@ -247,7 +250,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 </section>
 
 <!-- SERVICES -->
-<section class="services" id="services">
+<section class="services sheet" id="services">
   <div class="wrap svc-grid">
     <div class="svc-side">
       <div class="svc-sticky">
@@ -272,7 +275,8 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 </section>
 
 <!-- PROCESS -->
-<section class="process" id="process">
+<section class="process sheet" id="process">
+  <p class="kin kin-d" data-dir="r" aria-hidden="true"><span>Understand <i>Insight</i> Craft <i>Placement</i> Understand <i>Insight</i> Craft</span></p>
   <div class="wrap">
     <div class="pr-head">
       <p class="label"><b>06</b>How we work</p>
@@ -288,7 +292,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 </section>
 
 <!-- CLIENTS -->
-<section class="clients" id="clients">
+<section class="clients sheet" id="clients">
   <div class="wrap">
     <div class="cl-head">
       <p class="label"><b>07</b>Clients</p>
@@ -299,7 +303,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 </section>
 
 <!-- JOURNAL -->
-<section class="journal" id="journal">
+<section class="journal sheet" id="journal">
   <div class="wrap">
     <p class="label"><b>08</b>Journal</p>
     <div class="j-list">
@@ -311,7 +315,7 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 </section>
 
 <!-- CONTACT -->
-<section class="contact" id="contact">
+<section class="contact sheet" id="contact">
   <div class="wrap">
     <p class="label"><b>09</b>Contact</p>
     <h2 class="ct-title"><span class="w"><i>Let's</i></span> <span class="w"><i>work</i></span> <span class="w"><i class="sf">together.</i></span></h2>
@@ -383,8 +387,9 @@ html.skip #op .op-ink,html.skip #op .op-sun{transition-duration:.45s}
 <script type="text/x-case" id="t-philips" data-name="Philips" data-where="UAE retail" data-disc="Retail branding and display" data-desc="Retail branding for Philips kitchen and home appliances: a branded product display for the All in One Cooker range, a floor standing unit and a premium in-store display."><ul><li>Product display</li><li>Floor stand</li><li>In-store unit</li></ul><div class="g"><figure class="cs-fig"><img src="img/philips-display-640.webp" srcset="img/philips-display-640.webp 640w, img/philips-display-1280.webp 1280w" sizes="(min-width:900px) 56vw, 92vw" alt="Philips kitchen appliance retail display" width="1280" height="960" loading="lazy" decoding="async"></figure><figure class="cs-fig"><img src="img/philips-kiosk-640.webp" srcset="img/philips-kiosk-640.webp 640w, img/philips-kiosk-1280.webp 1280w, img/philips-kiosk-1920.webp 1920w" sizes="(min-width:900px) 56vw, 92vw" alt="Philips in-store display unit" width="1920" height="2345" loading="lazy" decoding="async"></figure></div></script>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="main.js?v=11" defer></script>
-<script src="gl.js?v=11" defer></script>
-<script type="module" src="reel.js?v=11"></script>
+<script src="main.js?v=12" defer></script>
+<script src="gl.js?v=12" defer></script>
+<script type="module" src="hero.js?v=12"></script>
+<script type="module" src="reel.js?v=12"></script>
 </body>
 </html>

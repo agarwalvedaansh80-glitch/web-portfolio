@@ -59,7 +59,7 @@
   }
   var lastWallP = -1;
   function wallTick(y) {
-    if (!wall || y > heroH + 50) return;
+    if (!wall || y > heroH + 50 || wall.classList.contains('gl')) return;
     var p = reduce ? 0 : Math.max(0, Math.min(1, y / Math.max(1, heroH)));
     if (Math.abs(p - lastWallP) < 0.0005) return;
     lastWallP = p;
@@ -112,12 +112,66 @@
   }
   watchFab();
 
+  /* ---------- kinetic outline type behind sections: slides sideways with scroll, only while on screen ---------- */
+  var kins = $$('.kin'), kinOn = new Set();
+  if ('IntersectionObserver' in window && !reduce) {
+    var kio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) kinOn.add(e.target); else kinOn.delete(e.target); }); }, { rootMargin: '5% 0px' });
+    kins.forEach(function (k) { k.__t = k.firstElementChild; k.__dir = k.dataset.dir === 'r' ? 1 : -1; kio.observe(k); });
+  }
+  function kinTick() {
+    if (!kinOn.size) return;
+    var reads = [];
+    kinOn.forEach(function (k) { var r = k.getBoundingClientRect(); reads.push([k, (r.top + r.height / 2) / vh]); });
+    for (var i = 0; i < reads.length; i++) {
+      var k = reads[i][0], p = reads[i][1];
+      k.__t.style.transform = 'translate3d(' + (k.__dir * (p - 0.5) * 22 - 18).toFixed(2) + '%,0,0)';
+    }
+  }
+
+  /* ---------- cases: the image leans toward the pointer and the arrow is drawn to it (fine pointers only) ---------- */
+  var tiltRaf = 0, tiltLive = new Set();
+  function wake(o) { tiltLive.add(o); if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltTick); }
+  function tiltTick() {
+    tiltRaf = 0;
+    tiltLive.forEach(function (o) {
+      o.x += (o.tx - o.x) * 0.12; o.y += (o.ty - o.y) * 0.12; o.h += (o.th - o.h) * 0.1;
+      o.cgx += (o.gx - o.cgx) * 0.18; o.cgy += (o.gy - o.cgy) * 0.18;
+      o.m.style.transform = 'perspective(1400px) rotateX(' + (-o.y * 5).toFixed(3) + 'deg) rotateY(' + (o.x * 6).toFixed(3) + 'deg)';
+      o.im.style.transform = 'translate3d(' + (-o.x * 2.4).toFixed(3) + '%,' + (-o.y * 2.4).toFixed(3) + '%,0) scale(' + (1.05 + 0.04 * o.h).toFixed(4) + ')';
+      o.go.style.translate = o.cgx.toFixed(2) + 'px ' + o.cgy.toFixed(2) + 'px';
+      if (Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) + Math.abs(o.th - o.h) + Math.abs(o.gx - o.cgx) + Math.abs(o.gy - o.cgy) < 0.002) {
+        if (!o.th) { o.m.style.transform = ''; o.go.style.translate = ''; }
+        tiltLive.delete(o);
+      }
+    });
+    if (tiltLive.size) tiltRaf = requestAnimationFrame(tiltTick);
+  }
+  if (fine && !reduce) {
+    $$('.case-btn').forEach(function (b) {
+      var m = $('.case-media', b), im = $('.pz img', b), go = $('.case-go', b);
+      if (!m || !im || !go) return;
+      var o = { m: m, im: im, go: go, tx: 0, ty: 0, x: 0, y: 0, th: 0, h: 0, gx: 0, gy: 0, cgx: 0, cgy: 0 };
+      b.addEventListener('pointerenter', function () { o.th = 1; wake(o); });
+      b.addEventListener('pointermove', function (e) {
+        var r = m.getBoundingClientRect();
+        o.tx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+        o.ty = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+        var g = go.getBoundingClientRect(), dx = e.clientX - (g.left + g.width / 2), dy = e.clientY - (g.top + g.height / 2), d = Math.hypot(dx, dy);
+        var pull = d < 140 ? (1 - d / 140) : 0;
+        o.gx = dx * 0.32 * pull; o.gy = dy * 0.32 * pull;
+        wake(o);
+      }, { passive: true });
+      b.addEventListener('pointerleave', function () { o.tx = o.ty = o.th = o.gx = o.gy = 0; wake(o); });
+      im.style.transition = 'none';
+    });
+  }
+
   /* ---------- one loop for everything that follows scroll ---------- */
   var prevY = -1;
   function frame(t) {
     if (lenis) lenis.raf(t);
     var y = scrollY();
-    if (y !== prevY) { chromeTick(y); wallTick(y); statementTick(); prevY = y; }
+    if (y !== prevY) { chromeTick(y); wallTick(y); statementTick(); kinTick(); prevY = y; }
     pzTick();
     requestAnimationFrame(frame);
   }
@@ -132,13 +186,24 @@
   $$('.wcol img').forEach(function (im) { if (!im.complete) im.addEventListener('load', function () { measureWall(); lastWallP = -1; prevY = -1; }, { once: true }); });
 
   /* ---------- reveals ---------- */
-  var revealEls = $$('.rv, .rv-clip, .ct-title');
+  /* clip-path reveals start fully clipped (zero visible area), so an observer on the element itself would never fire.
+     Each one is watched through its unclipped parent (the case, or the direct parent) and revealed from there. */
+  var revealEls = $$('.rv, .ct-title'), clipEls = $$('.rv-clip'), watched = [];
+  revealEls.forEach(function (el) { watched.push(el); });
+  clipEls.forEach(function (el) {
+    var host = el.closest('.case') || el.parentNode;
+    if (!host.__rv) { host.__rv = []; watched.push(host); }
+    host.__rv.push(el);
+  });
+  function reveal(t) { if (t.__rv) t.__rv.forEach(function (el) { el.classList.add('in'); }); else t.classList.add('in'); }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
-    revealEls.forEach(function (el) { io.observe(el); });
-  } else revealEls.forEach(function (el) { el.classList.add('in'); });
+      es.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+    watched.forEach(function (el) { io.observe(el); });
+  } else watched.forEach(reveal);
+  /* safety net: anything already above the fold line after load is shown, so nothing can stay hidden */
+  addEventListener('load', function () { setTimeout(function () { watched.forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight * 0.94) reveal(el); }); }, 400); });
   /* stagger siblings a touch */
   $$('.values, .steps').forEach(function (g) { $$('.rv', g).forEach(function (el, i) { el.style.transitionDelay = (vw < 900 ? 0 : i * 70) + 'ms'; }); });
 

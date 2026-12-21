@@ -448,9 +448,17 @@ export function materials(lite) {
   const steel = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#d4d5d6'), metalness: 1, roughness: 0.2, roughnessMap: brush, anisotropy: lite ? 0 : 0.4 });
   const ceramic = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#efede8'), metalness: 0, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4 });
   const glass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#141518'), metalness: 0, roughness: 0.12, clearcoat: 1 });
+  const blackGlass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#050506'), metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3 });
+  const darkSteel = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#a7a9ac'), metalness: 1, roughness: 0.3, roughnessMap: brush, anisotropy: lite ? 0 : 0.5 });
   const shadow = new THREE.MeshBasicMaterial({ map: blobTexture(true), transparent: true, depthWrite: false, toneMapped: false });
   const shadowSq = new THREE.MeshBasicMaterial({ map: blobTexture(false), transparent: true, depthWrite: false, toneMapped: false });
-  return { ti, tiPlain, handle, collar, steel, ceramic, glass, shadow, shadowSq, brush };
+  // the boards: one flat sheet of brushed titanium, so the brushing carries the look
+  const brushB = brush.clone(); brushB.repeat.set(1, 3.2); brushB.needsUpdate = true;
+  const tiBoard = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#c4c0ba'), map: brushB, metalness: 1, roughness: 0.26, roughnessMap: brushB,
+    bumpMap: brushB, bumpScale: 0.35, anisotropy: lite ? 0 : 0.35, anisotropyRotation: 0, envMapIntensity: 1,
+  });
+  return { ti, tiPlain, tiBoard, handle, collar, steel, ceramic, glass, blackGlass, darkSteel, shadow, shadowSq, brush };
 }
 
 /* ---------- assembled pieces ---------- */
@@ -541,12 +549,12 @@ function sweep(a, b, prof, cornerSteps = 12) {
 export function boardGeometry(w, d) {
   const a = w / 2 - 2.3, b = d / 2 - 2.3;
   const prof = [[-0.2, 0.0], [0.0, 0.0], [0.15, 0.0]];
-  for (let i = 1; i <= 14; i++) { const u = i / 14; prof.push([0.15 + 1.0 * u, -0.26 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u))]); }
+  for (let i = 1; i <= 14; i++) { const u = i / 14; prof.push([0.15 + 1.0 * u, -0.42 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u))]); }
   prof.push([2.05, 0.0]);
   arcPts(2.05, -0.09, 0.09, Math.PI / 2, -Math.PI / 2, 12).slice(1).forEach(p => prof.push(p));
-  prof.push([1.4, -0.18], [0.0, -0.18], [-0.2, -0.18]);
+  prof.push([1.4, -0.18], [1.15, -0.5], [0.15, -0.5], [0.0, -0.18], [-0.2, -0.18]);
   const wall = sweep(a, b, prof, 10);
-  const top = new THREE.PlaneGeometry(2 * a + 0.4, 2 * b + 0.4);
+  const top = new THREE.PlaneGeometry(2 * a + 0.2, 2 * b + 0.2);
   const uvA = top.attributes.uv, pA = top.attributes.position;
   for (let i = 0; i < uvA.count; i++) uvA.setXY(i, pA.getX(i) * 0.06, pA.getY(i) * 0.06);
   const under = new THREE.PlaneGeometry(2 * a + 0.4, 2 * b + 0.4); under.rotateX(Math.PI); under.translate(0, 0, -0.18);
@@ -554,7 +562,7 @@ export function boardGeometry(w, d) {
 }
 
 /* ---------- a studio to reflect: dark floor, soft grey walls, a few large soft lights ---------- */
-export function studio() {
+export function studio(flat = false) {
   const sc = new THREE.Scene();
   const sg = new THREE.SphereGeometry(50, 48, 24), cols = [], p = sg.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -571,7 +579,19 @@ export function studio() {
   box(40, 16, 0, 38, 8, 3.2);          // overhead softbox
   box(10, 34, -36, 8, 14, 2.6, 0.6);   // left strip, a touch warm
   box(8, 30, 34, 6, -10, 2.0);         // right rim strip
-  box(80, 40, 0, 28, -36, 1.7);        // wide soft panel behind and above: what flat boards and trays mirror
+  if (!flat) box(80, 40, 0, 28, -36, 1.7);        // wide soft panel behind and above: what trays mirror
+  else {
+    // for the flat boards: a soft panel that falls off into shadow, split by dark gaps, so the sheet reads as metal
+    const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+    const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#e6e3de'); g.addColorStop(0.55, '#77746f'); g.addColorStop(0.8, '#2a2928'); g.addColorStop(1, '#111');
+    x.fillStyle = g; x.fillRect(0, 0, 8, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.9, 1.86, 1.8), side: THREE.DoubleSide });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), mat); m.position.set(0, 33, -23); m.lookAt(0, 0, 0); sc.add(m);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ color: 0x0a0a0a, side: THREE.DoubleSide }));
+    flag.position.set(-30, 20, -20); flag.lookAt(0, 0, 0); sc.add(flag);
+  }
   box(16, 40, 40, 14, 22, 1.2, 0.4);   // right front strip
   box(18, 6, 10, -6, 38, 0.9);         // low front bounce
   return sc;

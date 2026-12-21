@@ -90,10 +90,11 @@ function init() {
       uFog: { value: FOG },
       uL: { value: new THREE.Vector3(0.75, 0.32, 0.66).normalize() },
       uFogR: { value: new THREE.Vector2(70, 210) },
+      uLights: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0, 0, 9999)) },
     },
     vertexShader: `varying vec3 vW;varying float vD;
       void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `uniform float uT;uniform vec3 uDeep,uLift,uGlow,uFog,uL;uniform vec2 uFogR;varying vec3 vW;varying float vD;
+    fragmentShader: `uniform float uT;uniform vec3 uDeep,uLift,uGlow,uFog,uL;uniform vec3 uLights[8];uniform vec2 uFogR;varying vec3 vW;varying float vD;
       void main(){
         vec2 p=vW.xz;vec2 g=vec2(0.);
         vec2 d1=normalize(vec2(1.,.35));g+=d1*.55*.5*cos(dot(p,d1)*.55+uT*.55);
@@ -101,11 +102,21 @@ function init() {
         vec2 d3=normalize(vec2(.8,-.6));g+=d3*1.9*.1*cos(dot(p,d3)*1.9+uT*1.1);
         vec2 d4=normalize(vec2(-.9,-.3));g+=d4*3.7*.04*cos(dot(p,d4)*3.7+uT*1.6);
         vec3 n=normalize(vec3(-g.x*.35,1.,-g.y*.35));
-        vec3 V=normalize(cameraPosition-vW);vec3 Hh=normalize(uL+V);
-        float sp=pow(max(dot(n,Hh),0.),110.);
+        vec3 V=normalize(cameraPosition-vW);
         float fr=pow(1.-max(dot(n,V),0.),4.);
         vec3 c=mix(uDeep,uLift,clamp(fr*.9+.12,0.,1.));
-        c+=uGlow*sp*.5;
+        /* the tallest towers' lights on the water: thin, crisp columns from the shore towards the viewer, broken by the waves */
+        vec2 toF=vW.xz-cameraPosition.xz;float dF=length(toF);vec2 uF=toF/dF;
+        vec2 vd=normalize(vec2(V.x,V.z));float wv=dot(g,-vd);
+        float sp=0.;
+        for(int k=0;k<8;k++){
+          vec2 toL=uLights[k].xz-cameraPosition.xz;float dL=length(toL);
+          float a=abs(uF.x*toL.y-uF.y*toL.x)/dL;
+          float run=dL-dF;
+          float col=smoothstep(.0045,.0012,a)*step(0.,run)*(1.-smoothstep(4.,26.,run));
+          sp+=col*smoothstep(.06,.2,wv+.04*sin(dF*3.1+uT*1.7));
+        }
+        c+=uGlow*min(sp,1.)*.5;
         vec2 q=p/10.;vec2 w=max(fwidth(q),vec2(1e-4));vec2 gl2=abs(fract(q-.5)-.5)/w;
         c+=vec3(.75,.68,.55)*(1.-min(min(gl2.x,gl2.y),1.))*.045;
         gl_FragColor=vec4(mix(c,uFog,smoothstep(uFogR.x,uFogR.y,vD)),1.);
@@ -217,6 +228,10 @@ function init() {
     scene.add(new THREE.LineSegments(eg, M.faint));
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tops, 3));
     scene.add(new THREE.Points(tg, new THREE.PointsMaterial({ color: '#e7c995', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.8 })));
+    /* the eight tallest towers cast their light on the water */
+    boxes.map((b, i) => [b[2], i]).sort((x, y) => y[0] - x[0]).slice(0, 8).forEach(([, i], k) => {
+      water.uniforms.uLights.value[k].set(tops[i * 3], tops[i * 3 + 1], tops[i * 3 + 2]);
+    });
   }
 
   /* the route */

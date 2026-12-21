@@ -37,10 +37,11 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(studio(), 0.03).texture;
+  const envFlat = pmrem.fromScene(studio(true), 0.12).texture;
   pmrem.dispose();
   const M = materials(coarse);
-  const lit = sc => {
-    sc.environment = env;
+  const lit = (sc, e = env) => {
+    sc.environment = e;
     const key = new THREE.DirectionalLight(0xfff2e2, 1.5); key.position.set(-30, 50, 40); sc.add(key);
     const rim = new THREE.DirectionalLight(0xdfe8ff, 0.55); rim.position.set(40, 18, -30); sc.add(rim);
     return sc;
@@ -122,7 +123,7 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
   const FRAMES = [
     { t: new V3(0, 16, 0), hx: 18, hy: 20, el: 0.18 },
     { t: new V3(0, 17, 0), hx: SP * 4 + 13, hy: 20, el: 0.05 },
-    { t: C.clone().add(new V3(0, 1.2, 0)), hx: 14.5, hy: 17.5, el: 0.1 },
+    { t: C.clone().add(new V3(0.4, 1.6, 0)), hx: 16.6, hy: 19.6, el: 0.1 },
   ];
   const mixArea = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) });
 
@@ -141,7 +142,7 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
   function drawStage(m, now) {
     const pin = m.stage.rect, P = m.stage.P;
     if (!areas[0] || areas.needs) { measureStage(pin); areas.needs = false; }
-    const dt = Math.min(0.05, (now - lastT) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
 
     // drag with a little inertia: the fan keeps where you leave it, a shown piece settles back to face you
     lastP = P;
@@ -212,11 +213,38 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
   }
 
   /* ================= the scale ================= */
-  const S2 = lit(new THREE.Scene()), cam2 = new THREE.PerspectiveCamera(28, 1, 1, 1000);
+  const S2 = lit(new THREE.Scene(), envFlat), cam2 = new THREE.PerspectiveCamera(28, 1, 1, 1000);
   const scale = new THREE.Group(); S2.add(scale);
-  const body = new THREE.Mesh(new RoundedBoxGeometry(17, 1.7, 17, 5, 0.75), M.ceramic); body.position.y = 0.85; scale.add(body);
-  const platform = new THREE.Mesh(new RoundedBoxGeometry(15.4, 0.26, 15.4, 4, 0.12), M.steel); platform.position.y = 1.86; scale.add(platform);
-  const display = new THREE.Mesh(new RoundedBoxGeometry(4.6, 0.62, 0.1, 3, 0.04), M.glass); display.position.set(0, 0.86, 8.52); scale.add(display);
+  // a brushed steel base under a black glass top, with a lit readout showing through the glass
+  const body = new THREE.Mesh(new RoundedBoxGeometry(17, 1.6, 17, 5, 0.62), M.darkSteel); body.position.y = 0.8; scale.add(body);
+  const foot = new THREE.Mesh(new RoundedBoxGeometry(15.6, 0.3, 15.6, 3, 0.12), M.glass); foot.position.y = 0.12; scale.add(foot);
+  const TOP_Y = 1.82;
+  const platform = new THREE.Mesh(new RoundedBoxGeometry(16.5, 0.36, 16.5, 4, 0.14), M.blackGlass); platform.position.y = TOP_Y; scale.add(platform);
+  const rdC = document.createElement('canvas'); rdC.width = 512; rdC.height = 160;
+  const rdT = new THREE.CanvasTexture(rdC); rdT.colorSpace = THREE.SRGBColorSpace; rdT.anisotropy = 4;
+  let rdState = -1;
+  function readout(loaded) {
+    const st = loaded ? 1 : 0;
+    if (st === rdState) return; rdState = st;
+    const x = rdC.getContext('2d');
+    x.clearRect(0, 0, 512, 160);
+    x.textBaseline = 'alphabetic';
+    x.shadowColor = 'rgba(140,210,255,0.95)'; x.shadowBlur = 18; x.fillStyle = '#f2faff';
+    x.font = '500 104px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.textAlign = 'right';
+    x.globalAlpha = loaded ? 0.1 : 1;
+    x.fillText('0.0', 400, 124);
+    x.globalAlpha = 1;
+    x.font = '500 54px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.textAlign = 'left';
+    x.fillText('g', 418, 124);
+    x.shadowBlur = 8; x.font = '500 22px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(220,240,255,0.7)';
+    x.fillText('TARE', 24, 50);
+    x.beginPath(); x.arc(36, 112, 7, 0, Math.PI * 2); x.fillStyle = loaded ? '#9ff0c4' : 'rgba(220,240,255,0.35)'; x.fill();
+    rdT.needsUpdate = true;
+  }
+  readout(false);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { rdState = -1; readout(false); });
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.25), new THREE.MeshBasicMaterial({ map: rdT, transparent: true, depthWrite: false, toneMapped: false }));
+  display.rotation.x = -Math.PI / 2; display.position.set(0, TOP_Y + 0.185, 5.6); scale.add(display);
   const scaleShadow = blob(25, 25, true, 0.75); scaleShadow.position.y = 0.01; S2.add(scaleShadow);
   const scalePiece = makePiece(PIECES[1], M); const holder = new THREE.Group(); holder.add(scalePiece); S2.add(holder);
   scalePiece.rotation.set(-Math.PI / 2, 0, 0); scalePiece.updateMatrixWorld(true);
@@ -229,9 +257,12 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
     const r = sc.rect, p = sc.p;
     const land = easeIO((p - 0.08) / 0.5);
     holder.position.y = (1 - land) * 6.5;
-    platform.position.y = 1.86 - 0.08 * land;
-    holder.position.y -= 0.08 * land;
+    platform.position.y = TOP_Y - 0.05 * land;
+    display.position.y = TOP_Y + 0.185 - 0.05 * land;
+    holder.position.y -= 0.05 * land;
+    readout(land > 0.985);
     pieceShadow.material.opacity = 0.55 * land * land;
+    pieceShadow.position.y = TOP_Y + 0.184 - 0.05 * land;
     const f = { t: new V3(0, 2.6 + 2.2 * (1 - land), 0.5), hx: 18.5, hy: 13 + 3 * (1 - land), el: 0.52 + 0.1 * (1 - p) };
     const area = { x: 0, y: 0, w: r.width, h: r.height };
     placeCam(cam2, null, f, area, r.width, r.height);
@@ -260,17 +291,17 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
   }
 
   /* ================= the boards ================= */
-  const S4 = lit(new THREE.Scene()), cam4 = new THREE.PerspectiveCamera(28, 1, 1, 1000);
+  const S4 = lit(new THREE.Scene(), envFlat), cam4 = new THREE.PerspectiveCamera(28, 1, 1, 1000);
   const BOARDS = [[36, 25], [30, 21], [23, 16]];
   const boards = BOARDS.map(([w, d], i) => {
     const g = boardGeometry(w, d), grp = new THREE.Group(), inner = new THREE.Group();
-    [g.top, g.wall, g.under].forEach(x => inner.add(new THREE.Mesh(x, M.tiPlain)));
+    [g.top, g.wall, g.under].forEach(x => inner.add(new THREE.Mesh(x, M.tiBoard)));
     inner.rotation.x = -Math.PI / 2; grp.add(inner);
     const sh = blob(w + 5, d + 5, true, 0.7); sh.position.y = -0.17; grp.add(sh);
     S4.add(grp); return grp;
   });
-  const bStart = [[0, 0.18, 0, 0.0], [0.4, 0.37, 0.3, 0.0], [0.8, 0.56, 0.6, 0.0]];
-  const bEnd = [[-9, 0.18, -6, 0.1], [1.5, 0.37, 1.5, -0.04], [10.5, 0.56, 8.5, -0.16]];
+  const bStart = [[0, 0.18, 0, 0.0], [0.4, 0.74, 0.3, 0.0], [0.8, 1.3, 0.6, 0.0]];
+  const bEnd = [[-9, 0.18, -6, 0.1], [1.5, 0.74, 1.5, -0.04], [10.5, 1.3, 8.5, -0.16]];
   function poseBoards(p) {
     boards.forEach((b, i) => {
       const k = easeIO((p - 0.08 - i * 0.12) / 0.55);
@@ -316,9 +347,10 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
       const sh = blob(trayG.size[0] * 2 + 10, trayG.size[1] * 2 + 10, true, 0.75); sc.add(sh);
       fr = { el: 0.72 };
     } else if (kind === 'boards') {
+      sc.environment = envFlat;
       BOARDS.forEach(([w, d], i) => {
         const g = boardGeometry(w, d), grp = new THREE.Group(), inner = new THREE.Group();
-        [g.top, g.wall, g.under].forEach(x => inner.add(new THREE.Mesh(x, M.tiPlain)));
+        [g.top, g.wall, g.under].forEach(x => inner.add(new THREE.Mesh(x, M.tiBoard)));
         inner.rotation.x = -Math.PI / 2; grp.add(inner);
         const sh = blob(w + 5, d + 5, true, 0.6); sh.position.y = -0.17; grp.add(sh);
         const e = bEnd[i]; grp.position.set(e[0], e[1], e[2]); grp.rotation.y = e[3]; sc.add(grp);
@@ -340,7 +372,7 @@ export function start({ measure, coarse, onFail, onReady, stagePanels, stageArea
     const card = thumbQueue.shift();
     if (!card) { thumbsDone = true; return; }
     const img = card.querySelector('.set-thumb img');
-    const tw = Math.min(640, canvasW), th = Math.round(tw * 11 / 16);
+    const tw = Math.min(960, canvasW, Math.floor(canvasH * 16 / 11)), th = Math.round(tw * 11 / 16);
     if (!img || th > canvasH) { thumbsDone = true; return; }
     const { sc, fr } = setScene(card.dataset.set);
     const c = new THREE.PerspectiveCamera(26, tw / th, 1, 1000);

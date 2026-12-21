@@ -142,6 +142,7 @@ html:not(.gl) #gl{visibility:hidden}
 .coll-meter{width:min(100%,360px);height:2px;background:var(--rule);margin-top:clamp(18px,3.4vh,36px);overflow:hidden}
 .coll-meter b{display:block;height:100%;background:var(--heat);transform-origin:0 50%;transform:scaleX(.111);will-change:transform}
 .st-still{display:none}
+.st-shot{display:none}
 
 /* the pinned version */
 html.gl-try .stage{--u:72svh;height:calc(100svh + var(--u) * 11.4)}
@@ -182,6 +183,9 @@ html:not(.gl-try) .st-pin{display:contents}
 html:not(.gl-try) .st-area{display:none}
 html:not(.gl-try) .st-hero{order:1;padding:calc(var(--nav) + clamp(40px,7vw,96px)) var(--pad) 0}
 html:not(.gl-try) .st-still{order:2;display:block;padding:clamp(28px,4vw,56px) var(--pad) 0}
+html:not(.gl-try) .st-hero{position:relative}
+html:not(.gl-try) .st-shot{display:block;width:auto;height:min(74vh,560px,64vw);max-width:none;margin:36px auto 0}
+@media (min-width:900px){html:not(.gl-try) .st-hero{min-height:calc(var(--nav) + 8px + min(78vh,640px))}html:not(.gl-try) .st-shot{position:absolute;right:calc(var(--pad) + 2vw);top:calc(var(--nav) + 8px);height:min(78vh,640px);margin:0}}
 html:not(.gl-try) .st-still svg{display:block;width:100%;max-width:1100px;height:auto;margin:0 auto}
 html:not(.gl-try) .st-rail{order:3;padding:clamp(64px,8vw,120px) var(--pad) 0}
 html:not(.gl-try) .stage-mark{order:4}

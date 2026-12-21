@@ -55,19 +55,11 @@
   <!-- the device in 3D: closed, unfolded, ports, keys, flat -->
   <section class="xp" id="top" aria-label="GlowHint, from closed to flat">
     <div class="xp-pin" id="xpPin">
-      <div class="xp-gl" id="xpGl">
+      <div class="xp-gl gl-host" id="xpGl" data-gl-view="stage">
         <canvas id="gl" aria-hidden="true"></canvas>
-        <div class="xp-labels" id="xpLabels" aria-hidden="true"></div>
+        <div class="xp-labels gl-labels" id="xpLabels" aria-hidden="true"></div>
       </div>
-      <figure class="xp-fallback" aria-hidden="true">
-        <svg viewBox="0 -40 600 300">
-          <defs><linearGradient id="fbGlow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fe8ff" stop-opacity=".0"/><stop offset=".5" stop-color="#9fe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fe8ff" stop-opacity=".0"/></linearGradient></defs>
-          <line class="fd-ground" x1="20" y1="214" x2="580" y2="214"/>
-          <rect class="fd-base" x="150" y="198" width="300" height="12" rx="3"/>
-          <g transform="rotate(-110 450 197)"><rect class="fd-lid" x="450" y="186" width="300" height="10" rx="3"/><rect x="470" y="186" width="260" height="2" fill="url(#fbGlow)"/></g>
-          <circle class="fd-hinge" cx="450" cy="197" r="4"/>
-        </svg>
-      </figure>
+      <figure class="xp-fallback"><img src="img/still-open.webp" width="1600" height="900" alt="GlowHint open at 112 degrees, the bar shaped 4K touchscreen above a full keyboard with numeric keypad" decoding="async"></figure>
       <div class="xp-copy" id="xpCopy">
         <article class="ch ch-hero on" data-a="-1" data-b=".07">
           <p class="kicker mono"><span class="live-dot" aria-hidden="true"></span><span data-state-live>Live on Kickstarter</span><span data-state-closed hidden>Funded on Kickstarter</span><span class="sep" aria-hidden="true">/</span>Hong Kong</p>
@@ -85,7 +77,7 @@
           <h2 class="ch-h">Compact when folded. Powerful when unfolded.</h2>
           <p class="ch-p">Lift the lid and the upgraded 12.8 inch 4K touchscreen wakes up, crisp and vivid, with fluid 60Hz response under all ten fingers.</p>
           <dl class="ch-figs">
-            <div><dt class="mono">Hinge</dt><dd class="mono" id="xpDeg1">000&deg;</dd></div>
+            <div><dt class="mono">Hinge</dt><dd class="mono" id="xpDeg1">0&deg;</dd></div>
             <div><dt class="mono">Display</dt><dd class="mono">4K</dd></div>
             <div><dt class="mono">Touch</dt><dd class="mono">10<small>pt</small></dd></div>
           </dl>
@@ -120,7 +112,7 @@
           <h2 class="ch-h">21 mm thin. 180&deg; open.</h2>
           <p class="ch-p">Fold it and slip it into a backpack or laptop sleeve like a slim notebook. Open it all the way and the whole workstation is there, from travel mode to work mode in seconds.</p>
           <dl class="ch-figs">
-            <div><dt class="mono">Hinge</dt><dd class="mono" id="xpDeg2">110&deg;</dd></div>
+            <div><dt class="mono">Hinge</dt><dd class="mono" id="xpDeg2">180&deg;</dd></div>
             <div><dt class="mono">Folded</dt><dd class="mono">21<small>mm</small></dd></div>
             <div><dt class="mono">Footprint</dt><dd class="mono">36&times;14<small>cm</small></dd></div>
           </dl>
@@ -239,6 +231,12 @@
     </div>
   </section>
 
+  <!-- kinetic band -->
+  <section class="kin" aria-label="Type, touch, connect, fold">
+    <div class="kin-row" data-kin="-1" aria-hidden="true"><span>Type</span><i></i><span>Touch</span><i></i><span>Connect</span><i></i><span>Fold</span><i></i><span>Type</span><i></i><span>Touch</span><i></i><span>Connect</span><i></i><span>Fold</span><i></i></div>
+    <div class="kin-row kin-o" data-kin="1" aria-hidden="true"><span>12.8 in 4K</span><i></i><span>Nine ports</span><i></i><span>21 mm thin</span><i></i><span>180&deg; flat</span><i></i><span>12.8 in 4K</span><i></i><span>Nine ports</span><i></i><span>21 mm thin</span><i></i><span>180&deg; flat</span><i></i></div>
+  </section>
+
   <!-- craft and factory -->
   <section class="craft wrap" id="craft">
     <div class="craft-copy">
@@ -278,23 +276,28 @@
     <div class="specs-head">
       <p class="eyebrow mono reveal">12 / Specifications</p>
       <h2 class="h2 reveal">Everything, in one line each.</h2>
+      <p class="specs-hint mono reveal" aria-hidden="true">Scroll the list. The device turns to each part.</p>
     </div>
-    <table class="spec reveal">
+    <div class="specs-stage gl-host" data-gl-view="specs">
+      <img class="gl-still" src="img/still-specs.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+      <div class="gl-labels" aria-hidden="true"></div>
+    </div>
+    <table class="spec">
       <caption class="sr">GlowHint specifications</caption>
       <tbody>
-        <tr><th scope="row">Display</th><td>12.8 inch 4K touchscreen, 60 Hz</td></tr>
-        <tr><th scope="row">Touch</th><td>10 point multi touch</td></tr>
-        <tr><th scope="row">Body</th><td>CNC machined, anodized aluminum</td></tr>
-        <tr><th scope="row">Thickness</th><td>21 mm folded</td></tr>
-        <tr><th scope="row">Footprint</th><td>36 &times; 14 cm</td></tr>
-        <tr><th scope="row">Hinge</th><td>180&deg; fold, lays flat</td></tr>
-        <tr><th scope="row">Keys</th><td>1.5 mm travel, spacing widened by 3.12 mm</td></tr>
-        <tr><th scope="row">Backlight</th><td>3 modes, FN + Q, FN + W, FN + E</td></tr>
-        <tr><th scope="row">Audio</th><td>Dual 8&Omega; 1.5 W speakers</td></tr>
-        <tr><th scope="row">Ports</th><td>2 &times; USB-C, 4 &times; USB-A, 1 &times; HDMI, SD and TF card slots</td></tr>
-        <tr><th scope="row">Systems</th><td>Windows, macOS, Linux, Android. No drivers required</td></tr>
-        <tr><th scope="row">Layouts</th><td>US Windows by default, eight more as add ons</td></tr>
-        <tr><th scope="row">Warranty</th><td>1 year manufacturer warranty</td></tr>
+        <tr data-part="display" data-short="12.8 in 4K, 60 Hz"><th scope="row">Display</th><td>12.8 inch 4K touchscreen, 60 Hz</td></tr>
+        <tr data-part="touch" data-short="10 point multi touch"><th scope="row">Touch</th><td>10 point multi touch</td></tr>
+        <tr data-part="body" data-short="CNC machined aluminum"><th scope="row">Body</th><td>CNC machined, anodized aluminum</td></tr>
+        <tr data-part="thick" data-short="21 mm folded"><th scope="row">Thickness</th><td>21 mm folded</td></tr>
+        <tr data-part="foot" data-short="36 &times; 14 cm"><th scope="row">Footprint</th><td>36 &times; 14 cm</td></tr>
+        <tr data-part="hinge" data-short="180&deg;, lays flat"><th scope="row">Hinge</th><td>180&deg; fold, lays flat</td></tr>
+        <tr data-part="keys" data-short="1.5 mm travel"><th scope="row">Keys</th><td>1.5 mm travel, spacing widened by 3.12 mm</td></tr>
+        <tr data-part="light" data-short="3 modes"><th scope="row">Backlight</th><td>3 modes, FN + Q, FN + W, FN + E</td></tr>
+        <tr data-part="audio" data-short="Dual 8&Omega; 1.5 W"><th scope="row">Audio</th><td>Dual 8&Omega; 1.5 W speakers</td></tr>
+        <tr data-part="ports" data-short="9 ports, one edge"><th scope="row">Ports</th><td>2 &times; USB-C, 4 &times; USB-A, 1 &times; HDMI, SD and TF card slots</td></tr>
+        <tr data-part="systems" data-short="No drivers required"><th scope="row">Systems</th><td>Windows, macOS, Linux, Android. No drivers required</td></tr>
+        <tr data-part="layout" data-short="US Windows, 8 more"><th scope="row">Layouts</th><td>US Windows by default, eight more as add ons</td></tr>
+        <tr data-part="warranty" data-short="1 year"><th scope="row">Warranty</th><td>1 year manufacturer warranty</td></tr>
       </tbody>
     </table>
   </section>
@@ -305,13 +308,17 @@
       <p class="eyebrow mono reveal">13 / In the box</p>
       <h2 class="h2 reveal">Open it and start.</h2>
     </div>
+    <div class="box-stage gl-host" data-gl-view="box">
+      <img class="gl-still" src="img/still-box.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async">
+      <div class="gl-labels" aria-hidden="true"></div>
+    </div>
     <ol class="box-items">
       <li class="bx reveal">
         <svg class="bx-art" viewBox="0 0 360 150" aria-hidden="true">
           <rect class="bx-o" x="10" y="10" width="340" height="130" rx="9"/>
           <rect class="bx-i" x="28" y="34" width="304" height="92" rx="4"/>
-          <path class="bx-k" d="M40 52H320M40 70H320M40 88H320M40 106H320"/>
-          <path class="bx-k" d="M70 52V70M100 52V70M130 52V70M160 52V70M190 52V70M220 52V70M250 52V70M280 52V70M85 70V88M115 70V88M145 70V88M175 70V88M205 70V88M235 70V88M265 70V88M295 70V88M95 88V106M125 88V106M155 88V106M185 88V106M215 88V106M245 88V106M275 88V106M120 106V126M240 106V126"/>
+          <path class="bx-k" d="M40 52H252M40 70H252M40 88H252M40 106H252M40 124H252M264 52H320M264 70H320M264 88H320M264 106H320M264 124H320"/>
+          <path class="bx-k" d="M54 52V106M68 52V106M82 52V106M96 52V106M110 52V106M124 52V106M138 52V106M152 52V106M166 52V106M180 52V106M194 52V106M208 52V106M222 52V106M236 52V106M250 52V106M120 106V124M200 106V124M278 52V124M292 52V106M306 52V124"/>
           <line class="bx-g" x1="40" y1="22" x2="320" y2="22"/>
         </svg>
         <p class="bx-q mono">&times;1</p>
@@ -348,8 +355,9 @@
       <p class="eyebrow mono reveal">14 / Stretch goals</p>
       <h2 class="h2 reveal">Every milestone goes back into GlowHint.</h2>
     </div>
-    <div class="goal-track reveal" id="goalTrack" style="--p:.1">
-      <div class="gt-line"><b></b></div>
+    <div class="goal-track reveal" id="goalTrack">
+      <div class="gt-read"><p class="gt-val mono"><span class="sr">US$138,922 pledged</span><b id="gtVal" aria-hidden="true">US$138,922</b></p><p class="gt-sub mono">pledged so far, the first stretch goal unlocked</p></div>
+      <div class="gt-line" aria-hidden="true"><b id="gtFill"></b><i id="gtHead"></i></div>
       <ol class="gt-steps">
         <li class="done"><span class="mono">US$100K</span><h3>Ultra thin keyboard protector</h3><p>Free for all backers. Unlocked.</p></li>
         <li><span class="mono">US$200K</span><h3>Ultra slim keyboard sleeve</h3><p>A custom fit protective sleeve for every backer.</p></li>
@@ -450,6 +458,10 @@
   <!-- contact and final cta -->
   <section class="end" id="contact">
     <div class="end-glow" aria-hidden="true"></div>
+    <div class="end-stage gl-host" data-gl-view="end">
+      <img class="gl-still" src="img/still-closed.webp" width="1600" height="900" alt="" loading="lazy" decoding="async">
+      <div class="gl-labels" aria-hidden="true"></div>
+    </div>
     <div class="wrap end-in">
       <h2 class="end-title reveal"><span data-end-live>One device.<br>A smarter workspace.</span><span data-end-closed hidden>Follow GlowHint.</span></h2>
       <a class="btn btn-glow btn-xl reveal" href="https://www.kickstarter.com/projects/732362830/glowhint-9-in-1-foldable-keyboard-with-4k-touchscreen" target="_blank" rel="noopener" data-ks-long>Back GlowHint on Kickstarter</a>

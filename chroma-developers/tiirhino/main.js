@@ -160,7 +160,7 @@
         readout.classList.add('done');
         var t0 = performance.now(), dur = 1600;
         (function step(now) {
-          var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+          var k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
           purity.textContent = (99.947 * e).toFixed(3);
           if (k < 1) requestAnimationFrame(step);
         })(t0);

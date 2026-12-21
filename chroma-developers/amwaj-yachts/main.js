@@ -93,6 +93,8 @@
   function onScroll(){
     var y=window.scrollY||window.pageYOffset;
     hdr.classList.toggle('solid',y>heroH-80);
+    var hm=y+36,dk=false;for(var d=0;d<darkBoxes.length;d++){if(hm>darkBoxes[d].top&&hm<darkBoxes[d].bottom){dk=true;break}}
+    hdr.classList.toggle('dk',dk);
     if(mnav.hidden)hdr.classList.toggle('hide',y>lastY+4&&y>heroH);
     if(y<lastY-4)hdr.classList.remove('hide');
     wa.classList.toggle('show',y>heroH*.6);
@@ -101,8 +103,9 @@
     wa.classList.toggle('away',away);
     lastY=y;
   }
-  var awayEls=[];
-  function measureAway(){awayEls=['book','visit'].map(function(id){var el=document.getElementById(id);var r=el.getBoundingClientRect(),sy=window.scrollY||0;return{top:r.top+sy,bottom:r.bottom+sy+2000}})}
+  /* over the dark sections (and the night route) the header turns dark too */
+  var awayEls=[],darkBoxes=[];
+  function measureAway(){var sy=window.scrollY||0;darkBoxes=[];['experiences','visit','route'].forEach(function(id){var el=document.getElementById(id);if(!el||(id==='route'&&!document.documentElement.classList.contains('rgl')))return;var b=el.getBoundingClientRect();darkBoxes.push({top:b.top+sy,bottom:b.bottom+sy})});var ft=document.querySelector('.ftr');if(ft){var fb=ft.getBoundingClientRect();darkBoxes.push({top:fb.top+sy,bottom:fb.bottom+sy+400})}awayEls=['book','visit'].map(function(id){var el=document.getElementById(id);var r=el.getBoundingClientRect(),sy=window.scrollY||0;return{top:r.top+sy,bottom:r.bottom+sy+2000}});onScroll()}
   measureAway();window.addEventListener('load',measureAway);
   window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',function(){heroH=window.innerHeight;measureAway()},{passive:true});
@@ -150,7 +153,7 @@
     if(el.__c)return;el.__c=1;
     var to=parseFloat(el.getAttribute('data-count')),dec=+(el.getAttribute('data-dec')||0),suf=el.getAttribute('data-suffix')||'',t0=performance.now(),D=1600;
     function f(n){return dec?n.toFixed(dec):Math.round(n).toLocaleString('en-US')}
-    (function step(now){var p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,4);el.textContent=f(to*e)+suf;if(p<1)requestAnimationFrame(step)})(t0);
+    (function step(now){var p=Math.max(0,Math.min(1,(now-t0)/D)),e=1-Math.pow(1-p,4);el.textContent=f(to*e)+suf;if(p<1)requestAnimationFrame(step)})(t0);
   }
 
   /* scroll driven motion: progress line, hero copy drift, photo parallax, route line. One read pass, one write pass per frame */
