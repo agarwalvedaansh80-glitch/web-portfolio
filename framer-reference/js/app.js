@@ -445,11 +445,27 @@
   let lastMinute = -1, developedFlag = false, lastFgDark = null;
   const varCache = {};
   const setVar = (k, v) => { if (varCache[k] !== v) { varCache[k] = v; root.style.setProperty(k, v); } };
+  // night story: the clock holds each chapter's own time while that chapter is on screen
+  const NIGHT_T = [64, 111, 146, 270, 398];
+  let nightEl = null;
+  function nightClock(sy, m) {
+    nightEl = nightEl || document.querySelector('.night');
+    if (!nightEl) return m;
+    const top = nightEl.offsetTop, h = nightEl.offsetHeight;
+    const np = (sy - top) / Math.max(1, h - vh);
+    if (np < 0) return sy > top - vh ? Math.min(m, NIGHT_T[0]) : m;
+    if (np > 1) return sy < top + h ? NIGHT_T[4] : Math.max(m, NIGHT_T[4]);
+    const c = np * 5.25 - 0.02;
+    const i = Math.max(0, Math.min(4, Math.floor(c))), local = c - i;
+    const k = c < 0 ? 0 : clamp((local - 0.94) / 0.06);
+    const next = i < 4 ? NIGHT_T[i + 1] : Math.max(NIGHT_T[4], m);
+    return lerp(NIGHT_T[i], next, k);
+  }
   let lastTlY = -1, lastTlM = 0;
   function updateTimeline(sy) {
     if (Math.abs(sy - lastTlY) < 0.5) return lastTlM;
     lastTlY = sy;
-    const m = minutesAt(sy);
+    const m = nightClock(sy, minutesAt(sy));
     lastTlM = m;
     let i = 0; while (i < PAL.length - 2 && m > PAL[i + 1].m) i++;
     const A = PAL[i], B = PAL[i + 1], t = clamp((m - A.m) / (B.m - A.m));
