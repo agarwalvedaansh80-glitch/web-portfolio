@@ -60,3 +60,8 @@ export function schedule(sel){
  const days=[...used].sort((a,b)=>a-b), map=new Map(days.map((d,i)=>[d,i+1]));
  return {total:days.length, jobs:new Map(site.map(j=>[j.id,{...j,from:map.get(j.s),to:map.get(j.e)}]))};
 }
+
+export const FLOORS={oak:'Oak vinyl',walnut:'Walnut vinyl',carpet:'Carpet tiles',porcelain:'Porcelain'};
+export const FLOOR_SW={oak:'#c99a63',walnut:'#7b4c2e',carpet:'#6f6c6b',porcelain:'#dcd7cd'};
+export const JOIN={'#761a2c':'Make red','#1f3a4d':'Deep blue','#2f4a3a':'Forest green','#2b2827':'Charcoal','#8a6a4a':'Bronze oak'};
+export const WALLS={'#eee9e0':'Warm white','#dfe3e2':'Soft grey','#dcc8b4':'Sand','#c2cfbb':'Sage'};
