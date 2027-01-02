@@ -37,6 +37,7 @@ export class Office{
    win:M(0xbcd3dd,{emissive:0x8fb4c4,emissiveIntensity:.35}),glow:M(0xffe9c2,{emissive:0xffd48a,emissiveIntensity:.9}),
    screen:M(0x10131a,{emissive:0x2a3a55,emissiveIntensity:.5}),fabric:M(0x9a8f84),blind:M(0xe7e0d2)};
   this.logo=new THREE.MeshBasicMaterial({map:logoTex()});
+  this.redrawLogo=()=>{this.logo.map.dispose();this.logo.map=logoTex();this.draw()};
   this.root=new THREE.Group();this.scene.add(this.root);
   this.view={az:.62,el:.72,zoom:1,mode:'iso',yaw:0,pitch:-.08,pos:new THREE.Vector3(0,1.6,0)};
   this.shown=new Set();this.anim=new Map();this.size=1100;
@@ -153,11 +154,13 @@ export class Office{
   if(state.inProgress){this.box('kit',m.board,L+.9,.09,F-.7,1.2,.16,.6,.25);this.box('kit',m.orange,L+2,.18,F-.55,.45,.34,.3);
    for(const s of [-.25,.25])this.box('kit',m.steel,L+2.7+s,.55,F-.8,.05,1.1,.05);for(let y=.25;y<1.1;y+=.25)this.box('kit',m.steel,L+2.7,y,F-.8,.5,.04,.12)}
   // merge
-  const fresh=[];
+  const fresh=[],names=new Set(this.parts.keys());
+  if(phone){const all=new Map();for(const [g,mats] of this.parts)if(g!=='kit'&&g!=='shell'&&(this.shown.has(g)||!this.ready)){for(const [k,l] of mats){if(!all.has(k))all.set(k,[]);all.get(k).push(...l)}this.parts.delete(g)}
+   const sh=this.parts.get('shell');for(const [k,l] of sh){if(!all.has(k))all.set(k,[]);all.get(k).push(...l)}this.parts.delete('shell');this.parts.set('settled',all)}
   for(const [g,mats] of this.parts){const grp=new THREE.Group();grp.name=g;
    for(const [mat,list] of mats){const mesh=new THREE.Mesh(mergeGeometries(list),mat);mesh.castShadow=mat!==m.glass&&g!=='shell'&&g!=='ceiling';mesh.receiveShadow=mat!==m.glow;grp.add(mesh);list.forEach(q=>q.dispose())}
-   this.root.add(grp);if(!this.shown.has(g)&&this.ready&&g!=='kit')fresh.push(grp)}
-  this.shown=new Set(this.parts.keys());this.ready=true;
+   this.root.add(grp);if(!this.shown.has(g)&&this.ready&&g!=='kit'&&g!=='settled')fresh.push(grp)}
+  this.shown=names;this.ready=true;
   const now=performance.now();this.anim.clear();fresh.forEach(g=>{g.position.y=.6;this.anim.set(g,now)});
   // walls shown only when walking inside
   this.extra=new THREE.Group();const e1=new THREE.Mesh(new THREE.BoxGeometry(W,H,.1),wm),e2=new THREE.Mesh(new THREE.BoxGeometry(.1,H,D),wm),
@@ -165,14 +168,14 @@ export class Office{
   this.extra.add(e1,e2,c);this.extra.visible=this.view.mode==='walk';this.root.add(this.extra);
   this.r.shadowMap.needsUpdate=true;this.draw();
  }
- night(on){this.hemi.intensity=on?.55:1.9;this.sun.intensity=on?.25:1.7;this.sun.color.set(on?0x9db4ff:0xfff1de);
+ night(on){this.hemi.intensity=on?.9:1.9;this.sun.intensity=on?.25:1.7;this.sun.color.set(on?0x9db4ff:0xfff1de);
   this.m.glow.emissiveIntensity=on?2.2:.9;this.m.win.emissive.set(on?0x16213d:0x8fb4c4);this.m.win.color.set(on?0x1b2744:0xbcd3dd);this.m.screen.emissiveIntensity=on?1.4:.5;this.draw()}
  mode(k){const v=this.view;v.mode=k;v.zoom=1;if(k==='iso'){v.az=.62;v.el=.72}if(k==='plan'){v.az=0;v.el=1.5697}
-  if(this.extra)this.extra.visible=k==='walk';if(k==='walk')this.goto('entry',true);this.r.shadowMap.needsUpdate=true;this.cam.fov=k==='walk'?70:28;this.resize()}
+  if(this.extra)this.extra.visible=k==='walk';if(k==='walk')this.goto('entry',true);this.r.shadowMap.needsUpdate=true;this.cam.fov=k==='walk'?70:k==='plan'?8:28;this.resize()}
  goto(spot,jump){const q=this.rooms,v=this.view;const S={entry:[q.R-1.6,q.F-.35,.62],reception:[q.L+this.W*.56+.3,q.F-.25,.05],desks:[q.L+1.2,q.F-1.2,-.75],
-   meeting:[q.mx+.35,q.mz-.3,-.45],pantry:[q.L+2.6,q.B+2.6,.85],lounge:[q.R-3.1,q.F-1.5,-1.85]}[spot];
-  const to=new THREE.Vector3(S[0],1.6,S[1]);if(jump){v.pos.copy(to);v.yaw=S[2];v.pitch=-.12;this.fly=null;this.draw();return}
-  this.fly={t:performance.now(),p:v.pos.clone(),y:v.yaw,to,ty:S[2]};this.tick()}
+   meeting:[q.mx+.35,q.mz-.3,-.45],pantry:[q.L+2.6,q.B+2.6,.85],lounge:[q.R-1.9,q.F-3.3,-2.86,-.4]}[spot];
+  const to=new THREE.Vector3(S[0],1.6,S[1]);if(jump){v.pos.copy(to);v.yaw=S[2];v.pitch=S[3]||-.12;this.fly=null;this.draw();return}
+  this.fly={t:performance.now(),p:v.pos.clone(),y:v.yaw,to,ty:S[2],x:v.pitch,tx:S[3]||-.12};this.tick()}
  zoom(k){this.view.zoom=Math.max(.6,Math.min(2.4,this.view.zoom*k));this.draw()}
  reset(){this.mode(this.view.mode)}
  controls(){const c=this.canvas,pts=new Map();let pinch=0;
@@ -188,11 +191,12 @@ export class Office{
  tick(){if(this.looping)return;this.looping=true;const f=()=>{const busy=this.anim.size||this.fly||(this.spin&&this.visible&&!document.hidden);this.render();if(busy)requestAnimationFrame(f);else this.looping=false};requestAnimationFrame(f)}
  render(){if(!this.visible||!this.W)return;const now=performance.now(),v=this.view;
   if(this.anim.size){for(const [g,t] of this.anim){const k=Math.min(1,(now-t)/420);g.position.y=.6*Math.pow(1-k,3);if(k===1)this.anim.delete(g)}this.r.shadowMap.needsUpdate=true;this.tick()}
-  if(v.mode==='walk'){if(this.fly){const f=this.fly,k=Math.min(1,(now-f.t)/1400),s=k*k*(3-2*k);v.pos.lerpVectors(f.p,f.to,s);v.yaw=f.y+(f.ty-f.y)*s;if(k===1)this.fly=null}
+  if(v.mode==='walk'){if(this.fly){const f=this.fly,k=Math.min(1,(now-f.t)/1400),s=k*k*(3-2*k);v.pos.lerpVectors(f.p,f.to,s);v.yaw=f.y+(f.ty-f.y)*s;v.pitch=f.x+(f.tx-f.x)*s;if(k===1)this.fly=null}
    this.cam.position.copy(v.pos);this.cam.rotation.set(v.pitch,v.yaw,0,'YXZ')}
-  else{const az=v.az+(this.spin?Math.sin(now/9000)*.28:0),asp=this.cam.aspect,ext=v.mode==='plan'?Math.max(this.W/asp,this.D)*1.08:Math.max((this.W*.86+this.D*.62)/asp,(this.W+this.D)*.46+1.2);
-   const dist=ext/(2*Math.tan(14*Math.PI/180))/v.zoom+(v.mode==='plan'?2.7:0);
-   this.cam.position.set(Math.sin(az)*Math.cos(v.el)*dist,Math.sin(v.el)*dist+.8,Math.cos(az)*Math.cos(v.el)*dist);this.cam.lookAt(0,v.mode==='plan'?0:.75,0)}
+  else{const az=v.az+(this.spin?Math.sin(now/9000)*.28:0),el=v.el,ty=v.mode==='plan'?0:.75,t=Math.tan(this.cam.fov*Math.PI/360),asp=this.cam.aspect;
+   const d=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),r=new THREE.Vector3(Math.cos(az),0,-Math.sin(az)),u=new THREE.Vector3().crossVectors(d,r),p=new THREE.Vector3();
+   let dist=0;for(let i=0;i<8;i++){p.set((i&1?.5:-.5)*this.W+(i&1?.05:-.15),(i&2?2.75:-.18)-ty,(i&4?.5:-.5)*this.D+(i&4?.05:-.15));dist=Math.max(dist,p.dot(d)+Math.max(Math.abs(p.dot(r))/(t*asp),Math.abs(p.dot(u))/t))}
+   dist*=1.04/v.zoom;this.cam.position.copy(d).multiplyScalar(dist);this.cam.position.y+=ty;this.cam.lookAt(0,ty,0)}
   this.r.render(this.scene,this.cam)}
- snapshot(){this.render();return this.canvas.toDataURL('image/png')}
+ snapshot(){const v=this.visible;this.visible=true;this.render();this.visible=v;return this.canvas.toDataURL('image/png')}
 }

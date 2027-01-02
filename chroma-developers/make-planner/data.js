@@ -18,7 +18,7 @@ export const GROUPS=[
   ['ceiling','Gypsum ceiling and bulkheads','With cove light',10,16],
   ['glass','Glass partitions','Black framed meeting room front',18,21],
   ['doors','Doors and ironmongery','Frames, leaves, handles, closers',20,23],
-  ['acoustic','Acoustic wall panels','Timber slats on the main wall',20,23]]],
+  ['acoustic','Acoustic wall panels','Timber slats on the main wall',21,24]]],
  ['mep','AC, power and plumbing',[
   ['power','Electrical wiring and power','Circuits, sockets and floor boxes',5,12],
   ['ac','Air conditioning and ducting','Ducts, diffusers and controls',6,14],

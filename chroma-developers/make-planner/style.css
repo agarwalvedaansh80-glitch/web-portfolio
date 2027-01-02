@@ -7,7 +7,7 @@ a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-h1,h2,h3{line-height:1.08;letter-spacing:-.015em}
+h1,h2,h3{line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
 h1{font-size:clamp(2.3rem,5.4vw,4.6rem);font-weight:800}
 h2{font-size:clamp(1.8rem,3.6vw,3rem);font-weight:800}
 h3{font-size:1.15rem;font-weight:700}
@@ -82,7 +82,7 @@ footer a{display:inline-flex;min-height:44px;align-items:center;margin-right:18p
 .walking #spots{display:flex}
 .lab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:20px}
 .lab b{font-size:1.5rem;font-weight:800;white-space:nowrap}
-.lab input{width:6ch;text-align:right;background:none;border:0;border-bottom:3px solid var(--grey);font-weight:800;font-size:1.5rem}
+.lab input{width:6ch;min-height:44px;text-align:right;background:none;border:0;border-bottom:3px solid var(--grey);font-weight:800;font-size:1.5rem}
 input[type=range]{width:100%;height:44px;appearance:none;background:none;margin-top:6px}
 input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p),#c9cbca var(--p))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;margin-top:-13px;background:var(--red);border-radius:8px;box-shadow:0 3px 10px #0004}
@@ -151,22 +151,31 @@ dialog .btn{flex:1}
 @media (max-width:900px){
  header{gap:8px;min-height:64px;flex-wrap:wrap}
  header .logo img{height:32px}
- header nav .hide{display:none}
+ header nav a.hide{display:none}
  header nav a:not(.btn){padding:0 8px;font-size:.82rem}
  header .btn{min-height:44px;padding:0 12px;font-size:.8rem}
  .hero{grid-template-columns:1fr;min-height:0}
  .stage{height:52vh}
- .plan{grid-template-columns:1fr;padding-top:0}
+ .plan{display:flex;flex-direction:column;align-items:stretch;padding-top:0}
  .view{position:sticky;top:64px;order:-1;background:var(--bg);z-index:5;padding-top:8px;border-bottom:1px solid #c6c9c8;margin:0 -16px;padding-left:16px;padding-right:16px}
  .view .stage{height:32svh;min-height:200px}
   .walking .tools{top:0;bottom:auto}
  .tools{top:auto;bottom:0}
  .tools button{width:44px;height:44px}
  .play button{width:48px;height:48px}
- .view .stats,.view .onsite{display:none}
+ .view .stats{display:none}
+ .view .onsite{font-size:.75rem;margin:2px 0 0}
+ .view .tabs{flex-wrap:nowrap;gap:4px;margin-bottom:0}
+ .view .tabs .btn{flex:1;padding:0 4px;font-size:.8rem;white-space:nowrap}
+ .view .play{margin-top:4px;gap:12px}
+ .view .play h2{font-size:1.1rem}
+ .view .line{height:32px;gap:2px}
+ .view .line button::before{top:8px;bottom:8px}
+ .view .line button.at::before{top:3px;bottom:3px}
 }
+@media (max-width:900px) and (orientation:portrait) and (max-height:700px){.view .stage{height:28svh;min-height:170px}.view .onsite{display:none}}
 @media (max-width:420px){header nav a:not(.btn):not(.keep){display:none}}
-@media (max-height:520px) and (orientation:landscape){.view{position:static}.view .stage{height:80svh}}
+@media (max-height:520px) and (orientation:landscape){.plan .view{position:static}.plan .view .stage{height:calc(100svh - 128px);min-height:180px;touch-action:pan-y}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}#intro{display:none}}
 @media print{
  body>*{display:none!important}

@@ -121,7 +121,7 @@ function gantt(){
 // ---------- message, share, print, calendar file ----------
 function message(){
  const L=['Hello Make, I would like a free site visit.',`Office size: ${S.size.toLocaleString('en-US')} sq ft`];
- if(S.move)L.push(`Move-in day: ${fmt(S.move,{day:'numeric',month:'long',year:'numeric'})}`,`Work starts by: ${fmt(startDate())} (${plan.total} days)`);
+ if(S.move)L.push(`Move-in day: ${fmt(S.move,{day:'numeric',month:'long',year:'numeric'})}`);if(S.move&&plan.total)L.push(`Work starts by: ${fmt(startDate())} (${plan.total} days)`);
  L.push('','Services:');
  GROUPS.forEach(([,name,jobs])=>{const on=jobs.filter(j=>S.sel.has(j[0]));if(on.length)L.push(`${name}: ${on.length===jobs.length?'all':on.map(j=>j[1]).join(', ')}`)});
  if(!S.sel.size)L.push('To be discussed');
@@ -140,7 +140,7 @@ $('#pdf').onclick=()=>{$('#print').replaceChildren(el('h2',{textContent:'Make In
  setTimeout(()=>print(),150)};
 $('#ics').onclick=e=>{if(!S.move){const b=e.target;b.textContent='Pick a move-in day first';setTimeout(()=>b.textContent='Add dates to calendar',2000);return}
  const d=x=>iso(x).replace(/-/g,''),ev=(x,t)=>`BEGIN:VEVENT\r\nUID:${d(x)}-${t.length}@makeinteriors\r\nDTSTAMP:${d(today)}T000000Z\r\nDTSTART;VALUE=DATE:${d(x)}\r\nSUMMARY:${t}\r\nEND:VEVENT\r\n`;
- const a=el('a',{download:'make-office-plan.ics',href:URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Make Interiors//Planner//EN\r\n${ev(startDate(),'Office fit out starts (Make Interiors)')}${ev(S.move,'Move-in day')}END:VCALENDAR\r\n`],{type:'text/calendar'}))});document.body.append(a);a.click();a.remove()};
+ const a=el('a',{download:'make-office-plan.ics',href:URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Make Interiors//Planner//EN\r\n${plan.total?ev(startDate(),'Office fit out starts (Make Interiors)'):''}${ev(S.move,'Move-in day')}END:VCALENDAR\r\n`],{type:'text/calendar'}))});document.body.append(a);a.click();a.remove()};
 
 // ---------- 3D controls ----------
 $('#zin').onclick=()=>office.zoom(1.2);$('#zout').onclick=()=>office.zoom(1/1.2);$('#reset').onclick=()=>office.reset();
@@ -149,4 +149,4 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.quer
 document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>office.goto(b.dataset.spot));
 let night=false;$('#night').onclick=e=>{night=!night;e.target.classList.toggle('on',night);e.target.setAttribute('aria-pressed',night);office.night(night)};
 changed();
-document.fonts?.ready.then(()=>{office.logo.map.dispose();office.draw()});
+document.fonts?.ready.then(()=>{office.redrawLogo()});
