@@ -13,7 +13,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-115 -95 810 810'%3E%3Crect x='-115' y='-95' width='810' height='810' rx='150' fill='%23761a2c'/%3E%3Cpath fill='white' d='M25 146Q25 132 39 132H112Q124 132 132 153C155 133 190 122 225 122C268 122 300 138 322 167C350 137 392 122 436 122C510 122 555 165 555 250V464Q555 478 541 478H466Q452 478 452 464V262C452 228 436 212 408 212C372 212 340 240 340 292V464Q340 478 326 478H254Q240 478 240 464V262C240 228 222 212 190 212C158 212 128 240 128 290V464Q128 478 114 478H39Q25 478 25 464Z'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="js/planner.js"></script>
+<script type="module" src="js/planner.js" onerror="document.documentElement.className='nojs'"></script>
+<script nomodule>document.documentElement.className='nojs'</script>
+<noscript><style>#intro{display:none}.rv{transform:none;opacity:1}#track{height:100svh}.nojsnote{display:block!important;margin-bottom:24px}.fallback{display:block!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}</style></noscript>
 </head>
 <body class="planner">
 <header data-tone="dark">
@@ -37,10 +39,11 @@
 </div></div>
 <div class="panel">
 <h1>Plan your office.</h1>
+<p class="nojsnote">The planner did not load. Reload the page, or call us on <a class="ul" href="tel:+971507822509">+971 50 782 2509</a>.</p>
 <section><div class="lab"><h2>Size</h2><span class="inp"><input id="num" inputmode="numeric" aria-label="Office size in square feet"> sq ft</span></div>
 <input type="range" id="range" min="400" max="1800" step="50" aria-label="Office size">
 <div class="stats"><p><b id="st-m2"></b>m²</p><p><b id="st-desks"></b>desks</p><p><b id="st-seats"></b>meeting seats</p></div>
-<p class="note">Larger than 1,800 sq ft? <a class="ul" href="https://wa.me/971507822509?text=Hello%20Make%2C%20my%20office%20is%20larger%20than%201%2C800%20sq%20ft.%20Please%20share%20a%20programme." target="_blank" rel="noopener">Ask for a programme</a></p></section>
+<p class="note big">Larger than 1,800 sq ft? <a class="ul" href="https://wa.me/971507822509?text=Hello%20Make%2C%20my%20office%20is%20larger%20than%201%2C800%20sq%20ft.%20Please%20share%20a%20programme." target="_blank" rel="noopener">Ask for a programme</a></p></section>
 <section><div class="lab"><h2>Services</h2><b id="picked"></b></div>
 <div class="chips" role="group" aria-label="Quick scope"><button type="button" data-preset="full">Full fit-out</button><button type="button" data-preset="base">Base build</button><button type="button" data-preset="interiors">Interiors</button><button type="button" data-preset="clear">Clear</button></div>
 <div id="services"></div></section>

@@ -232,12 +232,12 @@ function patch(mat,U,shade,depth){mat.onBeforeCompile=s=>{Object.assign(s.unifor
 
 // ---------------------------------------------------------------- stage
 export class Stage{
- constructor(canvas,{bg='#4a0f1c',sign='Your logo',onframe,logoPaths}={}){
+ constructor(canvas,{bg='#4a0f1c',sign='Your logo',onframe,logoPaths}={}){this.fast=this.bad=0;this.need=50;
   this.canvas=canvas;this.onframe=onframe;this.sign=sign;this.logoPaths=logoPaths;
   const r=this.r=new WebGLRenderer({canvas,antialias:!soft,alpha:false,powerPreference:'high-performance'});
   this.setBase();r.setPixelRatio(this.base);
   r.toneMapping=NeutralToneMapping;r.toneMappingExposure=.94;r.shadowMap.enabled=!coarse;r.shadowMap.type=BasicShadowMap;r.shadowMap.autoUpdate=false;
-  this.scene=new Scene();this.cam=new PerspectiveCamera(30,1,.06,160);this.bg=new Color(bg);r.setClearColor(this.bg,1);
+  this.scene=new Scene();this.cam=new PerspectiveCamera(30,1,.06,700);this.bg=new Color(bg);r.setClearColor(this.bg,1);
   this.env=()=>{if(coarse)return;const pm=new PMREMGenerator(r);this.scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()};this.env();
   this.hemi=new HemisphereLight(0xfff8f0,coarse?0xd3c5ba:0x8c7468,1);this.sun=new DirectionalLight(0xfff0dc,2.6);this.sun.position.set(-9,9.5,4.2);
   if(!coarse){this.sun.castShadow=true;this.sun.shadow.mapSize.set(2048,2048);Object.assign(this.sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:34});this.sun.shadow.bias=-.0005;this.sun.shadow.normalBias=.025;this.sun.shadow.radius=3}
@@ -262,7 +262,7 @@ export class Stage{
   new IntersectionObserver(e=>{this.active=e[e.length-1].isIntersecting;if(this.active)this.wake()},{rootMargin:'80px'}).observe(canvas);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.wake()});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true});
-  canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.env();r.shadowMap.needsUpdate=true;this.wake()});
+  canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;r.setClearColor(this.bg,1);this.env();r.shadowMap.needsUpdate=true;this.wake()});
   this.resize();
  }
  setBase(){const p=this.canvas.parentElement,a=Math.max(1,p.clientWidth*p.clientHeight);this.base=Math.max(.9,Math.min(devicePixelRatio||1,soft?1:coarse?1.5:2,Math.sqrt((coarse?1.1e6:3.4e6)/a)));this.scale=Math.min(this.scale||(soft?.5:9),this.base)}
@@ -305,8 +305,10 @@ export class Stage{
  loop(now){if(!this.active||document.hidden||this.lost){this.run=false;return}
   const raw=this.last?now-this.last:16.7,dt=Math.min(.05,raw/1000);this.last=now;let busy=this.onframe?this.onframe(dt,now):false;
   busy=this.step(dt)||busy;
-  if(raw>45&&this.frames>2&&this.scale>.42&&!this.noAdapt){this.scale=Math.max(.4,this.scale*.72);this.r.setPixelRatio(this.scale);this.slow=0}
-  else if(raw>21&&this.frames>6){if(++this.slow>10&&this.scale>.8&&!this.noAdapt){this.scale=Math.max(.75,this.scale*.8);this.r.setPixelRatio(this.scale);this.slow=0}}else this.slow=Math.max(0,this.slow-.5);
+  const low=soft?.4:.6;if(raw<19){if(++this.fast>this.need&&this.scale<this.base){this.scale=Math.min(this.base,this.scale*1.2);this.r.setPixelRatio(this.scale);this.fast=0;this.up=true}}else{this.fast=0;if(raw<30)this.bad=0}
+  const less=k=>{this.scale=Math.max(low,this.scale*k);this.r.setPixelRatio(this.scale);this.slow=this.bad=0;if(this.up){this.need=Math.min(600,this.need*2);this.up=false}};
+  if(raw>45&&this.frames>2&&this.scale>low&&!this.noAdapt){if(++this.bad>1)less(.72)}
+  else if(raw>21&&this.frames>6){if(++this.slow>10&&this.scale>.8&&!this.noAdapt)less(.8)}else this.slow=Math.max(0,this.slow-.5);
   this.frames++;
   if(busy)this.still=0;else this.still++;
   if(this.still>1){ // at rest: one clean full resolution frame, then sleep
@@ -323,7 +325,7 @@ export class Stage{
   this.hemi.intensity=(coarse?2.55*(1-.58*v):1.02*(1-.79*v));this.sun.intensity=2.15-2.05*v;this.scene.environmentIntensity=1-.72*v;
   const s=this.mesh.sign;if(s){const q=J[IDX.signage];s.visible=q.x>.6&&q.z<.5;s.position.y=this.P.sign.y+q.y;this.signMat.opacity=clamp((q.x-.6)*2.5)}
   this.mesh.lid.visible=this.lift<.02;
-  if(c.fov!==p.fov||this.asp!==c.aspect||this.sx!==p.sx||this.sy!==p.sy){c.fov=p.fov;this.asp=c.aspect;this.sx=p.sx;this.sy=p.sy;c.updateProjectionMatrix();c.projectionMatrix.elements[8]=-p.sx;c.projectionMatrix.elements[9]=-p.sy;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}
+  const near=p.p.y>8?p.p.y*.2:.06;if(c.near!==near||c.fov!==p.fov||this.asp!==c.aspect||this.sx!==p.sx||this.sy!==p.sy){c.near=near;c.fov=p.fov;this.asp=c.aspect;this.sx=p.sx;this.sy=p.sy;c.updateProjectionMatrix();c.projectionMatrix.elements[8]=-p.sx;c.projectionMatrix.elements[9]=-p.sy;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}
   c.position.copy(p.p);c.lookAt(p.t);
   if(this.shadowDirty&&(final||this.frames%3===0)){this.r.shadowMap.needsUpdate=true;this.shadowDirty=false}
   this.r.render(this.scene,c);this.stats.frames++;this.stats.info=this.r.info.render;this.onafter&&this.onafter()}

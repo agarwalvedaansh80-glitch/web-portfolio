@@ -16,5 +16,5 @@ export function layout(size){
    if(!block.some(b=>c.x0<b.x1&&c.x1>b.x0&&c.z0+.12<b.z1&&c.z1-.12>b.z0)){desks.push({x:x+cw/2,z,r});n++;x+=cw;if(n%3===0)x+=.95}else x+=.1}}
  const seats=2*cl(Math.floor((md-.95)/.72),2,5);
  return {size,W,D,H,L,R,B,F,mw,md,mx,mz,pw,pantry,lw,ld,ex,rw,rx,rz,desks,deskCount:desks.length*2,seats,
-  spots:{entry:[ex,F-.25,0,-.05],reception:[rx+.9,F-.35,.62,-.16],desks:[mx-.5,cl(mz+.9,B+2,F-2.3),1.25,-.13],meeting:[mx+.45,mz-.35,-.62,-.17],pantry:[pantry.x0-.9,B+2.7,-.62,-.12],lounge:[R-lw-.7,F-ld-1.05,-2.35,-.3]}};
+  spots:{entry:[ex,F-.75,0,-.05],reception:[rx+.9,F-.35,.62,-.16],desks:[mx-.5,cl(mz+.9,B+2,F-2.3),1.25,-.13],meeting:[mx+.45,mz-.35,-.62,-.17],pantry:[pantry.x0-.9,B+2.7,-.62,-.12],lounge:[R-lw-.7,F-ld-1.05,-2.35,-.3]}};
 }
