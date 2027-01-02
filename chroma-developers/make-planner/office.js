@@ -15,6 +15,12 @@ const TEX={
 };
 const logoTex=()=>cv(512,192,(x)=>{x.fillStyle='#761a2c';x.fillRect(0,0,512,192);x.fillStyle='#fff';x.font='700 80px Montserrat,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('Your logo',256,100)});
 
+// same planner, without the picture, on devices that cannot draw 3D
+export function makeOffice(canvas,opts){
+ try{return new Office(canvas,opts)}catch(e){
+  canvas.replaceWith(Object.assign(document.createElement('p'),{className:'note no3d',textContent:'The 3D view is not available on this device. Your plan, dates and message still work.'}));
+  const n=()=>{};return {canvas,desks:0,seats:0,logo:{map:{dispose:n}},build:n,draw:n,tick:n,redrawLogo:n,zoom:n,reset:n,mode:n,goto:n,night:n,snapshot:()=>''}}
+}
 export class Office{
  constructor(canvas,{interactive=true,spin=false}={}){
   this.canvas=canvas;this.spin=spin;

@@ -53,8 +53,8 @@
 </main>
 <script type="module" src="common.js"></script>
 <script type="module">
-import {Office} from './office.js';import {PRESETS} from './data.js';
-const o=new Office(document.getElementById('c'),{interactive:false,spin:!matchMedia('(prefers-reduced-motion:reduce)').matches&&!matchMedia('(pointer:coarse)').matches});
+import {makeOffice} from './office.js';import {PRESETS} from './data.js';
+const o=makeOffice(document.getElementById('c'),{interactive:false,spin:!matchMedia('(prefers-reduced-motion:reduce)').matches&&!matchMedia('(pointer:coarse)').matches});
 o.build({size:1100,jobs:new Set(PRESETS.full)});o.tick();
 document.addEventListener('visibilitychange',()=>o.tick());new IntersectionObserver(e=>e[0].isIntersecting&&o.tick()).observe(o.canvas);
 document.fonts.ready.then(()=>o.draw());

@@ -1,5 +1,5 @@
 import {GROUPS,ALL,PRESETS,schedule,WA,PHONE,ADDRESS} from './data.js';
-import {Office} from './office.js';
+import {makeOffice} from './office.js';
 const $=s=>document.querySelector(s), el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const DAY=864e5, today=new Date();today.setHours(12,0,0,0);
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -17,7 +17,7 @@ try{const q=new URLSearchParams(location.hash.slice(1));
  if(/^\d{4}-\d\d-\d\d$/.test(q.get('m')||'')){const d=new Date(q.get('m')+'T12:00');if(d>today)S.move=d}
 }catch{}
 
-const office=new Office($('#c'));let plan=schedule(S.sel),timer=0;
+const office=makeOffice($('#c'));let plan=schedule(S.sel),timer=0;
 const end=()=>S.move?add(S.move,-1):add(today,45);
 const startDate=()=>add(end(),-(plan.total-1));
 const dayDate=k=>add(startDate(),k-1);
@@ -136,7 +136,7 @@ $('#change').onclick=()=>dlg.close();
 const copy=async(text,b)=>{const old=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent=old,1800)};
 $('#copy').onclick=e=>copy($('#msg').textContent,e.target);
 $('#share').onclick=e=>copy(location.href,e.target);
-$('#pdf').onclick=()=>{$('#print').replaceChildren(el('h2',{textContent:'Make Interiors: your office plan'}),el('img',{src:office.snapshot(),alt:'3D view of the planned office'}),el('pre',{textContent:message().replace(/\nMy plan:.*$/,'')}),el('p',{textContent:`${PHONE}. ${ADDRESS}`}));
+$('#pdf').onclick=()=>{$('#print').replaceChildren(el('h2',{textContent:'Make Interiors: your office plan'}),...(office.snapshot()?[el('img',{src:office.snapshot(),alt:'3D view of the planned office'})]:[]),el('pre',{textContent:message().replace(/\nMy plan:.*$/,'')}),el('p',{textContent:`${PHONE}. ${ADDRESS}`}));
  setTimeout(()=>print(),150)};
 $('#ics').onclick=e=>{if(!S.move){const b=e.target;b.textContent='Pick a move-in day first';setTimeout(()=>b.textContent='Add dates to calendar',2000);return}
  const d=x=>iso(x).replace(/-/g,''),ev=(x,t)=>`BEGIN:VEVENT\r\nUID:${d(x)}-${t.length}@makeinteriors\r\nDTSTAMP:${d(today)}T000000Z\r\nDTSTART;VALUE=DATE:${d(x)}\r\nSUMMARY:${t}\r\nEND:VEVENT\r\n`;
@@ -149,4 +149,5 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.quer
 document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>office.goto(b.dataset.spot));
 let night=false;$('#night').onclick=e=>{night=!night;e.target.classList.toggle('on',night);e.target.setAttribute('aria-pressed',night);office.night(night)};
 changed();
+if(document.querySelector('.no3d'))['#st-desks','#st-seats'].forEach(i=>$(i).hidden=true);
 document.fonts?.ready.then(()=>{office.redrawLogo()});
