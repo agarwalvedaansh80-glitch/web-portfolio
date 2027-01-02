@@ -20,18 +20,21 @@ let q=0;range.oninput=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})};draw
 const track=$('#track'),chapters=$$('.ch'),day=$('#day'),onsite=$('#onsite'),bar=$('#bar'),full=new Set(PRESETS.full);
 const CH=[[-1,.045],[.09,.145],[.165,.5],[.585,.64],[.67,.725],[.755,.8],[.82,.885],[.94,2]];
 let stage=null,cur=0,target=0,top=0,len=1,lastDay=-1,lastCh=-1,walkBar=false,keys=[],solo=null;
-const measure=()=>{top=track.offsetTop;len=Math.max(1,track.offsetHeight-innerHeight);read()};
+const frame=$('#track .stage');let wide=innerWidth;
+const measure=()=>{top=track.offsetTop;len=Math.max(1,track.offsetHeight-frame.offsetHeight);
+ if(innerWidth!==wide){wide=innerWidth;if(spot>0&&spot<1)scrollTo(0,top+spot*len)} // turning the phone keeps your place in the walk
+ read()};
 // reduced motion: the camera does not travel, each chapter simply shows its own view
 const STOPS=[[.067,0],[.155,.12],[.54,0],[.655,.615],[.74,.7],[.81,.78],[.91,.86],[2,.97]];
 const snap=t=>{if(!still)return t;const i=STOPS.findIndex(s=>t<s[0]);return i===2?clamp(Math.round(t*20)/20,.2,.495):STOPS[i][1]};
-const read=()=>{target=snap(clamp((scrollY-top)/len));if(stage&&Math.abs(target-cur)>1e-5)stage.wake();if(!stage)text(target)};
+let spot=0;const read=()=>{if(innerWidth===wide)spot=(scrollY-top)/len;target=snap(clamp((scrollY-top)/len));if(stage&&Math.abs(target-cur)>1e-5)stage.wake();if(!stage)text(target)};
 addEventListener('scroll',read,{passive:true});addEventListener('resize',measure);
 
 function text(t){
  let n=CH.findIndex(c=>t>=c[0]&&t<c[1]);if(n!==lastCh){lastCh=n;chapters.forEach((c,i)=>{const on=i===n;c.classList.toggle('on',on);c.inert=!on})}
  const d=dayAt(t),k=Math.round(d);if(k!==lastDay){lastDay=k;day.textContent=String(k).padStart(2,'0');
   const on=ALL.filter(j=>full.has(j.id)&&j.s&&j.s<=k&&j.e>=k);onsite.replaceChildren(...(k?on.slice(0,5):[]).map(j=>Object.assign(document.createElement('li'),{textContent:j.name})))}
- const w=t>.545&&t<.915;if(w!==walkBar){walkBar=w;$('header').classList.toggle('solid-bar',w)}
+ const w=t>.545&&t<.945;if(w!==walkBar){walkBar=w;$('header').classList.toggle('solid-bar',w)}
  bar.style.transform=`scaleX(${d/30})`}
 const dayAt=t=>t<.16?30*(1-ease(inv(.045,.125,t))):30*inv(.16,.5,t);
 

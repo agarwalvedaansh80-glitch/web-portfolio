@@ -90,7 +90,7 @@ function changed(reset=true){const was=S.day>=plan.total;plan=schedule(S.sel);if
 const query=()=>new URLSearchParams({s:S.size,j:ALL.map(j=>S.sel.has(j.id)?1:0).join(''),f:S.floor,c:S.joinery.slice(1),w:S.wall.slice(1),...(S.move?{m:iso(S.move)}:{})}).toString();
 const link=()=>location.href.split('#')[0]+'#'+query();
 let gk='';function gantt(){const rows=[...plan.jobs.values()].sort((a,b)=>a.from-b.from||a.to-b.to),k=rows.map(r=>r.id+r.from+r.to).join();if(k===gk)return;gk=k;
- $('#gantt').replaceChildren(...(rows.length?rows:[]).map(j=>{const u=el('u');u.style.left=(j.from-1)/plan.total*100+'%';u.style.width=(j.to-j.from+1)/plan.total*100+'%';const b=el('button',{type:'button',className:'gr'},el('span',{textContent:j.name}),el('i',{},u),el('em',{textContent:j.from===j.to?`Day ${j.from}`:`${j.from} to ${j.to}`}));b.dataset.a=j.from;b.dataset.b=j.to;
+ $('#gantt').replaceChildren(...(rows.length?[]:[el('p',{className:'lead',textContent:'Pick some site work in the planner and every day shows up here.'})]),...rows.map(j=>{const u=el('u');u.style.left=(j.from-1)/plan.total*100+'%';u.style.width=(j.to-j.from+1)/plan.total*100+'%';const b=el('button',{type:'button',className:'gr'},el('span',{textContent:j.name}),el('i',{},u),el('em',{textContent:j.from===j.to?`Day ${j.from}`:`${j.from} to ${j.to}`}));b.dataset.a=j.from;b.dataset.b=j.to;
   b.onclick=()=>{stopPlay();S.day=j.from;refresh();scrollTo({top:0,behavior:still?'auto':'smooth'})};return b}))}
 
 // ---------- message, save, share, print, calendar file
@@ -134,7 +134,7 @@ function controls(c){const pts=new Map();let pinch=0;
   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&view.mode!=='walk')zoom(d/pinch);pinch=d;return}
   if(view.mode==='walk'){if(view.fly)return;view.yaw+=dx*.0045;view.pitch=clamp(view.pitch+dy*.003,-.7,.45);view.dirty=true}
   else if(view.mode==='iso'){view.turning=false;view.gflat=0;view.gaz=clamp(view.gaz-dx*.006,-.15,1.55);view.gel=clamp(view.gel+dy*.004,.3,1.35)}stage.wake()})}
-const scr={x:0,y:0,ok:false};function placePins(){if(!stage)return;const hide=view.mode!=='iso',used=[];$$('#pins span').forEach((s,i)=>{if(hide){s.className='';return}stage.project(stage.anchor(s._id),scr);const x=Math.min(stage.w-90,Math.max(90,scr.x));let y=Math.max(stage.h<560?172:192,scr.y);for(let n=0;n<4;n++)if(used.some(u=>Math.abs(u[0]-x)<190&&Math.abs(u[1]-y)<32))y+=34;used.push([x,y]);s.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;s.className=scr.ok?'on':''})}
+const scr={x:0,y:0,ok:false};function placePins(){if(!stage)return;const hide=view.mode!=='iso',used=[];$$('#pins span').forEach((s,i)=>{if(hide){s.className='';return}stage.project(stage.anchor(s._id),scr);const m=(s._w||(s._w=s.firstChild.offsetWidth))/2+8,x=Math.min(stage.w-m,Math.max(m,scr.x));let y=Math.max(stage.h<560?172:192,scr.y);for(let n=0;n<4;n++)if(used.some(u=>Math.abs(u[0]-x)<200&&Math.abs(u[1]-y)<32))y+=34;used.push([x,y]);s.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;s.className=scr.ok?'on':''})}
 
 const dock=()=>{const h=dockEl.offsetHeight;if(h===dockH)return;dockH=h;$('#view').style.setProperty('--dock',h+'px');if(stage&&view.mode!=='walk'&&!view.fly)view.show(view.iso())};
 $$('a[href="planner.html"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:still?'auto':'smooth'})}));
