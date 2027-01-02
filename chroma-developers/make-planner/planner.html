@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan your office | Make Interiors</title>
+<meta name="description" content="Set the size, pick the services and a move-in day, and watch your office build in 3D.">
+<meta name="theme-color" content="#761a2c">
+<meta property="og:title" content="Plan your office | Make Interiors">
+<meta property="og:description" content="Set the size, pick the services and a move-in day, and watch your office build in 3D.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23761a2c'/%3E%3Ctext x='32' y='45' font-family='Arial' font-weight='800' font-size='38' text-anchor='middle' fill='white'%3Em%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.min.js">
+</head>
+<body>
+<div id="intro" aria-hidden="true"><div><img src="img/logo.png" alt="" width="284" height="121"><i></i></div></div>
+<header>
+<a class="logo" href="./" aria-label="Make Interiors home"><img src="img/logo.png" alt="Make Interiors" width="94" height="40"></a>
+<nav aria-label="Main">
+<a href="./">Home</a>
+<a class="keep" href="planner.html" aria-current="page">Office planner</a>
+<a class="hide" href="./#services">Services</a>
+<a class="hide" href="./#work">Work</a>
+<a class="hide" href="tel:+971507822509">+971 50 782 2509</a>
+<a class="btn red" href="#book" data-book>Book a site visit</a>
+</nav>
+</header>
+<main>
+<div class="plan">
+<div class="side">
+<h1>Plan your office.</h1>
+<div class="lab"><span>Size</span><span><input id="num" inputmode="numeric" aria-label="Office size in square feet"> <b>sq ft</b></span></div>
+<input type="range" id="range" min="400" max="1800" step="50" aria-label="Office size">
+<p class="note">About <span id="m2">102</span> m². Larger than 1,800 sq ft? <a class="link" href="https://wa.me/971507822509?text=Hello%20Make%2C%20my%20office%20is%20larger%20than%201%2C800%20sq%20ft.%20Please%20share%20a%20programme." target="_blank" rel="noopener">Ask for a programme</a></p>
+<div class="lab"><span>Services from shell and core</span><b id="picked"></b></div>
+<div class="chips"><button class="btn" data-preset="full">Full fit-out</button><button class="btn" data-preset="base">Base build</button><button class="btn" data-preset="interiors">Interiors</button><button class="btn" data-preset="clear">Clear</button></div>
+<div id="services"></div>
+<div class="group"><div class="lab"><span>Move-in day</span><b id="mtitle">Pick a day</b></div>
+<div class="calhead"><b id="months"></b><span class="row"><button type="button" id="up" aria-label="Earlier weeks">&#9650;</button><button type="button" id="down" aria-label="Later weeks">&#9660;</button></span></div>
+<div class="cal" id="cal"></div>
+<p style="margin-top:14px;font-weight:700" id="mhead"></p><p class="note" id="mnote"></p>
+<button type="button" class="link" id="clear-day" hidden>Choose another move-in day</button></div>
+<a class="btn red" style="width:100%;margin-top:16px" href="#book" data-book>Book a free site visit</a>
+<div class="chips"><button class="btn" id="share">Copy plan link</button><button class="btn" id="pdf">Save as PDF</button><button class="btn" id="ics">Add dates to calendar</button></div>
+</div>
+<div class="view" id="view">
+<div class="tabs" role="group" aria-label="View"><button class="btn on" data-view="iso">3D</button><button class="btn" data-view="plan">Floor plan</button><button class="btn" data-view="walk">Step inside</button><button class="btn" id="night" aria-pressed="false">Evening</button></div>
+<div class="stage"><canvas id="c" role="img" aria-label="3D view of your office. Drag to turn it."></canvas>
+<div class="tools"><button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset view">&#8635;</button></div>
+<div id="spots" class="chips"><button class="btn" data-spot="entry">Entrance</button><button class="btn" data-spot="reception">Reception</button><button class="btn" data-spot="desks">Desks</button><button class="btn" data-spot="meeting">Meeting room</button><button class="btn" data-spot="pantry">Pantry</button><button class="btn" data-spot="lounge">Lounge</button></div></div>
+<div class="play"><button type="button" id="play" aria-label="Play the programme">&#9654;</button><div><h2 id="dtitle"></h2><p id="ddate"></p></div><div class="done"><b id="done"></b><p>jobs done</p></div></div>
+<p class="onsite" id="onsite"></p>
+<div class="line" id="line"></div>
+<div class="stats"><span id="st-desks"></span><span id="st-seats"></span><span id="st-m2"></span></div>
+</div>
+</div>
+<section class="gantt"><h2>Your programme, day by day.</h2><div class="scroll" id="gantt"></div></section>
+<section class="pad end">
+<h2>Show us the<br>empty floor.</h2>
+<a class="btn white" href="#book" data-book>Book a free site visit</a>
+<div><a class="tel" href="tel:+971507822509">+971 50 782 2509</a><a class="tel" href="mailto:ae.makestudio@gmail.com">ae.makestudio@gmail.com</a></div>
+<p>Make Studio Interiors L.L.C, Floor 7, Building 4, Emaar Business Park, Dubai Hills</p>
+<a class="tel" href="https://www.google.com/maps/search/?api=1&query=Building+4+Emaar+Business+Park+Dubai" target="_blank" rel="noopener">Directions</a>
+</section>
+<footer><div><b>Make Studio Interiors L.L.C</b><br>Turnkey interior design and fit out in Dubai.</div>
+<div><a href="https://www.instagram.com/ae.makestudio/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/ae.makestudio/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/mak-estudio" target="_blank" rel="noopener">LinkedIn</a></div></footer>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Your message is ready</h2><pre id="msg"></pre>
+<a class="btn red" id="wa" target="_blank" rel="noopener" style="width:100%">Open WhatsApp</a>
+<div class="row" style="margin-top:10px"><button class="btn" id="copy">Copy message</button><button class="btn" id="change">Change something</button></div></dialog>
+<div id="print"></div>
+<script type="module" src="common.js"></script>
+<script type="module" src="planner.js"></script>
+</body></html>
